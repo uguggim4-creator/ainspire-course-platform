@@ -5,10 +5,11 @@ import { courseAccess, formatDate } from '@/lib/access';
 import { findCourse } from '@/lib/catalog';
 import { getLessonContent } from '@/lib/lesson-content';
 import { getSession } from '@/lib/session';
+import { vimeoEmbedUrl } from '@/lib/video';
 
 type Props = {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ lesson?: string }>;
+  searchParams: Promise<{ lesson?: string; tab?: string }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -26,7 +27,7 @@ export default async function ClassroomPage({ params, searchParams }: Props) {
   const access = await courseAccess(session?.userId ?? null, course);
   if (!access.allowed) redirect(`/courses/${slug}`);
 
-  const { lesson: lessonId } = await searchParams;
+  const { lesson: lessonId, tab } = await searchParams;
   const current = course.lessons.find((lesson) => lesson.id === lessonId) ?? course.lessons[0];
 
   return (
@@ -39,6 +40,8 @@ export default async function ClassroomPage({ params, searchParams }: Props) {
       lessons={course.lessons}
       currentId={current.id}
       content={getLessonContent(course.courseId, current.id)}
+      videoEmbed={vimeoEmbedUrl(current.video)}
+      tab={tab === 'materials' ? 'materials' : 'lecture'}
       accessLabel={course.free ? '공개 강의' : `${formatDate(access.endsAt)}${access.endsAt ? '까지 수강' : ' 수강'}`}
       storageScope={`${session?.userId ?? 'guest'}:${course.courseId}`}
     />

@@ -7,7 +7,13 @@
  * config/courses.*.json once the P0 mapping is done; never guess them.
  */
 
-export type Lesson = { id: string; title: string; question?: string };
+export type Lesson = {
+  id: string;
+  title: string;
+  question?: string;
+  /** Vimeo share link as given by the operator; see lib/video.ts. */
+  video?: string;
+};
 
 export type Course = {
   courseId: string;
@@ -63,6 +69,8 @@ export const courses: Course[] = [
       { id: 'w2-2', title: '2주차 2편. 브랜드 광고 사례 분석' },
       { id: 'w3-1', title: '3주차 1편. 엘리베이터 광고 만들기' },
       { id: 'w3-2', title: '3주차 2편. 공모전 영상 만들기' },
+      // Vimeo "8-1" (AInspire account, 66분); title taken from the video poster.
+      { id: 'w8-1', title: '8주차 1편. 포트폴리오 웹페이지 만들기', video: 'https://vimeo.com/1213775307?fl=ip&fe=ec&share=copy' },
     ],
     free: false,
     priceKrw: null,

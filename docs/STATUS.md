@@ -113,3 +113,11 @@
 - 사고 기록: 첫 `vercel deploy`가 `main` 브랜치라 **production**으로 나갔고, 당시 보호 설정(`all_except_custom_domains`)에서 `ainspire-course-platform.vercel.app`이 몇 분간 공개(200)였다. 노출된 것은 소개·강의 목록·데모 로그인 꺼진 로그인 화면뿐(비밀값·유료 콘텐츠 없음). 보호를 `all`로 바꿔 302 확인.
 - 앞으로: CLI 배포는 반드시 `vercel deploy --target preview`. 운영 배포(`--prod`)와 커스텀 도메인 연결은 인증번호 로그인 이후 사용자 확인 후.
 - 2026-10-29 Vercel 프로젝트를 팀 `ainspire`(Pro)로 이전(transfer API). Root `web`, Node 22.x, 보호 `all`, Preview 환경변수 3개 그대로 유지 확인. 로컬 링크도 `ainspire/ainspire-course-platform`로 갱신. 새 미리보기: `https://ainspire-course-platform-14108vzj5-ainspire.vercel.app` (READY, 비로그인 302, 데모 로그인 표시). 예전 `wookjongs-projects` 주소의 미리보기는 더 이상 쓰지 않는다.
+
+## 2026-10-29 강의/강의 자료 분리, 모바일, Vimeo (Claude Code)
+
+- 폰트: Paperlogy를 `next/font/local`로 로드(`web/app/fonts/`). 응답 `Link` 헤더로 preload, `display: block`이라 대체 글꼴이 먼저 보이지 않음. Vercel 미리보기에서 헤더 확인.
+- 강의실을 **강의 / 강의 자료** 탭으로 분리(`?tab=materials`). 강의 탭: 영상, 이전/다음, 오늘의 질문, 노트. 강의 자료 탭: 학습자료 목록(검색, 모달). 탭은 헤더 아래 고정.
+- 영상: 강의마다 Vimeo 공유 링크를 `lib/catalog.ts`의 `video`에 그대로 넣으면 `lib/video.ts`가 플레이어 주소로 바꿔 iframe으로 재생. 첫 영상 `vimeo.com/1213775307`(Vimeo 제목 "8-1", 포스터 "AInspire 4기강의 8주차 – 포트폴리오 웹페이지 만들기")을 4기 강의 `w8-1`에 연결.
+- 모바일: 영상 화면 꽉 채움(375px에서 375×211), 탭 반반, 터치 영역 확대, 가로 넘침 없음 확인. 1440px 오른쪽 목차와 영상 확인. 콘솔 오류 없음.
+- 주의: Vimeo 영상은 지금 링크가 있으면 누구나 볼 수 있는 상태로 보인다(oEmbed 공개 응답). Vimeo에서 "Vimeo에서 숨기기" + 임베드 허용 도메인 제한을 설정해야 실제로 결제자만 볼 수 있다.
