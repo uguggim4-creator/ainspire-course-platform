@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { Classroom } from '@/components/classroom/Classroom';
-import { hasAccess } from '@/lib/access';
-import { findCourse } from '@/lib/catalog';
+import { partStatuses } from '@/lib/access';
+import { findCourse, SITE_LINKS } from '@/lib/catalog';
 import { getLessonContent } from '@/lib/lesson-content';
 import { getSession } from '@/lib/session';
 import { vimeoEmbedUrl } from '@/lib/video';
+import styles from '@/components/dashboard/dashboard.module.css';
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -14,7 +15,7 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const course = findCourse((await params).slug);
-  return { title: course ? `강의실 · ${course.title}` : '강의실' };
+  return { title: course ? '강의실' : '없는 강의' };
 }
 
 export default async function ClassroomPage({ params, searchParams }: Props) {
@@ -24,31 +25,38 @@ export default async function ClassroomPage({ params, searchParams }: Props) {
   const session = await getSession();
   if (!session) redirect(`/login?next=/my/courses/${slug}`);
 
-  if (!(await hasAccess(session.userId, course))) {
+  const statuses = await partStatuses(session.userId);
+  const parts = statuses.map(({ part, open }) => ({
+    id: part.id, name: part.name, open,
+    lessons: part.lessonIds.map((id) => course.lessons.find((lesson) => lesson.id === id)!).filter(Boolean),
+  }));
+  const openLessons = parts.filter((part) => part.open).flatMap((part) => part.lessons);
+  if (!openLessons.length) {
     return (
-      <section className="wrap">
-        <div className="empty" style={{ margin: '64px 0' }}>
-          <p>5기 결제 내역이 확인되지 않았습니다.</p>
-          <p>결제는 <a href="https://www.ainspire.co.kr/" style={{ textDecoration: 'underline' }}>ainspire.co.kr</a>에서 진행됩니다. 결제를 마쳤다면 가입한 휴대폰 번호나 이메일로 다시 로그인해 주세요.</p>
-        </div>
-      </section>
+      <div className={styles.dash}>
+        <section className={`${styles.card} ${styles.span2}`}>
+          <h1 className={styles.title}>아직 열린 편이 없어요</h1>
+          <p className={styles.muted}>결제는 <a href={SITE_LINKS.imweb} style={{ textDecoration: 'underline' }}>ainspire.co.kr</a>에서 진행됩니다. 결제를 마쳤는데 열리지 않으면 아임웹에 가입한 휴대폰 번호로 로그인했는지 확인해 주세요.</p>
+        </section>
+      </div>
     );
   }
 
+  // Only lessons of open parts can be shown; anything else falls back to the first open lesson.
   const { lesson: lessonId, tab } = await searchParams;
-  const current = course.lessons.find((lesson) => lesson.id === lessonId) ?? course.lessons[0];
+  const current = openLessons.find((lesson) => lesson.id === lessonId) ?? openLessons[0];
 
   return (
     <Classroom
-      key={`${course.courseId}/${current.id}`}
+      key={current.id}
       courseSlug={course.slug}
-      courseTitle={course.title}
       cohort={course.cohort}
-      lessons={course.lessons}
+      parts={parts}
       currentId={current.id}
       content={getLessonContent(course.courseId, current.id)}
       videoEmbed={vimeoEmbedUrl(current.video)}
       tab={tab === 'materials' ? 'materials' : 'lecture'}
+      imwebHref={SITE_LINKS.imweb}
     />
   );
 }

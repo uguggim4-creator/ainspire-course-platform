@@ -1,8 +1,5 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
-import Link from 'next/link';
-import { getSession } from '@/lib/session';
-import { logout } from './login/actions';
 import './globals.css';
 
 // Preloaded from <head> and served from /_next/static with immutable caching.
@@ -25,27 +22,11 @@ export const metadata: Metadata = {
   description: 'AInspire 5기 수강생 전용 강의실',
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const session = await getSession();
+// Pages after login draw the 2안 app frame (app/my/layout.tsx); login and 404 show only the logo.
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko" className={paperlogy.variable}>
-      <body>
-        <header className="site-header">
-          <div className="wrap">
-            <Link href="/" className="logo">AInspire<small>CLASS / 05</small></Link>
-            {session && (
-              <nav className="nav">
-                <span className="who">{session.displayName}</span>
-                <form action={logout}><button type="submit">로그아웃</button></form>
-              </nav>
-            )}
-          </div>
-        </header>
-        <main>{children}</main>
-        <footer className="site-footer">
-          <div className="wrap">© AInspire</div>
-        </footer>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

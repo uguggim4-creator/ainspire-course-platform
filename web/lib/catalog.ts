@@ -41,7 +41,34 @@ export const course: Course = {
   ],
 };
 
+/**
+ * A part (편) is sold on Imweb as a product whose 이용권 adds the buyer to an
+ * Imweb member group. Membership of one of `imwebGroups` (siteGroupCode, from
+ * GET /member-info/groups) is the only way to open the part on this site.
+ * The id doubles as the grant courseId. Fill imwebGroups once the 5기 group exists.
+ */
+export type Part = { id: string; name: string; imwebGroups: string[]; lessonIds: string[] };
+
+export const parts: Part[] = [
+  { id: course.courseId, name: '기획편', imwebGroups: [], lessonIds: course.lessons.map((lesson) => lesson.id) },
+];
+
+/** Viewing period from the Imweb payment date (user decision 2026-10-29). */
+export const VIEW_DAYS = 360;
+
 export const CLASSROOM_PATH = `/my/courses/${course.slug}`;
+export const LIBRARY_PATH = '/my/library';
+
+/**
+ * Outside links in the left menu. A null link hides its menu item until the
+ * operator provides the address.
+ */
+export const SITE_LINKS: { imweb: string; faq: string | null; ask: string | null; openChat: string | null } = {
+  imweb: 'https://www.ainspire.co.kr/',
+  faq: null,
+  ask: null,
+  openChat: null,
+};
 
 export function findCourse(slug: string): Course | undefined {
   return slug === course.slug ? course : undefined;

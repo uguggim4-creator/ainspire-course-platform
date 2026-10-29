@@ -120,7 +120,7 @@ async function apiGet<T>(path: string, query: Record<string, string>): Promise<T
   return (await response.json()) as T;
 }
 
-export type ImwebMember = { memberCode: string; name?: string; callnum?: string };
+export type ImwebMember = { memberCode: string; name?: string; callnum?: string; group?: string[] };
 type MemberList = { data?: { list?: ImwebMember[] } };
 
 /** Members with this phone. Tries "01012345678" and "010-1234-5678" since older members may be stored either way. */
@@ -134,7 +134,36 @@ export async function findMembersByPhone(phone: string): Promise<ImwebMember[]> 
   return [...found.values()];
 }
 
-export async function memberExists(memberCode: string): Promise<boolean> {
+/** The member, with the codes of the member groups they belong to, or null. */
+export async function getMember(memberCode: string): Promise<ImwebMember | null> {
   const result = await apiGet<MemberList>('/member-info/members', { page: '1', limit: '1', memberCode });
-  return (result.data?.list ?? []).some((member) => member.memberCode === memberCode);
+  return (result.data?.list ?? []).find((member) => member.memberCode === memberCode) ?? null;
+}
+
+type Order = {
+  orderNo: number;
+  sections?: { sectionItems?: { productInfo?: { groupPassCode?: string } }[] }[];
+  payments?: { paymentStatus?: string; isCancel?: string; paymentCompleteTime?: string }[];
+};
+type OrderList = { data?: { totalPage?: number; list?: Order[] } };
+
+/**
+ * Earliest completed payment of an order whose product's 이용권 adds the buyer
+ * to one of `groupCodes`, or null (e.g. the operator added the member by hand).
+ */
+export async function firstPaidGroupPass(memberCode: string, groupCodes: string[]): Promise<{ orderNo: string; paidAt: string } | null> {
+  let best: { orderNo: string; paidAt: string } | null = null;
+  for (let page = 1; page <= 5; page += 1) {
+    const result = await apiGet<OrderList>('/orders', { page: String(page), limit: '100', memberCode });
+    for (const order of result.data?.list ?? []) {
+      const grantsGroup = order.sections?.some((section) => section.sectionItems?.some((item) => groupCodes.includes(item.productInfo?.groupPassCode ?? '')));
+      if (!grantsGroup) continue;
+      for (const payment of order.payments ?? []) {
+        if (payment.paymentStatus !== 'PAYMENT_COMPLETE' || payment.isCancel === 'Y' || !payment.paymentCompleteTime) continue;
+        if (!best || payment.paymentCompleteTime < best.paidAt) best = { orderNo: String(order.orderNo), paidAt: payment.paymentCompleteTime };
+      }
+    }
+    if (page >= (result.data?.totalPage ?? 1)) break;
+  }
+  return best;
 }

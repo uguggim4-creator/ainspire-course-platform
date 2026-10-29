@@ -1,38 +1,25 @@
-/* A안 Focus Theater — classroom and learning-material dialog.
-   Source: design/design-variations-20261028 (mockups.css, data-theme="a"). */
+/* 2안 classroom (design/skeleton-20261029/b-app-frame.html): lesson card + tabs in the
+   center, lessons by part on the right. The material dialog keeps the A안 layout. */
 
-.root { --radius: 14px; font-size: 15px; line-height: 1.75; }
-.root h1, .root h2, .root h3, .root p { margin-top: 0; }
-.root p { color: var(--muted); }
+.root { display: grid; grid-template-columns: minmax(0, 1fr) 300px; min-height: 100%; font-size: 15px; line-height: 1.65; }
 .root button, .dialog button { font: inherit; cursor: pointer; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-.eyebrow { font-size: 11px; letter-spacing: .15em; color: var(--accent); font-weight: 700; }
-.ghost { color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 9px 16px; font-size: 14px; }
+.center { min-width: 0; padding: 24px; display: grid; gap: 14px; align-content: start; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px; }
+.card h1 { font-size: 26px; font-weight: 700; line-height: 1.3; letter-spacing: -.02em; margin: 4px 0 6px; }
+.eyebrow { font-size: 12px; color: var(--accent); }
+.ghost { color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; font-size: 14px; }
 .ghost:hover { border-color: var(--accent); }
+.q { margin: 0; color: var(--muted); font-size: 15px; }
 
-/* Toolbar under the site header */
-.toolbar { max-width: 1440px; margin: 0 auto; padding: 12px 40px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); min-height: 52px; }
-.crumb { font-size: 13px; color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.menuButton { display: none; flex-shrink: 0; }
+.pills { justify-self: start; display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); }
+.pills a { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 16px; border-radius: 999px; color: var(--muted); font-size: 14px; }
+.pills a:hover { color: var(--ink); }
+.pills a[aria-current='page'] { background: var(--accent-bg); color: var(--accent); }
+.count { font-size: 12px; font-variant-numeric: tabular-nums; padding: 0 7px; border-radius: 999px; background: var(--bg); }
 
-/* Wide video + right curriculum */
-.workspace { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 280px; }
-.main { min-width: 0; padding: 28px 40px 48px; }
-.curriculum { padding: 28px 22px; border-left: 1px solid var(--line); }
-
-.lessonTitle { margin-bottom: 16px; }
-.lessonTitle h1 { font-size: clamp(25px, 2.6vw, 36px); line-height: 1.35; letter-spacing: -.04em; margin: 6px 0 4px; }
-.lessonTitle p { margin: 0; font-size: 14px; }
-
-/* 강의 / 강의 자료 tabs */
-.tabs { position: sticky; top: 64px; z-index: 5; display: flex; gap: 4px; margin: 0 0 20px; padding: 6px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
-.tabs a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 8px; color: var(--muted); font-size: 15px; font-weight: 700; }
-.tabs a:hover { color: var(--ink); background: var(--surface); }
-.tabs a[aria-current='page'] { color: var(--accent); background: var(--accent-bg); }
-.count { font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--surface); color: var(--muted); }
-.tabs a[aria-current='page'] .count { background: #0006; color: var(--accent); }
-
-.player { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #10181e; border-radius: var(--radius); }
+.player { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #10181e; border-radius: 18px; border: 1px solid var(--line); }
 .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .scene { position: absolute; inset: 0; }
 .scene svg { width: 100%; height: 100%; display: block; }
@@ -42,32 +29,42 @@
 .sceneLabel strong { display: block; font-size: clamp(22px, 3vw, 40px); font-weight: 400; line-height: 1.45; letter-spacing: -.05em; }
 .sampleLabel { position: absolute; top: 16px; right: 16px; z-index: 2; color: #e1dfdb; background: #111b25d9; padding: 4px 10px; font-size: 11px; border: 1px solid #6c7478; border-radius: 30px; }
 
-.lessonNav { display: flex; justify-content: space-between; gap: 16px; padding: 14px 2px 0; font-size: 13px; }
-.lessonNav a { color: var(--muted); }
-.lessonNav a:hover { color: var(--ink); }
-.next { text-align: right; }
+.mat { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+.mat:first-child { border-top: 0; padding-top: 0; }
+.mat:last-child { padding-bottom: 0; }
+.ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-bg); color: var(--accent); flex-shrink: 0; }
+.body { min-width: 0; flex: 1; display: grid; }
+.body strong { font-weight: 400; line-height: 1.45; }
+.tag { font-size: 12px; color: var(--accent); margin-right: 6px; }
+.desc { font-size: 13px; color: var(--muted); }
+.go { width: 38px; height: 38px; padding: 0; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); display: grid; place-items: center; }
+.go:hover { border-color: var(--accent); }
+.empty { margin: 0; color: var(--muted); }
+.root svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-/* 강의 자료 list */
-.resources { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.resource { display: flex; gap: 14px; padding: 20px; text-align: left; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
-.resource:hover { border-color: var(--accent); }
-.resourceNo { color: var(--accent); font-size: 13px; }
-.resourceCopy { display: grid; gap: 5px; }
-.resourceCopy small { font-size: 12px; color: var(--accent); }
-.resourceCopy strong { font-size: 16px; line-height: 1.5; }
-.resourceCopy > span { font-size: 13px; color: var(--muted); }
-.arrow { margin-left: auto; color: var(--accent); }
-.pending { padding: 24px 0; }
+.navRow { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.pill { display: inline-flex; align-items: center; min-height: 40px; max-width: 100%; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); font-size: 14px; }
+.pill:hover { border-color: var(--accent); }
+.pill span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.disabled { opacity: .35; }
+.disabled:hover { border-color: var(--line); }
+.listButton { display: none; }
 
-/* Curriculum */
-.railHead h2 { font-size: 18px; margin: 6px 0 0; line-height: 1.4; }
-.lessonList { list-style: none; padding: 0; margin: 20px 0; display: grid; gap: 4px; }
-.lessonList a { display: flex; align-items: baseline; gap: 11px; padding: 11px 10px; border-radius: 8px; font-size: 14px; line-height: 1.55; color: var(--ink); }
-.lessonList a:hover { background: var(--surface); }
-.lessonList a.selected { color: var(--accent); background: var(--accent-bg); }
-.num { font-size: 12px; flex-shrink: 0; color: var(--muted); min-width: 20px; }
-.selected .num { color: var(--accent); }
-.scrim { display: none; }
+.toc { border-left: 1px solid var(--line); padding: 24px 16px; }
+.tocInner { position: sticky; top: 16px; }
+.t { font-size: 12px; font-weight: 400; color: var(--muted); margin: 0 0 12px; padding: 0 4px; }
+.part { margin-bottom: 12px; padding: 10px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
+.part h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; padding: 2px 4px; font-size: 14px; font-weight: 400; line-height: 1.3; }
+.n { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.badge { margin-left: auto; font-size: 12px; color: var(--accent); }
+.part ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.part li > a, .part li > span { display: flex; align-items: baseline; gap: 10px; padding: 8px 10px; border-radius: 10px; font-size: 14px; line-height: 1.45; }
+.part li > a:hover { background: var(--bg); }
+.part li > a[aria-current='true'] { background: var(--accent-bg); color: var(--accent); font-weight: 700; }
+.locked h3, .locked li > span { color: var(--muted); }
+.locked li > span { opacity: .55; }
+.num { flex-shrink: 0; min-width: 20px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.grip, .scrim { display: none; }
 
 /* Material dialog: concept and example side by side. */
 .dialog { width: min(1060px, calc(100% - 48px)); max-height: 90vh; padding: 32px 40px 36px; border: 1px solid var(--line); border-radius: 14px; background: #15101e; color: var(--ink); overflow: auto; line-height: 1.75; }
@@ -87,33 +84,24 @@
 .pair b { font-size: 16px; }
 .pair p { margin: 8px 0 0; font-size: 14px; }
 
-@media (max-width: 1050px) {
-  .workspace { grid-template-columns: minmax(0, 1fr); }
-  .main { padding: 24px 16px 40px; }
-  .toolbar { padding: 10px 16px; }
-  .menuButton { display: inline-block; }
-  .curriculum { display: none; }
-  .menuOpen .curriculum { display: block; position: fixed; top: 0; right: 0; bottom: 0; z-index: 25; width: min(320px, 85vw); overflow: auto; background: var(--bg); border-left: 1px solid var(--line); }
-  .menuOpen .scrim { display: block; position: fixed; inset: 0; z-index: 24; border: 0; background: #0008; }
-}
 
-@media (max-width: 700px) {
-  .root { font-size: 14px; }
-  .lessonTitle h1 { font-size: 24px; }
-  /* Phone: video edge to edge, tabs split the width and stay under the header. */
-  .player { margin: 0 -16px; border-radius: 0; }
-  .tabs { margin: 0 -16px 16px; padding: 6px 16px; }
-  .tabs a { flex: 1; justify-content: center; padding: 0 10px; }
-  .sceneLabel { left: 7%; top: 20%; max-width: 58%; }
-  .sceneLabel span { font-size: 9px; margin-bottom: 8px; }
+/* Up to 1023: the list moves to a bottom sheet behind 강의 목록. */
+@media (max-width: 1023px) {
+  .root { grid-template-columns: minmax(0, 1fr); }
+  .toc { display: none; }
+  .listButton { display: inline-flex; }
+  .listOpen .scrim { display: block; position: fixed; inset: 0; z-index: 30; border: 0; background: #0009; }
+  .listOpen .toc { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 31; max-height: 80vh; overflow: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 24px 24px 0 0; }
+  .listOpen .tocInner { position: static; }
+  .listOpen .grip { display: block; width: 40px; height: 4px; border-radius: 4px; background: var(--line); margin: 0 auto 12px; }
+}
+@media (max-width: 640px) {
+  .center { padding: 16px; }
+  .card { padding: 16px; }
+  .card h1 { font-size: 22px; }
+  .player { margin: 0 -16px; border-radius: 0; border-left: 0; border-right: 0; }
+  .navRow .pill { flex: 1 1 100%; }
   .sceneLabel strong { font-size: 20px; }
-  .sampleLabel { top: 8px; right: 8px; font-size: 10px; }
-  .lessonNav { flex-direction: column; gap: 0; }
-  .lessonNav a { display: block; padding: 10px 0; }
-  .next { text-align: left; }
-  .resources { grid-template-columns: 1fr; }
-  .resource { padding: 18px; }
-  .lessonList a { padding: 13px 10px; }
   .dialog { width: calc(100% - 20px); max-height: 94vh; padding: 20px; }
   .dialogTitle { font-size: 24px; }
   .article { display: block; }

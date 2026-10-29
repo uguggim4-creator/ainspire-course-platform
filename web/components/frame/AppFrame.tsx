@@ -1,0 +1,105 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { logout } from '@/app/login/actions';
+import { Icon, type IconName } from './Icon';
+import styles from './frame.module.css';
+
+export type MenuItem = { href: string; long: string; short: string; icon: IconName; external?: boolean };
+
+type Props = {
+  menu: MenuItem[];
+  displayName: string;
+  /** Imweb link shown while some part is still locked for this member. */
+  upsellHref: string | null;
+  children: React.ReactNode;
+};
+
+/**
+ * 2안 app frame: the menu sits on the outer window and the page on an inset
+ * panel with a breadcrumb. On phones the menu becomes a bottom tab bar + 더보기.
+ */
+export function AppFrame({ menu, displayName, upsellHref, children }: Props) {
+  const pathname = usePathname();
+  const [moreOpen, setMoreOpen] = useState(false);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setMoreOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const isCurrent = (item: MenuItem) => !item.external && (item.href === '/my' ? pathname === '/my' : pathname.startsWith(item.href));
+  const external = (item: MenuItem) => (item.external ? { target: '_blank', rel: 'noopener' } : {});
+  const link = (item: MenuItem) => (
+    <Link key={item.href} href={item.href} aria-current={isCurrent(item) ? 'page' : undefined} onClick={() => setMoreOpen(false)} {...external(item)}>
+      <Icon name={item.icon} />
+      <span className={styles.long}>{item.long}</span><span className={styles.short}>{item.short}</span>
+      {item.external && <><span className={styles.ext} aria-hidden="true">↗</span><span className={styles.sr}> (새 창)</span></>}
+    </Link>
+  );
+  const inside = menu.filter((item) => !item.external);
+  const outside = menu.filter((item) => item.external);
+  const here = inside.find(isCurrent);
+
+  return (
+    <>
+      <div className={styles.app}>
+        <nav className={styles.side} aria-label="메뉴">
+          <Link href="/my" className={styles.brand}><span className={styles.mark} aria-hidden="true">A</span><span>AInspire<small>CLASS / 05</small></span></Link>
+          <p className={styles.group}>메뉴</p>
+          <div className={styles.menu}>{inside.map(link)}</div>
+          <p className={styles.group}>바로가기</p>
+          <div className={styles.menu}>{outside.map(link)}</div>
+          <div className={styles.sideFoot}>
+            {upsellHref && (
+              <div className={styles.upsell}>
+                <strong>다른 편도 들을 수 있어요</strong>
+                <p>아임웹에서 편을 추가로 신청하면 바로 열려요.</p>
+                <a className={`${styles.pill} ${styles.primary}`} href={upsellHref} target="_blank" rel="noopener">아임웹에서 신청</a>
+              </div>
+            )}
+            <p className={styles.group}>내 계정</p>
+            <div className={styles.account}>
+              <span className={styles.avatar} aria-hidden="true">{displayName.trim().slice(0, 1)}</span>
+              <span className={styles.who}><strong>{displayName}</strong><small>5기 수강생</small></span>
+              <form action={logout}><button type="submit" className={styles.iconButton} aria-label="로그아웃" title="로그아웃"><Icon name="logout" /></button></form>
+            </div>
+          </div>
+        </nav>
+
+        <div className={styles.panel}>
+          <div className={styles.crumb}>
+            <span>AInspire 5기</span>
+            <span aria-hidden="true">›</span>
+            {here && <span className={styles.here}><Icon name={here.icon} />{here.long}</span>}
+          </div>
+          {children}
+        </div>
+      </div>
+
+      <nav className={styles.tabbar} aria-label="메뉴">
+        {inside.slice(0, 4).map(link)}
+        <button type="button" aria-haspopup="dialog" onClick={() => setMoreOpen(true)}><Icon name="more" /><span>더보기</span></button>
+      </nav>
+
+      {moreOpen && (
+        <div className={styles.backdrop} role="dialog" aria-modal="true" aria-labelledby="more-title"
+          onClick={(event) => { if (event.target === event.currentTarget) setMoreOpen(false); }}>
+          <div className={styles.box}>
+            <h3 id="more-title">더보기</h3>
+            <div className={styles.actions}>
+              {[...inside.slice(4), ...outside].map((item) => (
+                <Link key={item.href} className={styles.pill} href={item.href} onClick={() => setMoreOpen(false)} {...external(item)}>{item.long}</Link>
+              ))}
+              {upsellHref && <a className={`${styles.pill} ${styles.primary}`} href={upsellHref} target="_blank" rel="noopener">다른 편 신청하기</a>}
+              <form action={logout}><button type="submit" className={styles.pill}>로그아웃</button></form>
+              <button type="button" className={styles.pill} autoFocus onClick={() => setMoreOpen(false)}>닫기</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

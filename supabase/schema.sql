@@ -35,3 +35,28 @@ alter table public.gen5_imweb_tokens enable row level security;
 revoke all on public.gen5_otp_challenges, public.gen5_otp_sends, public.gen5_imweb_tokens from anon, authenticated;
 grant select, insert, update, delete on public.gen5_otp_challenges, public.gen5_otp_sends, public.gen5_imweb_tokens to service_role;
 grant usage, select on sequence public.gen5_otp_sends_id_seq to service_role;
+
+-- 2026-10-29: viewing period start per member and part (fixed on first sight), and dashboard notices.
+create table if not exists public.gen5_access_starts (
+  member_code text not null,
+  part_id text not null,
+  started_at timestamptz not null,
+  basis text not null check (basis in ('payment', 'first_seen')),
+  order_no text,
+  created_at timestamptz not null default now(),
+  primary key (member_code, part_id)
+);
+
+create table if not exists public.gen5_notices (
+  id bigint generated always as identity primary key,
+  title text not null,
+  body text,
+  published_at timestamptz not null default now(),
+  hidden boolean not null default false
+);
+
+alter table public.gen5_access_starts enable row level security;
+alter table public.gen5_notices enable row level security;
+revoke all on public.gen5_access_starts, public.gen5_notices from anon, authenticated;
+grant select, insert, update, delete on public.gen5_access_starts, public.gen5_notices to service_role;
+grant usage, select on sequence public.gen5_notices_id_seq to service_role;

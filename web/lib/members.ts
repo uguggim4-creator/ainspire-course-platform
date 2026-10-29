@@ -1,14 +1,16 @@
 import 'server-only';
-import { findMembersByPhone, memberExists } from './imweb';
+import { parts, VIEW_DAYS, type Part } from './catalog';
+import { findMembersByPhone, firstPaidGroupPass, getMember } from './imweb';
+import { rest } from './supabase';
 
 /**
  * Member directory + grant source.
  *
  * Login is by phone: the phone is proven with a one-time code (lib/otp.ts)
  * before findByPhone is used to open a session.
- * - live (APP_MODE=live): Imweb GET /member-info/members?callnum=. Access policy
- *   for now (2026-10-29, user decision): every Imweb member may watch 5기. When
- *   the 5기 product exists this becomes a check of 5기 orders.
+ * - live (APP_MODE=live): Imweb GET /member-info/members?callnum=. A part opens
+ *   only while the member is in one of its Imweb groups (lib/catalog.ts), for
+ *   VIEW_DAYS from the payment date of the order that granted the group.
  * - mock: synthetic members, local dev and protected previews only.
  * Grants use the shape of src/entitlements.mjs.
  */
@@ -107,8 +109,46 @@ export const mockDirectory: MemberDirectory = {
   },
 };
 
-const ALL_MEMBERS_POLICY = 'policy:all-imweb-members-2026-10-29';
-const memberCheckCache = new Map<string, number>(); // memberCode → last confirmed (ms)
+const DAY_MS = 24 * 60 * 60 * 1000;
+const groupCache = new Map<string, { groups: string[]; at: number }>(); // memberCode → Imweb groups
+
+/** Imweb groups, re-read every 10 minutes. An Imweb outage keeps the last answer instead of locking everyone out. */
+async function memberGroups(memberCode: string): Promise<string[]> {
+  const cached = groupCache.get(memberCode);
+  if (cached && Date.now() - cached.at < 10 * 60 * 1000) return cached.groups;
+  try {
+    const groups = (await getMember(memberCode))?.group ?? [];
+    groupCache.set(memberCode, { groups, at: Date.now() });
+    return groups;
+  } catch (error) {
+    console.error(JSON.stringify({ scope: 'members', event: 'imweb_check_failed', error: String(error) }));
+    return cached?.groups ?? [];
+  }
+}
+
+type AccessStart = { started_at: string; basis: 'payment' | 'first_seen'; order_no: string | null };
+
+/**
+ * When the viewing period of a part started, fixed on first sight and stored
+ * (supabase/schema.sql gen5_access_starts) so it never moves: the payment time
+ * of the order that granted the group, else the moment the member was first
+ * seen in the group (added by hand on Imweb).
+ */
+async function accessStart(memberCode: string, part: Part): Promise<AccessStart> {
+  const key = `member_code=eq.${encodeURIComponent(memberCode)}&part_id=eq.${encodeURIComponent(part.id)}`;
+  const [stored] = await rest<AccessStart[]>(`gen5_access_starts?${key}&select=started_at,basis,order_no`);
+  if (stored) return stored;
+  const paid = await firstPaidGroupPass(memberCode, part.imwebGroups);
+  const row = {
+    member_code: memberCode, part_id: part.id,
+    started_at: new Date(paid?.paidAt ?? Date.now()).toISOString(),
+    basis: paid ? 'payment' : 'first_seen', order_no: paid?.orderNo ?? null,
+  };
+  // ignore-duplicates: a concurrent first visit already stored it; read back the winner.
+  await rest('gen5_access_starts?on_conflict=member_code,part_id', { method: 'POST', prefer: 'resolution=ignore-duplicates', body: row });
+  const [saved] = await rest<AccessStart[]>(`gen5_access_starts?${key}&select=started_at,basis,order_no`);
+  return saved ?? (row as AccessStart);
+}
 
 const liveDirectory: MemberDirectory = {
   async findByPhone(phone) {
@@ -118,22 +158,24 @@ const liveDirectory: MemberDirectory = {
   async grantsFor(userId) {
     if (!userId.startsWith('imweb:')) return [];
     const memberCode = userId.slice('imweb:'.length);
-    const checked = memberCheckCache.get(memberCode);
-    if (!checked || Date.now() - checked > 10 * 60 * 1000) {
-      // An Imweb outage must not lock everyone out: keep the last confirmation if the check fails.
+    const groups = await memberGroups(memberCode);
+    const grants: GrantInput[] = [];
+    for (const part of parts) {
+      if (!part.imwebGroups.some((code) => groups.includes(code))) continue;
+      let start: AccessStart;
       try {
-        if (!(await memberExists(memberCode))) { memberCheckCache.delete(memberCode); return []; }
-        memberCheckCache.set(memberCode, Date.now());
+        start = await accessStart(memberCode, part);
       } catch (error) {
-        console.error(JSON.stringify({ scope: 'members', event: 'imweb_check_failed', error: String(error) }));
-        if (!checked) return [];
+        console.error(JSON.stringify({ scope: 'members', event: 'access_start_failed', partId: part.id, error: String(error) }));
+        continue;
       }
+      const startsAt = new Date(start.started_at).toISOString();
+      const endsAt = new Date(Date.parse(startsAt) + VIEW_DAYS * DAY_MS).toISOString();
+      grants.push(start.basis === 'payment' && start.order_no
+        ? { source: 'imweb', userId, courseId: part.id, orderId: start.order_no, lineItemId: part.id, paymentVerified: true, status: 'active', startsAt, endsAt }
+        : { source: 'manual', userId, courseId: part.id, manualGrantId: `imweb-group:${memberCode}:${part.id}`, authorizedBy: 'imweb-group', authorizationVerified: true, status: 'active', startsAt, endsAt });
     }
-    return [{
-      source: 'manual', userId, courseId: 'gen5-planning', manualGrantId: `${ALL_MEMBERS_POLICY}:${memberCode}`,
-      authorizedBy: ALL_MEMBERS_POLICY, authorizationVerified: true,
-      status: 'active', startsAt: '2026-10-01T00:00:00+09:00', endsAt: null,
-    }];
+    return grants;
   },
 };
 

@@ -4,148 +4,134 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { Lesson } from '@/lib/catalog';
 import type { LessonContent } from '@/lib/lesson-content';
+import { Icon } from '@/components/frame/Icon';
 import { MaterialDialog } from './MaterialDialog';
 import { ScenePlaceholder } from './ScenePlaceholder';
 import styles from './classroom.module.css';
 
 type Tab = 'lecture' | 'materials';
 
+export type ClassroomPart = { id: string; name: string; open: boolean; lessons: Lesson[] };
+
 type Props = {
   courseSlug: string;
-  courseTitle: string;
   cohort: string;
-  lessons: Lesson[];
+  parts: ClassroomPart[];
   currentId: string;
   content: LessonContent | null;
   /** Vimeo player URL for this lesson, or null while no video is attached. */
   videoEmbed: string | null;
   tab: Tab;
+  imwebHref: string;
 };
 
-function lessonNumber(index: number, lesson: Lesson): string {
-  return lesson.id === 'sp' ? 'SP' : String(index + 1).padStart(2, '0');
-}
+const short = (title: string) => title.replace(/^\S+\.\s*/, '');
+const num = (lesson: Lesson, position: number) => (lesson.id === 'sp' ? 'SP' : String(position + 1).padStart(2, '0'));
+const label = (lesson: Lesson, position: number) => (lesson.id === 'sp' ? '특강' : `${position + 1}강`);
 
-export function Classroom({ courseSlug, courseTitle, cohort, lessons, currentId, content, videoEmbed, tab }: Props) {
-  const index = lessons.findIndex((lesson) => lesson.id === currentId);
-  const lesson = lessons[index];
-  const prev = lessons[index - 1];
-  const next = lessons[index + 1];
-  const href = (id: string, to: Tab = 'lecture') =>
-    `/my/courses/${courseSlug}?lesson=${id}${to === 'materials' ? '&tab=materials' : ''}`;
+/** 2안 classroom: lesson card, 강의/강의 자료 tabs, prev/next across open parts, lesson list by part. */
+export function Classroom({ courseSlug, cohort, parts, currentId, content, videoEmbed, tab, imwebHref }: Props) {
+  const href = (id: string, to: Tab = 'lecture') => `/my/courses/${courseSlug}?lesson=${id}${to === 'materials' ? '&tab=materials' : ''}`;
+  const sequence = parts.filter((part) => part.open).flatMap((part) => part.lessons.map((lesson, position) => ({ part, lesson, position })));
+  const at = sequence.findIndex((entry) => entry.lesson.id === currentId);
+  const { part, lesson, position } = sequence[at];
+  const prev = sequence[at - 1];
+  const next = sequence[at + 1];
 
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
   const [openMaterial, setOpenMaterial] = useState<number | null>(null);
-
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setMenuOpen(false); };
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setListOpen(false); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
   const materials = content?.materials ?? [];
+  const step = (entry: typeof prev, word: 'prev' | 'next') => entry
+    ? <Link className={styles.pill} href={href(entry.lesson.id)}><span>{word === 'prev' && '← '}{entry.part.name} {label(entry.lesson, entry.position)} · {short(entry.lesson.title)}{word === 'next' && ' →'}</span></Link>
+    : <span className={`${styles.pill} ${styles.disabled}`}><span>{word === 'prev' ? '← 이전 강의 없음' : '다음 강의 없음 →'}</span></span>;
 
   return (
-    <div className={`${styles.root} ${menuOpen ? styles.menuOpen : ''}`}>
-      <div className={styles.toolbar}>
-        <span className={styles.crumb}>{courseTitle}</span>
-        <button type="button" className={`${styles.ghost} ${styles.menuButton}`} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
-          목차 ☰
-        </button>
-      </div>
+    <div className={`${styles.root} ${listOpen ? styles.listOpen : ''}`}>
+      <section className={styles.center}>
+        <div className={styles.card}>
+          <span className={styles.eyebrow}>{part.name} · {label(lesson, position)} · {cohort}</span>
+          <h1>{short(lesson.title)}</h1>
+          {lesson.question && <p className={styles.q}>{lesson.question}</p>}
+        </div>
 
-      <div className={styles.workspace}>
-        <main className={styles.main}>
-          <div className={styles.lessonTitle}>
-            <span className={styles.eyebrow}>{lessonNumber(index, lesson)} / LESSON · AINSPIRE {cohort.replace('기', '')}</span>
-            <h1>{lesson.title.replace(/^\S+\.\s*/, '')}</h1>
-            {lesson.question && <p>{lesson.question}</p>}
-          </div>
+        <nav className={styles.pills} aria-label="강의와 강의 자료">
+          <Link href={href(currentId)} scroll={false} aria-current={tab === 'lecture' ? 'page' : undefined}>강의</Link>
+          <Link href={href(currentId, 'materials')} scroll={false} aria-current={tab === 'materials' ? 'page' : undefined}>
+            강의 자료 <span className={styles.count}>{materials.length}</span>
+          </Link>
+        </nav>
 
-          <nav className={styles.tabs} aria-label="강의와 강의 자료">
-            <Link href={href(currentId)} scroll={false} aria-current={tab === 'lecture' ? 'page' : undefined}>
-              강의
-            </Link>
-            <Link href={href(currentId, 'materials')} scroll={false} aria-current={tab === 'materials' ? 'page' : undefined}>
-              강의 자료 <span className={styles.count}>{materials.length}</span>
-            </Link>
-          </nav>
-
-          {tab === 'lecture' ? (
-            <>
-              <section className={styles.player} aria-label="강의 영상">
-                {videoEmbed ? (
-                  <iframe
-                    src={videoEmbed}
-                    title={lesson.title}
-                    allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
-                    referrerPolicy="strict-origin-when-cross-origin"
-                    allowFullScreen
-                  />
-                ) : (
-                  <>
-                    <ScenePlaceholder className={styles.scene} />
-                    <div className={styles.sceneLabel}>
-                      <span>{lessonNumber(index, lesson)} · {cohort}</span>
-                      <strong>{lesson.title.replace(/^\S+\.\s*/, '')}</strong>
-                    </div>
-                    <span className={styles.sampleLabel}>영상 준비 중</span>
-                  </>
-                )}
-              </section>
-
-              <nav className={styles.lessonNav} aria-label="강의 이동">
-                {prev ? <Link href={href(prev.id)}>← {prev.title}</Link> : <span />}
-                {next ? <Link href={href(next.id)} className={styles.next}>{next.title} →</Link> : <span />}
-              </nav>
-            </>
-          ) : materials.length > 0 ? (
-            <section className={styles.kit}>
-              <div className={styles.resources}>
-                {materials.map((material, position) => (
-                  <button key={material.id} type="button" className={styles.resource} onClick={() => setOpenMaterial(position)}>
-                    <span className={styles.resourceNo}>{String(position + 1).padStart(2, '0')}</span>
-                    <span className={styles.resourceCopy}>
-                      <small>{material.kind}</small>
-                      <strong>{material.title}</strong>
-                      <span>{material.blurb}</span>
-                    </span>
-                    <span className={styles.arrow} aria-hidden="true">↗</span>
-                  </button>
-                ))}
+        {tab === 'lecture' ? (
+          <section className={styles.player} aria-label="강의 영상">
+            {videoEmbed ? (
+              <iframe src={videoEmbed} title={lesson.title} allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+                referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
+            ) : (
+              <>
+                <ScenePlaceholder className={styles.scene} />
+                <div className={styles.sceneLabel}>
+                  <span>{num(lesson, position)} · {cohort}</span>
+                  <strong>{short(lesson.title)}</strong>
+                </div>
+                <span className={styles.sampleLabel}>영상 준비 중</span>
+              </>
+            )}
+          </section>
+        ) : (
+          <section className={styles.card} aria-label="강의 자료">
+            {materials.length ? materials.map((material, index) => (
+              <div key={material.id} className={styles.mat}>
+                <span className={styles.ic}><Icon name="read" /></span>
+                <span className={styles.body}>
+                  <strong><span className={styles.tag}>{material.kind}</span>{material.title}</strong>
+                  <span className={styles.desc}>{material.blurb}</span>
+                </span>
+                <button type="button" className={styles.go} aria-label={`${material.title} 열기`} onClick={() => setOpenMaterial(index)}><Icon name="arrow" /></button>
               </div>
-            </section>
-          ) : (
-            <section className={styles.pending}>
-              <p>이 강의의 자료는 아직 올라오지 않았습니다.</p>
-            </section>
-          )}
-        </main>
+            )) : <p className={styles.empty}>이 강의 자료는 아직 없어요.</p>}
+          </section>
+        )}
 
-        <aside className={styles.curriculum} aria-label="강의 목차">
-          <div className={styles.railHead}>
-            <span className={styles.eyebrow}>COURSE MAP</span>
-            <h2>{courseTitle.replace(/^.*—\s*/, '')}</h2>
-          </div>
-          <ol className={styles.lessonList}>
-            {lessons.map((item, position) => (
-              <li key={item.id}>
-                <Link
-                  href={href(item.id, tab)}
-                  className={item.id === currentId ? styles.selected : undefined}
-                  aria-current={item.id === currentId ? 'page' : undefined}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  <span className={styles.num}>{lessonNumber(position, item)}</span>
-                  <span>{item.title.replace(/^\S+\.\s*/, '')}</span>
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </aside>
-      </div>
+        <nav className={styles.navRow} aria-label="강의 이동">
+          {step(prev, 'prev')}
+          <button type="button" className={`${styles.pill} ${styles.listButton}`} aria-expanded={listOpen} onClick={() => setListOpen(true)}>강의 목록</button>
+          {step(next, 'next')}
+        </nav>
+      </section>
 
-      <button type="button" className={styles.scrim} aria-label="목차 닫기" tabIndex={-1} onClick={() => setMenuOpen(false)} />
+      <aside className={styles.toc} aria-label="강의 목록">
+        <span className={styles.grip} aria-hidden="true" />
+        <div className={styles.tocInner}>
+          <h2 className={styles.t}>강의 목록</h2>
+          {parts.map((item) => (
+            <section key={item.id} className={`${styles.part} ${item.open ? '' : styles.locked}`}>
+              <h3>{item.name} <span className={styles.n}>· {item.lessons.length}개</span>
+                {!item.open && <a className={styles.badge} href={imwebHref} target="_blank" rel="noopener">🔒 미포함 · 신청</a>}</h3>
+              <ol>
+                {item.lessons.map((entry, index) => (
+                  <li key={entry.id}>
+                    {item.open ? (
+                      <Link href={href(entry.id, tab)} aria-current={entry.id === currentId ? 'true' : undefined} onClick={() => setListOpen(false)}>
+                        <span className={styles.num}>{num(entry, index)}</span><span>{short(entry.title)}</span>
+                      </Link>
+                    ) : (
+                      <span><span className={styles.num}>{num(entry, index)}</span><span>{short(entry.title)}</span><span className={styles.sr}> (잠김)</span></span>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))}
+        </div>
+      </aside>
+
+      <button type="button" className={styles.scrim} aria-label="강의 목록 닫기" tabIndex={-1} onClick={() => setListOpen(false)} />
 
       {openMaterial !== null && materials[openMaterial] && (
         <MaterialDialog material={materials[openMaterial]} onClose={() => setOpenMaterial(null)} />

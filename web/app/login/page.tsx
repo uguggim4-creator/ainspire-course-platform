@@ -12,7 +12,8 @@ export default async function LoginPage({ searchParams }: Props) {
   const { next } = await searchParams;
   if (await getSession()) redirect('/my');
   return (
-    <section className="auth-page">
+    <main className="auth-page">
+      <div className="logo">AInspire<small>CLASS / 05</small></div>
       <div className="auth">
         <LoginForm next={next ?? '/my'} />
       </div>
@@ -26,6 +27,6 @@ export default async function LoginPage({ searchParams }: Props) {
           </ul>
         </div>
       )}
-    </section>
+    </main>
   );
 }

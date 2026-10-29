@@ -64,7 +64,7 @@ main { flex: 1; }
 .btn[aria-disabled='true'], .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* Forms */
-.auth-page { min-height: calc(100vh - 64px - 90px); display: grid; place-content: center; justify-items: center; gap: 16px; padding: 40px 16px; }
+.auth-page { min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 40px 16px; }
 .auth { width: min(400px, 100%); padding: 36px 32px 32px; border-radius: 20px; background: linear-gradient(180deg, #1c1626 0%, var(--surface) 100%); border: 1px solid var(--border); box-shadow: 0 24px 60px #0008, inset 0 1px 0 rgba(255, 255, 255, 0.05); }
 .auth h1 { margin: 0 0 6px; font-size: 22px; line-height: 1.4; letter-spacing: -0.02em; }
 .auth p { color: var(--text-2); margin: 0 0 22px; font-size: 14px; line-height: 1.6; }
