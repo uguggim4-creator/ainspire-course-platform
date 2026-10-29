@@ -112,3 +112,4 @@
 - 미리보기: `https://ainspire-course-platform-6xwrfhxdk-wookjongs-projects.vercel.app` (READY, 데모 로그인 표시 확인).
 - 사고 기록: 첫 `vercel deploy`가 `main` 브랜치라 **production**으로 나갔고, 당시 보호 설정(`all_except_custom_domains`)에서 `ainspire-course-platform.vercel.app`이 몇 분간 공개(200)였다. 노출된 것은 소개·강의 목록·데모 로그인 꺼진 로그인 화면뿐(비밀값·유료 콘텐츠 없음). 보호를 `all`로 바꿔 302 확인.
 - 앞으로: CLI 배포는 반드시 `vercel deploy --target preview`. 운영 배포(`--prod`)와 커스텀 도메인 연결은 인증번호 로그인 이후 사용자 확인 후.
+- 2026-10-29 Vercel 프로젝트를 팀 `ainspire`(Pro)로 이전(transfer API). Root `web`, Node 22.x, 보호 `all`, Preview 환경변수 3개 그대로 유지 확인. 로컬 링크도 `ainspire/ainspire-course-platform`로 갱신. 새 미리보기: `https://ainspire-course-platform-14108vzj5-ainspire.vercel.app` (READY, 비로그인 302, 데모 로그인 표시). 예전 `wookjongs-projects` 주소의 미리보기는 더 이상 쓰지 않는다.
