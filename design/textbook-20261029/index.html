@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 · 교재 우리 식</title>
+<style>
+  @font-face { font-family: Paperlogy; src: url('../fonts/Paperlogy-4Regular.woff2') format('woff2'); font-weight: 400; font-display: block; }
+  @font-face { font-family: Paperlogy; src: url('../fonts/Paperlogy-7Bold.woff2') format('woff2'); font-weight: 700; font-display: block; }
+  :root { --bg: #0c0913; --surface: #17121f; --raise: #221a2d; --outer: #120d1a; --ink: #f4f0fa; --muted: #b5acbf; --line: #39313f; --accent: #bba1ff; --accent-bg: #32234e; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: #07050c; color: var(--ink); font: 400 15px/1.75 Paperlogy, system-ui, sans-serif; word-break: keep-all; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :where(a, button, summary, textarea, input):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  .demo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 16px; background: #f4f0fa; color: #0c0913; font-size: 14px; }
+  .demo-bar button { border: 1px solid #0c0913; background: transparent; border-radius: 999px; padding: 4px 12px; font-size: 14px; }
+  .demo-bar button[aria-pressed='true'] { background: #0c0913; color: #f4f0fa; }
+
+  /* 2안 frame (same as the real site) */
+  .app { margin: 16px; min-height: calc(100vh - 32px - 41px); background: var(--outer); border: 1px solid var(--line); border-radius: 24px; display: grid; grid-template-columns: 236px minmax(0, 1fr); }
+  .side { padding: 20px 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 2px 8px 18px; font-weight: 700; font-size: 15px; line-height: 1.25; }
+  .brand small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; letter-spacing: .1em; }
+  .mark { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(135deg, #6020ff, #8f55ff); color: #fff; font-weight: 700; }
+  .group-label { margin: 14px 10px 6px; font-size: 11px; color: var(--muted); }
+  .menu a { display: flex; align-items: center; min-height: 38px; padding: 0 10px; border-radius: 10px; color: var(--muted); font-size: 14px; }
+  .menu a[aria-current] { color: var(--ink); background: var(--raise); font-weight: 700; }
+  .panel { min-width: 0; margin: 8px 8px 8px 0; background: var(--bg); border: 1px solid var(--line); border-radius: 18px; overflow: clip; }
+  .crumb { display: flex; gap: 8px; align-items: center; min-height: 48px; padding: 0 24px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  .crumb b { color: var(--ink); font-weight: 400; }
+
+  /* Reader: one reading column + this chapter's steps on the right */
+  .reader { display: grid; grid-template-columns: minmax(0, 1fr) 260px; }
+  .col { min-width: 0; padding: 28px 24px 64px; }
+  .read { max-width: 700px; margin: 0 auto; display: grid; gap: 16px; }
+  .rail { border-left: 1px solid var(--line); padding: 24px 16px; }
+  .rail-in { position: sticky; top: 16px; display: grid; gap: 16px; }
+  .rail h2 { margin: 0; font-size: 12px; font-weight: 400; color: var(--muted); }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .steps button { width: 100%; display: flex; gap: 10px; align-items: baseline; border: 0; background: transparent; text-align: left; padding: 8px 10px; border-radius: 10px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+  .steps button:hover { background: var(--surface); color: var(--ink); }
+  .steps button[aria-current='true'] { background: var(--accent-bg); color: var(--accent); font-weight: 700; }
+  .steps .n { flex-shrink: 0; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .book a { display: flex; gap: 8px; padding: 6px 10px; border-radius: 10px; font-size: 13px; color: var(--muted); }
+  .book a[aria-current] { color: var(--ink); }
+  .book a span { font-variant-numeric: tabular-nums; min-width: 22px; }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px 24px; }
+  .eyebrow { font-size: 12px; color: var(--accent); }
+  h1 { margin: 6px 0 8px; font-size: 28px; line-height: 1.3; letter-spacing: -.02em; }
+  .premise { margin: 0; font-size: 16px; color: var(--ink); }
+  .outcome { margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: var(--accent-bg); font-size: 14px; }
+  .outcome b { display: block; font-size: 12px; color: var(--accent); font-weight: 400; }
+  .cover { margin: 0; }
+  .cover img, figure img { width: 100%; display: block; border-radius: 14px; border: 1px solid var(--line); }
+  figcaption { margin-top: 6px; font-size: 12px; color: var(--muted); }
+
+  .step-head { margin-top: 20px; display: grid; gap: 4px; }
+  .step-head .eyebrow { display: flex; align-items: center; gap: 8px; }
+  .step-head .eyebrow::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+  .step-head h2 { margin: 0; font-size: 20px; line-height: 1.35; }
+  .step-head p { margin: 0; color: var(--muted); }
+  .transition { margin: 4px 0 0; padding-left: 14px; border-left: 2px solid var(--line); color: var(--muted); font-size: 14px; }
+
+  .sec { display: grid; gap: 12px; }
+  .sec-no { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .sec h3 { margin: -6px 0 0; font-size: 20px; line-height: 1.4; }
+  .lead { margin: 0; font-size: 16px; color: var(--ink); }
+  .key { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--accent-bg); color: var(--ink); font-weight: 700; display: flex; gap: 10px; }
+  .key::before { content: '핵심'; flex-shrink: 0; font-size: 12px; font-weight: 400; color: var(--accent); padding-top: 2px; }
+  .body p { margin: 0 0 8px; color: var(--muted); }
+  .example { padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); }
+  .example b { display: block; font-size: 12px; color: var(--accent); font-weight: 400; margin-bottom: 2px; }
+  .example strong { display: block; margin-bottom: 4px; }
+  .example p { margin: 0; color: var(--muted); font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td { padding: 8px 10px; border-top: 1px solid var(--line); vertical-align: top; color: var(--muted); }
+  td:first-child { color: var(--ink); white-space: nowrap; width: 1%; padding-left: 0; }
+  details { border-top: 1px solid var(--line); padding-top: 10px; }
+  summary { cursor: pointer; color: var(--muted); font-size: 14px; list-style: none; display: flex; gap: 8px; }
+  summary::before { content: '+'; color: var(--accent); }
+  details[open] summary::before { content: '−'; }
+  details[open] summary { color: var(--ink); }
+  details > div { margin-top: 10px; }
+  details p { color: var(--muted); font-size: 14px; margin: 0 0 8px; }
+  .terms { display: flex; flex-wrap: wrap; gap: 6px; }
+  .terms button { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 2px 10px; font-size: 12px; color: var(--muted); }
+  .terms button:hover { border-color: var(--accent); color: var(--ink); }
+
+  .field { display: grid; gap: 4px; margin-bottom: 14px; }
+  .field label { font-weight: 700; }
+  .field small { color: var(--muted); }
+  textarea { width: 100%; min-height: 64px; resize: vertical; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 14px; }
+  textarea::placeholder { color: #7f758b; }
+  .check { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; color: var(--muted); }
+  .check input { margin-top: 6px; accent-color: #8f55ff; }
+  .saved { font-size: 12px; color: var(--muted); }
+
+  .pill { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: transparent; font-size: 14px; }
+  .pill:hover { border-color: var(--accent); }
+  .pill.primary { background: var(--accent); color: #1a1029; border-color: transparent; font-weight: 700; }
+  .pill:disabled { opacity: .35; cursor: default; }
+  .nav { display: flex; justify-content: space-between; gap: 10px; }
+  .progress { height: 4px; border-radius: 4px; background: #ffffff14; overflow: hidden; }
+  .progress span { display: block; height: 100%; background: var(--accent); transition: width .2s; }
+  .count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .sheet { position: fixed; inset: 0; z-index: 40; background: #07050ccc; display: grid; place-items: center; padding: 16px; }
+  .sheet .box { width: min(440px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px; display: grid; gap: 10px; }
+  .sheet h3 { margin: 0; font-size: 20px; }
+  .sheet p { margin: 0; color: var(--muted); font-size: 14px; }
+  .sheet b { color: var(--accent); font-weight: 400; font-size: 12px; display: block; }
+
+  @media (max-width: 1100px) { .reader { grid-template-columns: minmax(0, 1fr); } .rail { display: none; } }
+  @media (max-width: 640px) {
+    .app { margin: 0; border: 0; border-radius: 0; grid-template-columns: 1fr; }
+    .side, .crumb { display: none; }
+    .panel { margin: 0; border: 0; border-radius: 0; }
+    .col { padding: 16px 16px 48px; }
+    .card { padding: 18px 16px; }
+    h1 { font-size: 24px; }
+    .sheet { place-items: end stretch; padding: 0; }
+    .sheet .box { border-radius: 20px 20px 0 0; }
+  }
+</style>
+</head>
+<body>
+<div class="demo-bar" role="group" aria-label="시안 전환 (실제 화면에는 없음)">
+  <b>교재 시안 · 1장 실제 원고</b>
+  <button type="button" data-mode="scroll">A. 한 장 스크롤</button>
+  <button type="button" data-mode="step">B. 한 절씩 넘기기</button>
+</div>
+
+<div class="app">
+  <nav class="side" aria-label="메뉴">
+    <div class="brand"><span class="mark">A</span><span>AInspire<small>CLASS / 05</small></span></div>
+    <p class="group-label">메뉴</p>
+    <div class="menu"><a href="#">홈</a><a href="#">강의실</a><a href="#" aria-current="page">강의 자료</a></div>
+  </nav>
+  <div class="panel">
+    <div class="crumb"><span>AInspire 5기</span>›<span>강의 자료</span>›<b id="crumb"></b></div>
+    <div class="reader">
+      <main class="col"><div class="read" id="read"></div></main>
+      <aside class="rail" aria-label="이번 장 단계"><div class="rail-in">
+        <h2>이번 장 · 단계</h2><ol class="steps" id="steps"></ol>
+        <h2>교재 전체</h2><div class="book" id="book"></div>
+      </div></aside>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="term-title"><div class="box" id="term"></div></div>
+
+<!-- Chapter 1 manuscript (gitignored data/, built from course-content JSON). -->
+<script src="data/ch01.js"></script>
+<script>
+const T = window.TEXTBOOK;
+const ch = T.chapter;
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const sections = Object.fromEntries(ch.sections.map((s) => [s.id, s]));
+const glossary = Object.fromEntries(ch.glossary.map((g) => [g.id, g]));
+const order = T.groups.flatMap((g, gi) => g.sections.map((id, si) => ({ id, gi, si })));
+let mode = 'scroll', at = 0;
+
+function sectionCard(id, number) {
+  const s = sections[id];
+  const media = (s.media || []).map((m) => T.media[m.id]).filter(Boolean);
+  const coreRows = s.rowsRole === 'core' && s.rows?.length;
+  const extraRows = s.rowsRole !== 'core' && s.rows?.length;
+  return `<article class="card sec" id="${id}">
+    <span class="sec-no">${number}</span>
+    <h3>${esc(s.title)}</h3>
+    <p class="lead">${esc(s.lead)}</p>
+    ${s.key ? `<p class="key">${esc(s.key)}</p>` : ''}
+    <div class="body">${(s.paragraphs || []).map((p) => `<p>${esc(p)}</p>`).join('')}</div>
+    ${media.map((m) => `<figure style="margin:0"><img src="${m.src}" alt="${esc(m.alt)}" loading="lazy"><figcaption>${esc(m.title)} · ${esc(m.caption)}</figcaption></figure>`).join('')}
+    ${s.example ? `<div class="example"><b>예시</b><strong>${esc(s.example.title)}</strong><p>${esc(s.example.text)}</p></div>` : ''}
+    ${coreRows ? `<table>${s.rows.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>` : ''}
+    ${s.details || extraRows ? `<details><summary>더 알아보기${s.details ? ` · ${esc(s.details.title)}` : ''}</summary><div>
+      ${(s.details?.paragraphs || []).map((p) => `<p>${esc(p)}</p>`).join('')}
+      ${extraRows ? `<table>${s.rows.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>` : ''}
+    </div></details>` : ''}
+    ${s.terms?.length ? `<div class="terms" aria-label="용어">${s.terms.filter((t) => glossary[t]).map((t) => `<button type="button" data-term="${t}">${esc(glossary[t].term)}</button>`).join('')}</div>` : ''}
+  </article>`;
+}
+
+function header() {
+  return `<section class="card">
+    <span class="eyebrow">${esc(T.chapters[0].part)} · ${String(ch.number).padStart(2, '0')}장</span>
+    <h1>${esc(ch.title)}</h1>
+    <p class="premise">${esc(T.premise)}</p>
+    <div class="outcome"><b>이번 장을 마치면</b>${esc(ch.outcome)}</div>
+  </section>
+  ${T.cover ? `<figure class="cover"><img src="${T.cover.src}" alt="${esc(T.cover.alt)}"><figcaption>${esc(ch.coverCaption || T.cover.caption)}</figcaption></figure>` : ''}`;
+}
+
+function exercise() {
+  const e = ch.exercise;
+  return `<section class="card" id="exercise">
+    <span class="eyebrow">실습</span><h2 style="margin:4px 0 6px;font-size:20px">${esc(e.title)}</h2>
+    <p style="margin:0 0 16px;color:var(--muted)">${esc(e.intro)}</p>
+    ${e.fields.map((f, i) => `<div class="field"><label for="f${i}">${esc(f.label)}</label><small>${esc(f.help)}</small><textarea id="f${i}" placeholder="예) ${esc(f.example)}"></textarea></div>`).join('')}
+    <p style="margin:8px 0 4px;font-weight:700">다 썼다면 확인해 보세요</p>
+    ${e.checklist.map((c, i) => `<label class="check"><input type="checkbox">${esc(c)}</label>`).join('')}
+    <p class="saved">쓴 내용은 자동으로 저장돼요.</p>
+  </section>`;
+}
+
+function footer() {
+  return `<section class="card"><span class="eyebrow">다음 장</span><p style="margin:4px 0 14px">${esc(ch.bridge)}</p>
+    <a class="pill primary" href="#">02장 · ${esc(T.chapters[1].title)} →</a></section>
+    <details class="card" style="border-top:1px solid var(--line)"><summary>이 장의 출처</summary><div>${(ch.sources || []).map((s) => `<p>${esc(s)}</p>`).join('')}${ch.sourceNote ? `<p>${esc(ch.sourceNote)}</p>` : ''}</div></details>`;
+}
+
+function renderScroll() {
+  let html = header();
+  T.groups.forEach((g, gi) => {
+    html += `<div class="step-head" id="step-${gi}"><span class="eyebrow">단계 ${gi + 1} / ${T.groups.length}</span><h2>${esc(g.title)}</h2><p>${esc(g.intro)}</p></div>`;
+    g.sections.forEach((id, si) => { html += sectionCard(id, `${gi + 1}-${si + 1}`); });
+    if (g.transition) html += `<p class="transition">${esc(g.transition)}</p>`;
+  });
+  return html + exercise() + footer();
+}
+
+function renderStep() {
+  // 0 = chapter intro, 1..n = sections, n+1 = 실습 + 다음 장
+  const last = order.length + 1;
+  let body;
+  if (at === 0) body = header();
+  else if (at === last) body = exercise() + footer();
+  else {
+    const { id, gi, si } = order[at - 1];
+    const g = T.groups[gi];
+    body = (si === 0 ? `<div class="step-head" style="margin-top:0"><span class="eyebrow">단계 ${gi + 1} / ${T.groups.length}</span><h2>${esc(g.title)}</h2><p>${esc(g.intro)}</p></div>` : '')
+      + sectionCard(id, `${gi + 1}-${si + 1}`);
+  }
+  const label = at === 0 ? '시작' : at === last ? '실습' : `${at} / ${order.length}`;
+  return `<div class="progress"><span style="width:${(at / last) * 100}%"></span></div>
+    <span class="count">${label}</span>${body}
+    <div class="nav"><button type="button" class="pill" data-go="-1" ${at === 0 ? 'disabled' : ''}>← 이전</button>
+    <button type="button" class="pill primary" data-go="1" ${at === last ? 'disabled' : ''}>${at === 0 ? '읽기 시작' : at === last - 1 ? '실습으로' : '다음'} →</button></div>`;
+}
+
+function render() {
+  document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+  document.getElementById('crumb').textContent = `${String(ch.number).padStart(2, '0')}장 ${ch.title}`;
+  document.getElementById('read').innerHTML = mode === 'scroll' ? renderScroll() : renderStep();
+  const current = mode === 'step' && at > 0 && at <= order.length ? order[at - 1].gi : -1;
+  document.getElementById('steps').innerHTML = T.groups.map((g, gi) => `<li><button type="button" data-step="${gi}" ${gi === current ? 'aria-current="true"' : ''}><span class="n">${gi + 1}</span><span>${esc(g.title)}</span></button></li>`).join('')
+    + `<li><button type="button" data-step="ex"><span class="n">✎</span><span>실습</span></button></li>`;
+  document.getElementById('book').innerHTML = T.chapters.map((c) => `<a href="#" ${c.number === ch.number ? 'aria-current="page"' : ''}><span>${String(c.number).padStart(2, '0')}</span>${esc(c.title)}</a>`).join('');
+}
+
+document.addEventListener('click', (e) => {
+  const m = e.target.closest('[data-mode]'); if (m) { mode = m.dataset.mode; at = 0; render(); scrollTo(0, 0); return; }
+  const g = e.target.closest('[data-go]'); if (g) { at += Number(g.dataset.go); render(); scrollTo(0, 0); return; }
+  const s = e.target.closest('[data-step]');
+  if (s) {
+    if (mode === 'step') { at = s.dataset.step === 'ex' ? order.length + 1 : order.findIndex((o) => o.gi === Number(s.dataset.step)) + 1; render(); scrollTo(0, 0); }
+    else document.getElementById(s.dataset.step === 'ex' ? 'exercise' : `step-${s.dataset.step}`).scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
+  const t = e.target.closest('[data-term]');
+  if (t) { const x = glossary[t.dataset.term]; document.getElementById('term').innerHTML = `<h3 id="term-title">${esc(x.term)}</h3><p>${esc(x.definition)}</p>${x.example ? `<p><b>예</b>${esc(x.example)}</p>` : ''}${x.caution ? `<p><b>헷갈리지 않게</b>${esc(x.caution)}</p>` : ''}<button type="button" class="pill" data-close>닫기</button>`; document.getElementById('sheet').hidden = false; return; }
+  if (e.target.closest('[data-close]') || e.target.id === 'sheet') document.getElementById('sheet').hidden = true;
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.getElementById('sheet').hidden = true; });
+render();
+</script>
+</body>
+</html>
