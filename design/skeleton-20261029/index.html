@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>시안 · 5기 편별 강의실</title>
+<title>시안 · 5기 편별 강의실 + 자료</title>
 <style>
   @font-face { font-family: Paperlogy; src: url('../fonts/Paperlogy-4Regular.woff2') format('woff2'); font-weight: 400; font-display: block; }
   @font-face { font-family: Paperlogy; src: url('../fonts/Paperlogy-7Bold.woff2') format('woff2'); font-weight: 700; font-display: block; }
@@ -15,6 +15,7 @@
   a { color: inherit; text-decoration: none; }
   button { font: inherit; color: inherit; cursor: pointer; }
   :where(a, button):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  [hidden] { display: none !important; }
 
   /* Design-only state switcher (not part of the real page) */
   .demo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 16px; background: #f4f0fa; color: #0c0913; font-size: 13px; }
@@ -26,7 +27,7 @@
   .head { max-width: 1440px; margin: 0 auto; padding: 0 40px; height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
   .logo { font-weight: 800; font-size: 22px; letter-spacing: -.05em; display: flex; align-items: baseline; gap: 12px; white-space: nowrap; }
   .logo small { font-size: 10px; letter-spacing: .12em; color: var(--muted); }
-  nav.top { display: flex; gap: 4px; overflow-x: auto; }
+  nav.top { display: flex; gap: 4px; }
   nav.top a { padding: 8px 12px; border-radius: 8px; color: var(--muted); font-size: 14px; white-space: nowrap; }
   nav.top a:hover { color: var(--ink); background: var(--surface); }
   nav.top a[aria-current='page'] { color: var(--accent); }
@@ -37,9 +38,12 @@
   h1 { font-size: clamp(24px, 2.6vw, 34px); line-height: 1.35; letter-spacing: -.04em; margin: 6px 0 4px; }
   .q { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
   .tabs { display: flex; gap: 4px; margin-bottom: 18px; padding: 6px 0; border-bottom: 1px solid var(--line); }
-  .tabs span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 8px; color: var(--muted); font-weight: 700; }
-  .tabs span.on { color: var(--accent); background: var(--accent-bg); }
+  .tabs button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-weight: 700; }
+  .tabs button:hover { color: var(--ink); background: var(--surface); }
+  .tabs button[aria-selected='true'] { color: var(--accent); background: var(--accent-bg); }
+  .count { font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--surface); color: var(--muted); }
   .player { aspect-ratio: 16 / 9; border-radius: 14px; background: radial-gradient(80% 80% at 30% 30%, #2a1d44, #10181e); display: grid; place-items: center; color: var(--muted); font-size: 14px; }
+  .only-materials { margin: 0 0 16px; padding: 12px 16px; border-radius: 12px; background: var(--accent-bg); color: var(--accent); font-size: 14px; }
   .lesson-nav { display: flex; justify-content: space-between; gap: 12px; padding-top: 14px; }
   .lesson-nav button { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 10px 14px; text-align: left; max-width: 48%; font-size: 13px; color: var(--muted); }
   .lesson-nav button:hover:not(:disabled) { border-color: var(--accent); color: var(--ink); }
@@ -47,6 +51,29 @@
   .lesson-nav .next { margin-left: auto; text-align: right; }
   .lesson-nav small { display: block; font-size: 11px; color: var(--accent); }
   .list-button { display: none; }
+
+  /* Material list (used in a lesson and in the library) */
+  .mat-group { margin-bottom: 22px; }
+  .mat-group h3 { margin: 0 0 8px; font-size: 13px; letter-spacing: .04em; color: var(--muted); font-weight: 700; }
+  .mat { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); margin-bottom: 8px; }
+  .mat .icon { flex-shrink: 0; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-bg); color: var(--accent); font-size: 15px; }
+  .mat .body { min-width: 0; flex: 1; }
+  .mat strong { display: block; font-size: 15px; line-height: 1.45; }
+  .mat .desc { display: block; font-size: 13px; color: var(--muted); }
+  .mat .part-tag { font-size: 11px; color: var(--accent); margin-right: 6px; }
+  .mat .act { flex-shrink: 0; min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: transparent; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; }
+  .mat .act:hover { border-color: var(--accent); }
+  .mat.locked { opacity: .55; }
+  .mat.locked .act { cursor: pointer; }
+  .empty { padding: 24px 0; color: var(--muted); }
+
+  /* Library */
+  .lib-head { margin-bottom: 18px; }
+  .lib-head p { margin: 0; color: var(--muted); font-size: 14px; }
+  .cats { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 20px; }
+  .cats button { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 14px; font-size: 14px; min-height: 40px; }
+  .cats button[aria-pressed='true'] { background: var(--accent-bg); color: var(--accent); border-color: transparent; }
+  .library { max-width: 1100px; margin: 0 auto; padding: 28px 40px 48px; }
 
   /* Curriculum grouped by part */
   aside { border-left: 1px solid var(--line); padding: 24px 18px; }
@@ -56,7 +83,7 @@
   .chips button:hover { border-color: var(--accent); }
   .part { margin-bottom: 18px; }
   .part h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; padding: 6px 4px; font-size: 14px; letter-spacing: -.01em; border-bottom: 1px solid var(--line); }
-  .part h2 .count { color: var(--muted); font-weight: 400; font-size: 12px; }
+  .part h2 .n { color: var(--muted); font-weight: 400; font-size: 12px; }
   .part.locked h2 { color: var(--muted); }
   .badge { margin-left: auto; font-size: 11px; color: var(--muted); }
   .part ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
@@ -64,49 +91,51 @@
   .part li button:hover { background: var(--surface); }
   .part li button[aria-current='true'] { background: var(--accent-bg); color: var(--accent); }
   .part li .num { flex-shrink: 0; min-width: 24px; font-size: 12px; color: var(--muted); }
+  .part li .kind { margin-left: auto; font-size: 11px; color: var(--muted); white-space: nowrap; }
   .part.locked li button, .part.soon li button { color: var(--muted); opacity: .55; }
   .part.soon li button { cursor: default; }
-  .lock { margin-left: auto; font-size: 12px; }
 
-  /* Locked-lesson notice */
-  .notice-backdrop { position: fixed; inset: 0; z-index: 40; background: #07050ccc; display: none; place-items: center; padding: 16px; }
-  .notice-backdrop.open { display: grid; }
-  .notice { width: min(380px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 26px 24px 22px; }
-  .notice h3 { margin: 0 0 8px; font-size: 18px; }
-  .notice p { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
-  .notice .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .notice a, .notice button { display: inline-flex; justify-content: center; align-items: center; min-height: 46px; border-radius: 12px; font-weight: 700; font-size: 14px; }
-  .notice a { background: var(--grad); color: #fff; }
-  .notice button { border: 1px solid var(--line); background: transparent; }
+  /* Dialogs */
+  .backdrop { position: fixed; inset: 0; z-index: 40; background: #07050ccc; display: none; place-items: center; padding: 16px; }
+  .backdrop.open { display: grid; }
+  .box { width: min(380px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 26px 24px 22px; }
+  .box.wide { width: min(640px, 100%); }
+  .box h3 { margin: 0 0 8px; font-size: 18px; }
+  .box p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+  .box .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .box .actions a, .box .actions button { display: inline-flex; justify-content: center; align-items: center; min-height: 46px; border-radius: 12px; font-weight: 700; font-size: 14px; }
+  .box .actions a { background: var(--grad); color: #fff; }
+  .box .actions button { border: 1px solid var(--line); background: transparent; }
+  .box .one { grid-template-columns: 1fr; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 50; max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 10px; background: var(--ink); color: var(--bg); font-size: 13px; }
 
   .sheet-backdrop { display: none; }
+  .sheet-grip { display: none; }
 
   @media (max-width: 1050px) {
     .head { padding: 0 16px; }
     .workspace { grid-template-columns: minmax(0, 1fr); }
-    main { padding: 20px 16px 40px; }
+    main, .library { padding: 20px 16px 40px; }
     aside { display: none; }
     .player { margin: 0 -16px; border-radius: 0; }
     .tabs { margin: 0 -16px 16px; padding: 6px 16px; }
-    .tabs span { flex: 1; justify-content: center; }
+    .tabs button { flex: 1; justify-content: center; }
     .list-button { display: flex; width: 100%; justify-content: center; margin-top: 12px; min-height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); font-weight: 700; align-items: center; }
     .lesson-nav { flex-direction: column; }
     .lesson-nav button { max-width: none; }
     .lesson-nav .next { margin-left: 0; text-align: left; }
-    /* Bottom sheet */
     .sheet-backdrop.open { display: block; position: fixed; inset: 0; z-index: 30; background: #0009; }
     body.sheet-open aside { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 31; max-height: 78vh; overflow: auto; border: 0; border-top: 1px solid var(--line); border-radius: 20px 20px 0 0; background: var(--bg); padding: 12px 16px 24px; animation: up .22s ease-out; }
     body.sheet-open .toc { position: static; max-height: none; }
-    .sheet-grip { display: block; width: 40px; height: 4px; border-radius: 4px; background: var(--line); margin: 0 auto 12px; }
+    body.sheet-open .sheet-grip { display: block; width: 40px; height: 4px; border-radius: 4px; background: var(--line); margin: 0 auto 12px; }
   }
-  .sheet-grip { display: none; }
   @media (max-width: 560px) {
     .head { flex-wrap: wrap; height: auto; padding: 10px 16px 4px; gap: 4px; }
-    nav.top { width: 100%; justify-content: space-between; margin: 0 -8px; }
-    nav.top a { padding: 8px; font-size: 13px; }
-    .toc { top: 0; }
+    nav.top { width: 100%; justify-content: space-between; margin: 0 -6px; }
+    nav.top a { padding: 8px 6px; font-size: 13px; }
+    .mat { flex-wrap: wrap; }
+    .mat .act { margin-left: 50px; }
   }
-  @media (max-width: 1050px) { body.sheet-open .sheet-grip { display: block; } }
   @keyframes up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
 </style>
@@ -121,9 +150,10 @@
 
 <header>
   <div class="head">
-    <a class="logo" href="#">AInspire<small>CLASS / 05</small></a>
+    <a class="logo" href="#classroom">AInspire<small>CLASS / 05</small></a>
     <nav class="top" aria-label="상단 메뉴">
-      <a href="#" aria-current="page">5기 강의실</a>
+      <a href="#classroom" data-view="classroom">5기 강의실</a>
+      <a href="#library" data-view="library">자료실</a>
       <a href="#">FAQ</a>
       <a href="https://ainspire.co.kr" target="_blank" rel="noopener">AInspire 홈</a>
       <a href="#">오픈채팅방</a>
@@ -131,13 +161,23 @@
   </div>
 </header>
 
-<div class="workspace">
+<!-- 5기 강의실 -->
+<div class="workspace" id="view-classroom">
   <main>
     <span class="eyebrow" id="eyebrow"></span>
     <h1 id="title"></h1>
     <p class="q" id="question"></p>
-    <div class="tabs" aria-hidden="true"><span class="on">강의</span><span>강의 자료</span></div>
-    <div class="player" id="player">영상 자리</div>
+    <div class="tabs" role="tablist" aria-label="강의와 강의 자료" id="tabs">
+      <button type="button" role="tab" id="tab-lecture" data-tab="lecture">강의</button>
+      <button type="button" role="tab" id="tab-materials" data-tab="materials">강의 자료 <span class="count" id="mat-count"></span></button>
+    </div>
+    <section id="panel-lecture" role="tabpanel" aria-labelledby="tab-lecture">
+      <div class="player">영상 자리</div>
+    </section>
+    <section id="panel-materials" role="tabpanel" aria-labelledby="tab-materials">
+      <p class="only-materials" id="only-note" hidden>이 강은 영상 없이 자료로만 진행돼요.</p>
+      <div id="lesson-materials"></div>
+    </section>
     <button type="button" class="list-button" id="open-list" aria-haspopup="dialog">강의 목록 ☰</button>
     <nav class="lesson-nav" aria-label="강의 이동">
       <button type="button" id="prev"></button>
@@ -154,65 +194,149 @@
 </div>
 <div class="sheet-backdrop" id="sheet-backdrop"></div>
 
-<div class="notice-backdrop" id="notice" role="dialog" aria-modal="true" aria-labelledby="notice-title">
-  <div class="notice">
-    <h3 id="notice-title">🔒 잠긴 강의예요</h3>
+<!-- 자료실 -->
+<div class="library" id="view-library" hidden>
+  <div class="lib-head">
+    <span class="eyebrow">LIBRARY</span>
+    <h1>자료실</h1>
+    <p>강의와 상관없이 필요할 때 꺼내 쓰는 자료예요. 내가 산 편의 자료와 공통 자료가 열려 있어요.</p>
+  </div>
+  <div class="cats" id="cats" role="group" aria-label="자료 종류"></div>
+  <div id="library-list"></div>
+</div>
+
+<!-- Locked notice -->
+<div class="backdrop" id="notice" role="dialog" aria-modal="true" aria-labelledby="notice-title">
+  <div class="box">
+    <h3 id="notice-title">🔒 잠긴 자료예요</h3>
     <p id="notice-text"></p>
     <div class="actions">
-      <button type="button" id="notice-close">닫기</button>
+      <button type="button" data-close>닫기</button>
       <a href="https://ainspire.co.kr" target="_blank" rel="noopener">아임웹에서 신청</a>
     </div>
   </div>
 </div>
+<!-- Reading material (simplified preview of the existing A-style dialog) -->
+<div class="backdrop" id="reader" role="dialog" aria-modal="true" aria-labelledby="reader-title">
+  <div class="box wide">
+    <span class="eyebrow" id="reader-kind"></span>
+    <h3 id="reader-title"></h3>
+    <p>여기에 지금 강의실의 A안 자료 창(핵심 개념 · 적용 예시)이 그대로 열려요.</p>
+    <div class="actions one"><button type="button" data-close>닫기</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
 
 <script>
-// Temporary part names and lesson counts (design mockup only).
+// ── Mockup data. Part names, counts and sample materials are temporary. ──
 const plan = ['오퍼레이터에서 비전 디렉터로', '감정을 먼저 설계한다', '렌즈와 샷, 시선의 권력', '빛과 색, 감정의 온도', '미장센, 공간을 지배하기', '움직임과 시간', '소리와 침묵, 보이지 않는 것', '몽타주와 편집', '작가가 되는 법'];
 const questions = ['누구나 만드는 시대에 왜 내 영상을 봐야 하나?', '관객은 영상이 끝났을 때 무엇을 느껴야 하나?', '같은 장면이 렌즈 하나로 왜 다른 감정이 되나?', 'AI 이미지는 왜 싸 보이나?', '무엇을 어디에 둘 것인가?', '카메라는 왜, 얼마나 빨리 움직이나?', '화면 밖과 소리로 어떻게 감정을 키우나?', '컷과 컷 사이에서 의미는 어떻게 생기나?', '100장 중 1장을 고르는 기준은 무엇인가?'];
-const placeholder = (n) => Array.from({ length: n }, (_, i) => ({ num: String(i + 1), title: `${i + 1}강 (준비 중)` }));
+const genericMats = (title) => [{ type: 'read', title: `${title} 교안`, desc: 'PDF 교안 (예시)' }];
+const lesson4Mats = [
+  { type: 'read', title: '빛의 방향으로 감정 읽기', desc: '개념 노트' },
+  { type: 'read', title: '장면의 감정을 빛으로 번역하기', desc: '프롬프트 카드' },
+  { type: 'site', title: '조명 레퍼런스 사이트 (예시)', desc: '명작 조명 장면을 장르별로 모아 둔 사이트', url: '#' },
+  { type: 'file', title: '4강 실습 파일.zip', desc: '렘브란트 조명 연습용 원본 이미지 묶음 (예시)', size: '48MB' },
+];
+const placeholder = (n, extra = {}) => Array.from({ length: n }, (_, i) => ({ num: String(i + 1), title: `${i + 1}강 (준비 중)`, mats: [], ...(extra[i] ?? {}) }));
 const parts = [
-  { id: 'plan', chip: '기획', name: '기획편', lessons: [...plan.map((t, i) => ({ num: String(i + 1), title: t, q: questions[i] })), { num: '특', title: '특강. 돈이 되는 기획', q: '이 기획력을 어떻게 일로 바꾸나?' }] },
-  { id: 'video', chip: '영상', name: '영상 기본편', lessons: placeholder(6) },
+  { id: 'plan', chip: '기획', name: '기획편', lessons: [
+    ...plan.map((t, i) => ({ num: String(i + 1), title: t, q: questions[i], mats: i === 3 ? lesson4Mats : genericMats(`${i + 1}강`) })),
+    { num: '특', title: '특강. 돈이 되는 기획', q: '이 기획력을 어떻게 일로 바꾸나?', mats: genericMats('특강') },
+    { num: '부록', title: '부록. 실습 파일 모음 (예시)', q: '', noVideo: true, mats: [
+      { type: 'file', title: '기획편 실습 워크시트 모음.zip', desc: '1~9강 과제 양식 (예시)', size: '12MB' },
+      { type: 'file', title: '콘티 템플릿.psd', desc: '16:9 콘티 6컷 (예시)', size: '35MB' },
+    ] },
+  ] },
+  { id: 'video', chip: '영상', name: '영상 기본편', lessons: placeholder(6, { 2: { title: '3강 (준비 중) · 자료만', noVideo: true, mats: [{ type: 'file', title: '영상 기본편 프로젝트 파일.zip', desc: '편집 연습용 소스 (예시)', size: '820MB' }] } }) },
   { id: 'ai', chip: 'AI', name: 'AI 툴편', lessons: placeholder(6) },
   { id: 'soon', chip: '', name: '준비 중 편', lessons: placeholder(3), soon: true },
 ];
+// Library items: part = which purchase opens it ('common' = any 5기 buyer).
+const library = [
+  { cat: '참고 자료', part: 'common', type: 'read', title: '5기 수강 안내서', desc: '강의실 사용법, 수강 기간, 문의 방법 (예시)' },
+  { cat: '참고 자료', part: 'plan', type: 'read', title: '감정 → 기법 치트시트', desc: '기획편 전체 요약표 (예시)' },
+  { cat: '유용한 사이트', part: 'common', type: 'site', title: 'AI 이미지 생성 도구 모음 (예시)', desc: '강의에서 쓰는 도구와 요금제 비교', url: '#' },
+  { cat: '유용한 사이트', part: 'ai', type: 'site', title: 'AI 영상 도구 레퍼런스 (예시)', desc: 'AI 툴편에서 다루는 서비스 바로가기', url: '#' },
+  { cat: '패키지', part: 'video', type: 'file', title: '영상 기본편 LUT 패키지.zip', desc: '색보정 프리셋 (예시)', size: '120MB' },
+  { cat: '패키지', part: 'ai', type: 'file', title: 'AI 툴편 프롬프트 패키지.zip', desc: '툴별 프롬프트 모음 (예시)', size: '3MB' },
+  { cat: '실습 파일', part: 'plan', type: 'file', title: '기획편 실습 워크시트 모음.zip', desc: '1~9강 과제 양식 (예시)', size: '12MB' },
+  { cat: '실습 파일', part: 'video', type: 'file', title: '영상 기본편 프로젝트 파일.zip', desc: '편집 연습용 소스 (예시)', size: '820MB' },
+];
 const owned = { 1: ['plan'], 2: ['plan', 'video'], 3: ['plan', 'video', 'ai'] };
+const ICON = { read: '📄', site: '🔗', file: '⬇' };
+const ACTION = { read: '열기', site: '바로가기', file: '다운로드' };
+const TYPE_ORDER = [['read', '교안·읽을 자료'], ['site', '유용한 사이트'], ['file', '파일']];
 
-let state = 1;
+let state = 1, view = 'classroom', tab = 'lecture', cat = '전체';
 let current = { part: 'plan', index: 0 };
 let opener = null;
 
+const partById = (id) => parts.find((p) => p.id === id);
 const isOpen = (part) => !part.soon && owned[state].includes(part.id);
-// All watchable lessons in order, across parts; locked and "soon" parts are skipped.
+const canUse = (partId) => partId === 'common' || isOpen(partById(partId));
 const sequence = () => parts.filter(isOpen).flatMap((p) => p.lessons.map((l, index) => ({ part: p.id, index })));
-const find = (ref) => { const p = parts.find((x) => x.id === ref.part); return { part: p, lesson: p.lessons[ref.index] }; };
-const label = (ref) => { const { part, lesson } = find(ref); return `${part.name} · ${lesson.num === '특' ? '특강' : lesson.num + '강'}`; };
+const find = (ref) => { const p = partById(ref.part); return { part: p, lesson: p.lessons[ref.index] }; };
+const numLabel = (l) => l.num === '특' ? '특강' : l.num === '부록' ? '부록' : `${l.num}강`;
+const short = (t) => t.replace(/^\S+\.\s*/, '');
+
+function matRow(m, { partId, showPart } = {}) {
+  const locked = partId && !canUse(partId);
+  const tag = showPart ? `<span class="part-tag">${partId === 'common' ? '공통' : partById(partId).name}</span>` : '';
+  const meta = [m.desc, m.size].filter(Boolean).join(' · ');
+  return `<div class="mat ${locked ? 'locked' : ''}"><span class="icon" aria-hidden="true">${locked ? '🔒' : ICON[m.type]}</span>
+    <span class="body"><strong>${tag}${m.title}</strong><span class="desc">${meta}</span></span>
+    <button type="button" class="act" data-mat='${JSON.stringify({ ...m, partId: partId ?? null, locked: !!locked })}' aria-label="${m.title} ${locked ? '(잠김)' : ACTION[m.type]}">${locked ? '🔒 잠김' : ACTION[m.type] + (m.type === 'site' ? ' ↗' : '')}</button></div>`;
+}
+function grouped(items, opts) {
+  return TYPE_ORDER.map(([type, title]) => {
+    const list = items.filter((m) => m.type === type);
+    return list.length ? `<div class="mat-group"><h3>${title}</h3>${list.map((m) => matRow(m, opts(m))).join('')}</div>` : '';
+  }).join('');
+}
 
 function render() {
   document.querySelectorAll('[data-state]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.state) === state)));
-  if (!isOpen(find(current).part)) current = sequence()[0];
+  document.querySelectorAll('[data-view]').forEach((a) => a.toggleAttribute('aria-current', a.dataset.view === view));
+  document.getElementById('view-classroom').hidden = view !== 'classroom';
+  document.getElementById('view-library').hidden = view !== 'library';
+  if (view === 'classroom') renderClassroom(); else renderLibrary();
+}
 
+function renderClassroom() {
+  if (!isOpen(find(current).part)) current = sequence()[0];
   const { part, lesson } = find(current);
-  document.getElementById('eyebrow').textContent = `${part.name.toUpperCase()} · ${lesson.num === '특' ? 'SPECIAL' : String(lesson.num).padStart(2, '0') + ' / LESSON'}`;
-  document.getElementById('title').textContent = lesson.title.replace(/^\S+\.\s*/, '');
+  const noVideo = !!lesson.noVideo;
+  const activeTab = noVideo ? 'materials' : tab;
+  document.getElementById('eyebrow').textContent = `${part.name} · ${numLabel(lesson)}`;
+  document.getElementById('title').textContent = short(lesson.title);
   document.getElementById('question').textContent = lesson.q ?? '';
+  document.getElementById('tab-lecture').hidden = noVideo;
+  document.getElementById('tab-lecture').setAttribute('aria-selected', String(activeTab === 'lecture'));
+  document.getElementById('tab-materials').setAttribute('aria-selected', String(activeTab === 'materials'));
+  document.getElementById('mat-count').textContent = lesson.mats.length;
+  document.getElementById('panel-lecture').hidden = activeTab !== 'lecture';
+  document.getElementById('panel-materials').hidden = activeTab !== 'materials';
+  document.getElementById('only-note').hidden = !noVideo;
+  document.getElementById('lesson-materials').innerHTML = lesson.mats.length
+    ? grouped(lesson.mats, () => ({ partId: part.id }))
+    : '<p class="empty">이 강의 자료는 아직 올라오지 않았어요.</p>';
 
   const seq = sequence();
   const at = seq.findIndex((r) => r.part === current.part && r.index === current.index);
   const nav = (id, ref, word) => {
     const el = document.getElementById(id);
     el.disabled = !ref;
-    el.innerHTML = ref ? `<small>${word} · ${label(ref)}</small>${find(ref).lesson.title.replace(/^\S+\.\s*/, '')}` : `<small>${word}</small>없음`;
+    el.innerHTML = ref ? `<small>${word} · ${find(ref).part.name} · ${numLabel(find(ref).lesson)}</small>${short(find(ref).lesson.title)}` : `<small>${word}</small>없음`;
     el.onclick = ref ? () => go(ref) : null;
   };
   nav('prev', seq[at - 1], '← 이전 강의');
   nav('next', seq[at + 1], '다음 강의 →');
 
   const openParts = parts.filter(isOpen);
-  document.getElementById('chips').innerHTML = openParts.length >= 2
-    ? openParts.map((p) => `<button type="button" data-chip="${p.id}">${p.chip}</button>`).join('')
-    : '';
-  document.getElementById('chips').hidden = openParts.length < 2;
+  const chips = document.getElementById('chips');
+  chips.hidden = openParts.length < 2;
+  chips.innerHTML = openParts.length >= 2 ? openParts.map((p) => `<button type="button" data-chip="${p.id}">${p.chip}</button>`).join('') : '';
 
   document.getElementById('parts').innerHTML = parts.map((p) => {
     const open = isOpen(p);
@@ -220,48 +344,69 @@ function render() {
     const tag = p.soon ? '<span class="badge">준비 중</span>' : open ? '' : '<span class="badge">🔒 미포함</span>';
     const items = p.lessons.map((l, i) => {
       const isCurrent = open && p.id === current.part && i === current.index;
-      const lock = !open && !p.soon ? '<span class="lock" aria-hidden="true">🔒</span>' : '';
-      const sr = p.soon || open ? '' : ' (잠김)'; // "soon" titles already say (준비 중)
-      return `<li><button type="button" data-part="${p.id}" data-index="${i}" ${isCurrent ? 'aria-current="true"' : ''} ${p.soon ? 'aria-disabled="true"' : ''} aria-label="${l.title}${sr}"><span class="num">${l.num === '특' ? 'SP' : String(l.num).padStart(2, '0')}</span><span>${l.title.replace(/^\S+\.\s*/, '')}</span>${lock}</button></li>`;
+      const kind = l.noVideo ? '<span class="kind">자료만</span>' : '';
+      const lock = !open && !p.soon ? '<span class="kind" aria-hidden="true">🔒</span>' : '';
+      const sr = p.soon || open ? '' : ' (잠김)';
+      return `<li><button type="button" data-part="${p.id}" data-index="${i}" ${isCurrent ? 'aria-current="true"' : ''} ${p.soon ? 'aria-disabled="true"' : ''} aria-label="${l.title}${l.noVideo ? ' (자료만)' : ''}${sr}"><span class="num">${l.num === '특' ? 'SP' : l.num === '부록' ? '+' : String(l.num).padStart(2, '0')}</span><span>${short(l.title)}</span>${kind}${lock}</button></li>`;
     }).join('');
-    return `<section class="part ${cls}" id="part-${p.id}"><h2>${p.name} <span class="count">· ${p.lessons.length}강</span>${tag}</h2><ol>${items}</ol></section>`;
+    return `<section class="part ${cls}" id="part-${p.id}"><h2>${p.name} <span class="n">· ${p.lessons.length}개</span>${tag}</h2><ol>${items}</ol></section>`;
   }).join('');
 }
 
-function go(ref) { current = ref; closeSheet(); render(); window.scrollTo({ top: 0 }); }
-
-function showNotice(part, from) {
-  opener = from;
-  document.getElementById('notice-text').textContent = `이 강의는 ${part.name}에 포함돼요. 아임웹에서 ${part.name}을 신청하면 바로 볼 수 있어요.`;
-  document.getElementById('notice').classList.add('open');
-  document.getElementById('notice-close').focus();
+function renderLibrary() {
+  const cats = ['전체', '참고 자료', '유용한 사이트', '패키지', '실습 파일'];
+  document.getElementById('cats').innerHTML = cats.map((c) => `<button type="button" data-cat="${c}" aria-pressed="${c === cat}">${c}</button>`).join('');
+  const items = library.filter((m) => cat === '전체' || m.cat === cat);
+  // Usable items first, locked ones after, so a buyer sees what they have at a glance.
+  items.sort((a, b) => Number(!canUse(a.part)) - Number(!canUse(b.part)));
+  document.getElementById('library-list').innerHTML = items.length
+    ? grouped(items, (m) => ({ partId: m.part, showPart: true }))
+    : '<p class="empty">이 종류의 자료는 아직 없어요.</p>';
 }
-function hideNotice() { document.getElementById('notice').classList.remove('open'); opener?.focus(); }
 
+function go(ref) { current = ref; tab = 'lecture'; closeSheet(); render(); window.scrollTo({ top: 0 }); }
+function openBox(id, from) { opener = from; document.getElementById(id).classList.add('open'); document.querySelector(`#${id} [data-close]`).focus(); }
+function closeBoxes() { document.querySelectorAll('.backdrop.open').forEach((b) => b.classList.remove('open')); opener?.focus(); }
+function toast(text) { const t = document.getElementById('toast'); t.textContent = text; t.hidden = false; clearTimeout(toast.timer); toast.timer = setTimeout(() => { t.hidden = true; }, 3200); }
 function openSheet() { document.body.classList.add('sheet-open'); document.getElementById('sheet-backdrop').classList.add('open'); document.querySelector('aside button')?.focus(); }
 function closeSheet() { document.body.classList.remove('sheet-open'); document.getElementById('sheet-backdrop').classList.remove('open'); }
+function lockedNotice(part, from) {
+  document.getElementById('notice-text').textContent = `이 자료는 ${part.name}에 포함돼요. 아임웹에서 ${part.name}을 신청하면 바로 볼 수 있어요.`;
+  openBox('notice', from);
+}
 
 document.addEventListener('click', (event) => {
-  const stateButton = event.target.closest('[data-state]');
-  if (stateButton) { state = Number(stateButton.dataset.state); render(); return; }
-  const chip = event.target.closest('[data-chip]');
-  if (chip) { document.getElementById(`part-${chip.dataset.chip}`).scrollIntoView({ block: 'start' }); return; }
-  const item = event.target.closest('[data-part]');
+  const t = event.target;
+  const s = t.closest('[data-state]'); if (s) { state = Number(s.dataset.state); render(); return; }
+  const v = t.closest('[data-view]'); if (v) { event.preventDefault(); view = v.dataset.view; history.replaceState(null, '', `#${view}`); render(); window.scrollTo({ top: 0 }); return; }
+  const tb = t.closest('[data-tab]'); if (tb) { tab = tb.dataset.tab; render(); return; }
+  const c = t.closest('[data-cat]'); if (c) { cat = c.dataset.cat; render(); return; }
+  const chip = t.closest('[data-chip]'); if (chip) { document.getElementById(`part-${chip.dataset.chip}`).scrollIntoView({ block: 'start' }); return; }
+  if (t.closest('[data-close]') || t.classList.contains('backdrop')) { closeBoxes(); return; }
+  const mb = t.closest('[data-mat]');
+  if (mb) {
+    const m = JSON.parse(mb.dataset.mat);
+    if (m.locked) { lockedNotice(partById(m.partId), mb); return; }
+    if (m.type === 'read') { document.getElementById('reader-kind').textContent = m.desc; document.getElementById('reader-title').textContent = m.title; openBox('reader', mb); }
+    else if (m.type === 'site') toast('새 탭에서 사이트가 열려요 (시안)');
+    else toast(`수강 권한 확인 후 Supabase Storage에서 짧게 유효한 링크로 내려받아요 (${m.size}, 시안)`);
+    return;
+  }
+  const item = t.closest('[data-part]');
   if (item) {
-    const part = parts.find((p) => p.id === item.dataset.part);
+    const part = partById(item.dataset.part);
     if (part.soon) return;
-    if (!isOpen(part)) { showNotice(part, item); return; }
+    if (!isOpen(part)) { document.getElementById('notice-text').textContent = `이 강의는 ${part.name}에 포함돼요. 아임웹에서 ${part.name}을 신청하면 바로 볼 수 있어요.`; openBox('notice', item); return; }
     go({ part: part.id, index: Number(item.dataset.index) });
   }
 });
-document.getElementById('notice-close').onclick = hideNotice;
-document.getElementById('notice').onclick = (event) => { if (event.target.id === 'notice') hideNotice(); };
 document.getElementById('open-list').onclick = openSheet;
 document.getElementById('sheet-backdrop').onclick = closeSheet;
 document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape') return;
-  if (document.getElementById('notice').classList.contains('open')) hideNotice(); else closeSheet();
+  if (document.querySelector('.backdrop.open')) closeBoxes(); else closeSheet();
 });
+if (location.hash === '#library') view = 'library';
 render();
 </script>
 </body>
