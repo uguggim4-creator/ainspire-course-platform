@@ -37,3 +37,5 @@
 - 다음 작업: 이 디자인을 실제 Next.js 강의실 및 학습자료 화면에 적용. 현재 HTML은 디자인 샘플이며 영상·운영 연동 구현 완료를 뜻하지 않는다.
 - 기존 `design/mockups/`는 다른 Claude 세션의 동시 변경이 관찰되어 이번 선택 기준에서 제외한다. 다른 세션은 위 전용 폴더를 기준으로 이어서 작업한다.
 - 2026-10-28 적용 완료: 실제 Next.js 강의실·학습자료에 A안 적용, 사이트 전체 색도 A안 팔레트로 통일. 학습 상태(노트·실습·완료)는 DB 결정 전까지 브라우저 localStorage. 후속: DB 결정 후 서버 저장, 시안 HTML 폴더는 배포 전 삭제 또는 `public/` 밖으로 이동.
+
+- 2026-10-29 호스팅(D08 일부): Vercel(uguggim4 계정, scope `wookjongs-projects`, 프로젝트 `ainspire-course-platform`, Root `web`). 모든 배포에 Vercel Authentication. 데모 로그인은 Preview 환경변수로만 켬. 팀 `ainspire`로 이전할지는 사용자 결정 대기. DB는 미정.

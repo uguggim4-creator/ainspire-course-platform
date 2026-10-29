@@ -22,3 +22,5 @@ next-env.d.ts
 docs/design-qa/**/*.png
 # Vercel CLI link state
 .vercel/
+
+.vercel

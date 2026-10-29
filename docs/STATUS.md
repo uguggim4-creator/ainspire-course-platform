@@ -102,3 +102,13 @@
 
 - `web/public/mockups/`, `web/public/design-variations-20261028/`를 `design/` 아래로 이동(삭제 없음). `design/fonts/`에 Paperlogy 사본을 두어 정적 서버로 볼 때 글꼴 유지. 보는 방법은 `design/README.md`.
 - 문서 경로(HANDOFF, DECISIONS, STATUS, design-qa/README) 갱신.
+
+## 2026-10-29 git·GitHub·Vercel 미리보기 (Claude Code)
+
+- git 저장소 생성, 비공개 GitHub `uguggim4-creator/ainspire-course-platform`(main)에 push. `.env`·`node_modules`·`.next`·`.vercel`·`docs/design-qa/**/*.png`(25MB) 제외. 올리기 전 비밀키·전화번호·이메일 패턴 검사 통과.
+- Vercel 프로젝트 `ainspire-course-platform`(scope `wookjongs-projects`, 계정 uguggim4). Root Directory `web`, Node 22.x, framework nextjs. GitHub 연동은 하지 않았고 CLI로 배포.
+- **배포 보호: 모든 배포(운영 포함)에 Vercel Authentication** (`ssoProtection.deploymentType = all`). 로그인하지 않은 접근은 302로 Vercel 로그인 화면.
+- Preview 환경변수만 설정: `APP_MODE=mock`, `ALLOW_PREVIEW_DEMO_LOGIN=1`, `AINSPIRE_AUTH_SECRET`(sensitive, 무작위 생성, 출력·저장 안 함). Production 환경변수는 없음 → 운영 배포는 데모 로그인 꺼짐(확인함).
+- 미리보기: `https://ainspire-course-platform-6xwrfhxdk-wookjongs-projects.vercel.app` (READY, 데모 로그인 표시 확인).
+- 사고 기록: 첫 `vercel deploy`가 `main` 브랜치라 **production**으로 나갔고, 당시 보호 설정(`all_except_custom_domains`)에서 `ainspire-course-platform.vercel.app`이 몇 분간 공개(200)였다. 노출된 것은 소개·강의 목록·데모 로그인 꺼진 로그인 화면뿐(비밀값·유료 콘텐츠 없음). 보호를 `all`로 바꿔 302 확인.
+- 앞으로: CLI 배포는 반드시 `vercel deploy --target preview`. 운영 배포(`--prod`)와 커스텀 도메인 연결은 인증번호 로그인 이후 사용자 확인 후.
