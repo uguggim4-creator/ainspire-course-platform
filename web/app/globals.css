@@ -64,9 +64,10 @@ main { flex: 1; }
 .btn[aria-disabled='true'], .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* Forms */
-.auth { max-width: 440px; margin: 64px auto; padding: 32px; border-radius: var(--r-lg); background: var(--card); border: 1px solid var(--border); }
-.auth h1 { margin: 0 0 8px; font-size: 26px; }
-.auth p { color: var(--text-2); margin: 0 0 20px; }
+.auth-page { min-height: calc(100vh - 64px - 90px); display: grid; place-content: center; justify-items: center; gap: 16px; padding: 40px 16px; }
+.auth { width: min(400px, 100%); padding: 36px 32px 32px; border-radius: 20px; background: linear-gradient(180deg, #1c1626 0%, var(--surface) 100%); border: 1px solid var(--border); box-shadow: 0 24px 60px #0008, inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+.auth h1 { margin: 0 0 6px; font-size: 22px; line-height: 1.4; letter-spacing: -0.02em; }
+.auth p { color: var(--text-2); margin: 0 0 22px; font-size: 14px; line-height: 1.6; }
 .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
 .field label { font-size: 14px; color: var(--text-2); }
 .field input { padding: 13px 14px; border-radius: var(--r-md); border: 1px solid var(--border); background: rgba(0, 0, 0, 0.35); color: var(--text); font: inherit; }
@@ -79,16 +80,19 @@ main { flex: 1; }
 
 /* Login — references: Coupang phone login (step 1); Clerk, Untitled UI and a dark
    "Ada" verify card (step 2). Recoloured to the A palette. */
-.auth { background: radial-gradient(120% 80% at 0% 0%, rgba(96, 32, 255, 0.16), transparent 60%), var(--surface); box-shadow: 0 24px 60px #0007; }
 .btn-block { width: 100%; }
-.guide { font-size: 15px; }
-.phone-field { display: flex; align-items: center; gap: 10px; padding: 0 14px; margin-bottom: 14px; border-radius: var(--r-md); border: 1px solid var(--border); background: rgba(0, 0, 0, 0.35); color: var(--muted); }
+.auth .btn { min-height: 50px; border-radius: 12px; }
+.phone-field { display: flex; align-items: center; gap: 10px; padding: 0 14px; margin-bottom: 12px; border-radius: 12px; min-height: 50px; border: 1px solid var(--border); background: rgba(0, 0, 0, 0.35); color: var(--muted); }
 .phone-field:focus-within { border-color: var(--accent); color: var(--accent); }
-.phone-field input { flex: 1; min-width: 0; padding: 14px 0; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 16px; outline: none; }
+.phone-field input { flex: 1; min-width: 0; padding: 12px 0; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 16px; outline: none; }
 .phone-field input::placeholder { color: var(--muted); }
-.keep-note { font-size: 13px !important; margin: 14px 0 0 !important; text-align: center; }
+.keep-note { font-size: 12px !important; margin: 14px 0 0 !important; text-align: center; color: var(--muted) !important; }
+.demo-note { width: min(400px, 100%); font-size: 12px; color: var(--muted); line-height: 1.7; padding: 0 4px; }
+.demo-note strong { color: var(--warn); font-weight: 700; margin-right: 6px; }
+.demo-note ul { margin: 4px 0 0; padding: 0; list-style: none; }
+.demo-note code { color: var(--text-2); margin-right: 6px; }
 
-.verify-icon { display: inline-grid; place-items: center; width: 48px; height: 48px; margin-bottom: 18px; border-radius: 14px; color: var(--accent); background: var(--accent-bg); border: 1px solid rgba(187, 161, 255, 0.25); }
+.verify-icon { display: inline-grid; place-items: center; width: 44px; height: 44px; margin-bottom: 18px; border-radius: 14px; color: var(--accent); background: var(--accent-bg); border: 1px solid rgba(187, 161, 255, 0.25); }
 .verify-to strong { color: var(--accent); font-weight: 700; }
 .otp { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 4px 0 14px; }
 .otp-slot { display: block; }
@@ -101,7 +105,8 @@ main { flex: 1; }
 .btn-glow { background: var(--grad); color: #fff; box-shadow: 0 8px 24px rgba(96, 32, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18); }
 
 @media (max-width: 520px) {
-  .auth { margin: 24px auto; padding: 24px 20px; }
+  .auth-page { place-content: start center; padding: 24px 16px; }
+  .auth { padding: 28px 20px 24px; }
   .otp { gap: 6px; }
   .otp input { font-size: 22px; }
 }
@@ -120,3 +125,5 @@ main { flex: 1; }
   .nav .who { display: none; }
   .nav a, .nav button { padding: 8px; font-size: 14px; }
 }
+.dev-code { display: inline-block; margin: -8px 0 16px !important; padding: 4px 10px; border-radius: 999px; font-size: 12px !important; color: var(--muted) !important; border: 1px dashed rgba(255, 230, 0, 0.35); }
+.dev-code strong { color: var(--warn); letter-spacing: 0.12em; margin-left: 4px; }

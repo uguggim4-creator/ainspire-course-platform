@@ -12,20 +12,20 @@ export default async function LoginPage({ searchParams }: Props) {
   const { next } = await searchParams;
   if (await getSession()) redirect('/my');
   return (
-    <section className="wrap">
+    <section className="auth-page">
       <div className="auth">
         <LoginForm next={next ?? '/my'} />
-        {isMockMode() && (
-          <div className="demo-box">
-            <strong>개발용 데모</strong> — 합성 회원 번호입니다. 문자 대신 인증번호가 화면에 표시됩니다.
-            <ul>
-              {DEMO_ACCOUNTS.map((account) => (
-                <li key={account.phone}><code>{account.phone}</code> · {account.note}</li>
-              ))}
-            </ul>
-          </div>
-        )}
       </div>
+      {isMockMode() && (
+        <div className="demo-note">
+          <strong>개발용 데모</strong> 문자 대신 인증번호가 화면에 표시됩니다.
+          <ul>
+            {DEMO_ACCOUNTS.map((account) => (
+              <li key={account.phone}><code>{account.phone}</code> {account.note}</li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }

@@ -95,7 +95,7 @@ export function LoginForm({ next }: { next: string }) {
         <span className="verify-icon"><PhoneIcon /></span>
         <h1>인증번호 입력</h1>
         <p className="verify-to"><strong>{state.maskedPhone}</strong>로 보낸 6자리 번호를 입력해 주세요.</p>
-        {state.devCode && <p className="demo-box">개발용 인증번호: <strong>{state.devCode}</strong></p>}
+        {state.devCode && <p className="dev-code">개발용 인증번호 <strong>{state.devCode}</strong></p>}
 
         <CodeBoxes key={state.challengeId} onChange={setCode} />
         {state.error && <p className="error" role="alert">{state.error}</p>}
@@ -118,14 +118,15 @@ export function LoginForm({ next }: { next: string }) {
 
   return (
     <form action={(data) => startTransition(async () => setState(await requestCode(state, data)))}>
-      <h1>로그인</h1>
-      <p className="guide">아임웹(ainspire.co.kr) 계정에 등록된 휴대폰번호를 입력해 주세요.</p>
+      <span className="verify-icon"><PhoneIcon /></span>
+      <h1>휴대폰번호로 로그인</h1>
+      <p className="guide">아임웹(ainspire.co.kr)에 등록된 번호를 입력해 주세요.</p>
       <label className="phone-field">
         <PhoneIcon />
         <input name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="휴대폰번호" aria-label="휴대폰번호" required />
       </label>
       {state.error && <p className="error" role="alert">{state.error}</p>}
-      <button type="submit" className="btn btn-primary btn-block" disabled={pending}>
+      <button type="submit" className="btn btn-primary btn-glow btn-block" disabled={pending}>
         {pending ? '보내는 중…' : '인증번호 발송'}
       </button>
       <p className="keep-note">한 번 인증하면 이 기기에서 로그인이 유지됩니다.</p>
