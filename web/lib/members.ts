@@ -1,4 +1,5 @@
 import 'server-only';
+import { createHash } from 'node:crypto';
 import { parts, VIEW_DAYS, type Part } from './catalog';
 import { findMembersByPhone, firstPaidGroupPass, getMember } from './imweb';
 import { rest } from './supabase';
@@ -150,12 +151,40 @@ async function accessStart(memberCode: string, part: Part): Promise<AccessStart>
   return saved ?? (row as AccessStart);
 }
 
+/**
+ * Phones the operator lets in without the Imweb group or even an Imweb
+ * account (user decision 2026-10-29). ACCESS_ALLOW_PHONE_HASHES holds the
+ * SHA-256 hex of each normalized phone, comma separated, so no number is
+ * stored in code or config. Every part opens with no end date.
+ */
+function allowedPhoneId(phone: string): string | null {
+  const hashes = (process.env.ACCESS_ALLOW_PHONE_HASHES ?? '').split(',').map((value) => value.trim().toLowerCase()).filter(Boolean);
+  if (!hashes.length) return null;
+  const hash = createHash('sha256').update(phone).digest('hex');
+  return hashes.includes(hash) ? `allow:${hash.slice(0, 16)}` : null;
+}
+
+function allowedGrants(userId: string): GrantInput[] {
+  return parts.map((part) => ({
+    source: 'manual', userId, courseId: part.id, manualGrantId: `${userId}:${part.id}`,
+    authorizedBy: 'operator-allowlist', authorizationVerified: true,
+    status: 'active', startsAt: '2026-10-01T00:00:00+09:00', endsAt: null,
+  }));
+}
+
 const liveDirectory: MemberDirectory = {
   async findByPhone(phone) {
+    const allowed = allowedPhoneId(phone);
+    if (allowed) return { userId: allowed, displayName: '운영자' };
     const [member] = await findMembersByPhone(phone);
     return member ? { userId: `imweb:${member.memberCode}`, displayName: member.name?.trim() || '수강생' } : null;
   },
   async grantsFor(userId) {
+    if (userId.startsWith('allow:')) {
+      // Re-checked on every page: removing the hash from the config locks the session out.
+      const hashes = (process.env.ACCESS_ALLOW_PHONE_HASHES ?? '').split(',').map((value) => value.trim().toLowerCase());
+      return hashes.some((hash) => hash && `allow:${hash.slice(0, 16)}` === userId) ? allowedGrants(userId) : [];
+    }
     if (!userId.startsWith('imweb:')) return [];
     const memberCode = userId.slice('imweb:'.length);
     const groups = await memberGroups(memberCode);
