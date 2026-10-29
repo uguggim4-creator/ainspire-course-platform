@@ -28,7 +28,8 @@ export const course: Course = {
   title: '5기 기획 강의 — 비전 디렉터의 연출',
   cohort: '5기',
   lessons: [
-    { id: 'l1', title: '1강. 오퍼레이터에서 비전 디렉터로', question: '누구나 만드는 시대에 왜 내 영상을 봐야 하나?' },
+    // 테스트 영상(2026-10-29, 운영자 제공). 실제 1강 영상이 오면 교체.
+    { id: 'l1', title: '1강. 오퍼레이터에서 비전 디렉터로', question: '누구나 만드는 시대에 왜 내 영상을 봐야 하나?', video: 'https://vimeo.com/1213775307?fl=ip&fe=ec&share=copy' },
     { id: 'l2', title: '2강. 감정을 먼저 설계한다', question: '관객은 영상이 끝났을 때 무엇을 느껴야 하나?' },
     { id: 'l3', title: '3강. 렌즈와 샷, 시선의 권력', question: '같은 장면이 렌즈 하나로 왜 다른 감정이 되나?' },
     { id: 'l4', title: '4강. 빛과 색, 감정의 온도', question: 'AI 이미지는 왜 싸 보이나?' },
