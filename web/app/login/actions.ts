@@ -8,7 +8,7 @@ import { sendLoginCode } from '@/lib/sms';
 
 export type LoginState =
   | { step: 'phone'; error?: string }
-  | { step: 'code'; challengeId: string; maskedPhone: string; devCode?: string; error?: string };
+  | { step: 'code'; challengeId: string; phone: string; maskedPhone: string; sentAt: number; devCode?: string; error?: string };
 
 /** Only same-site absolute paths; blocks //host and scheme-based open redirects. */
 function safeNext(value: FormDataEntryValue | null): string {
@@ -40,7 +40,7 @@ export async function requestCode(_prev: LoginState, formData: FormData): Promis
   }
   const sent = await sendLoginCode(phone, issued.code);
   if (!sent.sent) return { step: 'phone', error: '문자 발송이 아직 준비되지 않았습니다.' };
-  return { step: 'code', challengeId: issued.challengeId, maskedPhone: mask(phone), devCode: sent.devCode };
+  return { step: 'code', challengeId: issued.challengeId, phone, maskedPhone: mask(phone), sentAt: Date.now(), devCode: sent.devCode };
 }
 
 export async function confirmCode(prev: LoginState, formData: FormData): Promise<LoginState> {

@@ -77,6 +77,35 @@ main { flex: 1; }
 .demo-box ul { margin: 8px 0 0; padding-left: 18px; }
 .demo-box code { color: var(--text); }
 
+/* Login — references: Coupang phone login (step 1); Clerk, Untitled UI and a dark
+   "Ada" verify card (step 2). Recoloured to the A palette. */
+.auth { background: radial-gradient(120% 80% at 0% 0%, rgba(96, 32, 255, 0.16), transparent 60%), var(--surface); box-shadow: 0 24px 60px #0007; }
+.btn-block { width: 100%; }
+.guide { font-size: 15px; }
+.phone-field { display: flex; align-items: center; gap: 10px; padding: 0 14px; margin-bottom: 14px; border-radius: var(--r-md); border: 1px solid var(--border); background: rgba(0, 0, 0, 0.35); color: var(--muted); }
+.phone-field:focus-within { border-color: var(--accent); color: var(--accent); }
+.phone-field input { flex: 1; min-width: 0; padding: 14px 0; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 16px; outline: none; }
+.phone-field input::placeholder { color: var(--muted); }
+.keep-note { font-size: 13px !important; margin: 14px 0 0 !important; text-align: center; }
+
+.verify-icon { display: inline-grid; place-items: center; width: 48px; height: 48px; margin-bottom: 18px; border-radius: 14px; color: var(--accent); background: var(--accent-bg); border: 1px solid rgba(187, 161, 255, 0.25); }
+.verify-to strong { color: var(--accent); font-weight: 700; }
+.otp { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 4px 0 14px; }
+.otp-slot { display: block; }
+.otp input { width: 100%; aspect-ratio: 5 / 6; border-radius: 12px; border: 1px solid transparent; background: #241b31; color: var(--accent); font: inherit; font-size: 26px; font-weight: 700; text-align: center; caret-color: var(--accent); outline: none; }
+.otp input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(187, 161, 255, 0.18); background: #2b2040; }
+.resend { font-size: 14px; margin: 0 0 22px !important; }
+.link-button { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: var(--accent); cursor: pointer; }
+.link-button:disabled { color: var(--muted); font-weight: 400; cursor: default; }
+.verify-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.btn-glow { background: var(--grad); color: #fff; box-shadow: 0 8px 24px rgba(96, 32, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18); }
+
+@media (max-width: 520px) {
+  .auth { margin: 24px auto; padding: 24px 20px; }
+  .otp { gap: 6px; }
+  .otp input { font-size: 22px; }
+}
+
 .empty { padding: 48px 24px; text-align: center; border-radius: var(--r-lg); border: 1px dashed var(--border); color: var(--text-2); }
 
 .site-footer { border-top: 1px solid var(--border); padding: 32px 0; color: var(--muted); font-size: 13px; margin-top: 48px; }

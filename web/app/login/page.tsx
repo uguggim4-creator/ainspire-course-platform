@@ -14,8 +14,6 @@ export default async function LoginPage({ searchParams }: Props) {
   return (
     <section className="wrap">
       <div className="auth">
-        <h1>로그인</h1>
-        <p>아임웹(ainspire.co.kr)에 가입한 휴대폰 번호로 인증번호를 받아 로그인합니다. 한 번 로그인하면 이 기기에서 계속 유지됩니다.</p>
         <LoginForm next={next ?? '/my'} />
         {isMockMode() && (
           <div className="demo-box">
