@@ -175,3 +175,11 @@
 - Supabase Storage 비공개 버킷 `gen5-materials` 생성, 교재 134개 파일(32.7 MB) 업로드. 공개 주소·키 없는 접근 모두 차단 확인.
 - `/my/textbook/[[...path]]`: 로그인 + 기획편 열림 확인 후 보관함 파일 전달(형식은 확장자로 지정 — 보관함은 HTML을 text/plain으로 줌). 영상 구간 요청(Range) 전달. 로그인 없으면 로그인으로, `..` 경로 404.
 - 검증(로컬 mock): 1장 화면·이미지 4개·CSS 3개·Paperlogy 글꼴·7장 페이지 정상, 콘솔 오류 없음. 강의 자료 화면에 교재 카드 + 부별 12장 목록.
+
+## 2026-10-29 운영 배포 (Claude Code, 사용자 승인)
+
+- 사용자 승인: "그룹 기반 열람 실제로 적용되도 돼, 우리만 이 홈페이지 링크 아는 거니까".
+- 미리보기 `ainspire-course-platform-mnk3xbws0-ainspire.vercel.app` 빌드 성공 → `/login` 200, `/my`·`/my/textbook` 로그인 요구(307), `/api/progress` 401.
+- 운영 `ainspire-course-platform.vercel.app`(배포 `…-oa0iekzpz-…`) READY. Vercel 로그인 잠금 유지(302), 운영 로그인 화면에 데모 안내 없음, 교재 로그인 요구 확인.
+- 운영 열람 규칙이 이제 실제로 적용됨: 아임웹 그룹 "5기 강의 수강생" 회원만 기획편·교재·이어서 보기. 그룹 밖 회원은 로그인은 되지만 "아직 열린 편이 없어요".
+- GitHub(origin/main)은 아직 d849436 — 이후 커밋은 push 안 함.
