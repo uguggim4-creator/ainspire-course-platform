@@ -6,6 +6,7 @@
 | --- | --- |
 | `design-variations-20261028/` | 사용자가 고른 A안 Focus Theater 기준 시안(A~E, 공통 `mockups.css`/`mockups.js`) |
 | `mockups/` | 같은 요청으로 따로 만든 시안 5종(A~E, 각각 단독 HTML)과 다른 세션이 남긴 `*-preview.html`, `variations.html` |
+| `skeleton-20261029/` | 5기 편별 강의실 뼈대 시안(편 묶음 목차, 잠긴 편, 편 경계를 넘는 다음 강의, 상태 ①②③ 전환). 통역사 명세 기반 |
 | `fonts/` | 시안용 Paperlogy 글꼴 사본 |
 
 ## 보는 방법
