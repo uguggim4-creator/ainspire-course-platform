@@ -15,7 +15,7 @@ export default async function LoginPage({ searchParams }: Props) {
     <section className="wrap">
       <div className="auth">
         <h1>로그인</h1>
-        <p>강의를 구매할 때 입력한 휴대폰 번호나 이메일로 로그인합니다.</p>
+        <p>아임웹(ainspire.co.kr)에 가입한 휴대폰 번호나 이메일로 로그인합니다.</p>
         <LoginForm next={next ?? '/my'} />
         {isMockMode() && (
           <div className="demo-box">

@@ -51,24 +51,14 @@ type MockRecord = Member & { emails: string[]; phones: string[]; grants: GrantIn
 const MOCK_MEMBERS: MockRecord[] = [
   {
     userId: 'demo-member-1',
-    displayName: '데모 수강생 (양쪽 구매)',
+    displayName: '데모 수강생 (5기 결제)',
     emails: ['demo1@example.com'],
     phones: ['01000000001'],
     grants: [
       {
         source: 'imweb', userId: 'demo-member-1', courseId: 'gen5-planning',
         orderId: 'demo-imweb-order-1', lineItemId: 'demo-line-1', paymentVerified: true,
-        status: 'revoked', startsAt: '2026-10-01T00:00:00+09:00', endsAt: '2027-04-01T00:00:00+09:00',
-      },
-      {
-        source: 'new_site', userId: 'demo-member-1', courseId: 'gen5-planning',
-        orderId: 'demo-new-order-1', lineItemId: 'demo-line-1', paymentVerified: true,
-        status: 'active', startsAt: '2026-10-20T00:00:00+09:00', endsAt: '2027-04-20T00:00:00+09:00',
-      },
-      {
-        source: 'imweb', userId: 'demo-member-1', courseId: 'gen4-ai-ad',
-        orderId: 'demo-imweb-order-2', lineItemId: 'demo-line-1', paymentVerified: true,
-        status: 'active', startsAt: '2026-06-01T00:00:00+09:00', endsAt: null,
+        status: 'active', startsAt: '2026-10-20T00:00:00+09:00', endsAt: '2027-10-15T00:00:00+09:00',
       },
     ],
   },
@@ -117,6 +107,6 @@ export function memberDirectory(): MemberDirectory {
 }
 
 export const DEMO_ACCOUNTS = [
-  { identifier: 'demo1@example.com', note: '5기(새 사이트 구매, 아임웹 구매는 환불) + 4기 무기한' },
+  { identifier: 'demo1@example.com', note: '아임웹에서 5기 결제 → 수강 가능' },
   { identifier: '010-0000-0002', note: '입금 대기만 있음 → 수강 불가' },
 ];

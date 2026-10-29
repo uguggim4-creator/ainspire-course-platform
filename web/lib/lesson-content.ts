@@ -1,5 +1,5 @@
 /**
- * Per-lesson study content shown in the classroom (A안 Focus Theater).
+ * Per-lesson learning materials (강의 자료 tab, A안 concept/example layout).
  *
  * Text is condensed from the operator's own plan (기획강의/5기_기획강의_통합안.md).
  * Only lessons that have been written are listed; the classroom shows an
@@ -15,25 +15,13 @@ export type Material = {
   blurb: string;
   read: { heading: string; body: string[]; quote?: string };
   observe: { heading: string; pair: [Concept, Concept]; note: string };
-  practice: { tasks: string[]; question: string; placeholder: string; helper: string; check: string };
 };
 
 export type LessonContent = {
-  question: { heading: string; body: string };
-  concepts: Concept[];
   materials: Material[];
 };
 
 const gen5Lesson4: LessonContent = {
-  question: {
-    heading: '빛은 얼굴에 어떤 감정을 남기는가?',
-    body: 'AI 이미지가 싸 보이는 가장 큰 이유는 그림자가 없어서입니다. 빛을 더하기 전에 장면의 의도를 정하고, 어디에 어둠을 둘지부터 선택해 보세요.',
-  },
-  concepts: [
-    { label: '01 / 방향', detail: '렘브란트 · 버터플라이 · 스플릿' },
-    { label: '02 / 대비', detail: '하드와 소프트, 명암의 차이' },
-    { label: '03 / 색', detail: '보색 · 한난 · 명도 대비' },
-  ],
   materials: [
     {
       id: 'concept',
@@ -55,13 +43,6 @@ const gen5Lesson4: LessonContent = {
           { label: '소프트 라이트', detail: '부드럽게 번지는 그림자. 환상과 따뜻함으로 멜로·화장품 광고에 어울립니다.' },
         ],
         note: '정답이 아니라 설계의 출발점입니다. 이야기의 맥락에 맞는지 결과를 보고 판단하세요.',
-      },
-      practice: {
-        tasks: ['렘브란트 조명의 노인 흑백 초상 — 명암과 주름 질감에 집중'],
-        question: '이 인물에게 어떤 감정을, 어느 방향의 빛으로 남기고 싶나요?',
-        placeholder: '감정의 의도와 빛의 방향·대비를 적어보세요.',
-        helper: '예: 지친 고뇌를 위해 왼쪽 위 45° 하드 라이트, 오른쪽 뺨에 역삼각형 빛만 남긴다.',
-        check: '의도와 빛의 선택을 연결해 설명했습니다.',
       },
     },
     {
@@ -86,13 +67,6 @@ const gen5Lesson4: LessonContent = {
         ],
         note: '프롬프트를 처음부터 쓰기보다 GPTs·Gem에 개념을 말해 받은 뒤, 결과를 판단하고 고르세요.',
       },
-      practice: {
-        tasks: ['지금 만들고 싶은 장면 하나를 빛과 색의 물리 언어로 다시 써보기'],
-        question: '감정 단어 없이 이 장면을 프롬프트로 써보세요.',
-        placeholder: '예: empty kitchen at night, single practical lamp, 2700K warm key, cool blue window fill…',
-        helper: '방향 → 질감(하드/소프트) → 색온도(K) → 필름 룩 순서로 쓰면 빠뜨리지 않습니다.',
-        check: '감정 단어를 빛의 조건으로 모두 바꿨습니다.',
-      },
     },
     {
       id: 'worksheet',
@@ -115,13 +89,6 @@ const gen5Lesson4: LessonContent = {
         ],
         note: '보색 대비는 갈등을 만듭니다. 세 가지 중 장면의 감정에 맞는 하나를 고르세요.',
       },
-      practice: {
-        tasks: ['자막·내레이션 없이 "이별" — 텅 빈 공간, 광각, 블루톤, 소프트 라이트, 필름 룩'],
-        question: '같은 공간을 두 가지 감정으로 설계한다면 무엇을 바꾸나요?',
-        placeholder: 'A안: …  /  B안: …  (빛의 방향, 대비, 색온도 차이를 적어보세요)',
-        helper: '예: A안은 2700K 창빛과 낮은 대비, B안은 6500K 그늘과 깊은 명도 대비.',
-        check: '두 안의 차이를 빛의 조건으로 설명했습니다.',
-      },
     },
     {
       id: 'review',
@@ -142,13 +109,6 @@ const gen5Lesson4: LessonContent = {
           { label: '의도가 보이는 장면', detail: '어둠이 정보를 가리고, 빛이 시선을 이끕니다. 무엇을 봐야 할지 분명합니다.' },
         ],
         note: '고른 이유를 한 줄로 말할 수 있으면 다음 장면에서도 같은 판단을 반복할 수 있습니다.',
-      },
-      practice: {
-        tasks: ['이번 주 만든 이미지 중 하나를 세 가지 질문으로 점검하기'],
-        question: '고른 장면이 세 가지 질문을 통과했나요?',
-        placeholder: '의도: …  /  일관성: …  /  시선: …',
-        helper: '통과하지 못한 항목이 있다면, 어떤 빛을 바꾸면 될지까지 적어보세요.',
-        check: '세 가지 질문에 모두 답했습니다.',
       },
     },
   ],
