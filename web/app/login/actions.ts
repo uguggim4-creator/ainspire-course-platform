@@ -39,7 +39,7 @@ export async function requestCode(_prev: LoginState, formData: FormData): Promis
     };
   }
   const sent = await sendLoginCode(phone, issued.code);
-  if (!sent.sent) return { step: 'phone', error: '문자 발송이 아직 준비되지 않았습니다.' };
+  if (!sent.sent) return { step: 'phone', error: '문자를 보내지 못했어요. 잠시 후 다시 시도해 주세요.' };
   return { step: 'code', challengeId: issued.challengeId, phone, maskedPhone: mask(phone), sentAt: Date.now(), devCode: sent.devCode };
 }
 

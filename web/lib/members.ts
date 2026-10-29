@@ -72,13 +72,38 @@ const MOCK_MEMBERS: MockRecord[] = [
   },
 ];
 
+/**
+ * Real phones for local SMS testing, from LOGIN_TEST_PHONES in .env.local
+ * (comma separated, never committed). Each counts as a 5기 buyer until the
+ * Imweb lookup exists. IDs are positional so the number never leaves the env.
+ */
+function testMembers(): MockRecord[] {
+  return (process.env.LOGIN_TEST_PHONES ?? '')
+    .split(',')
+    .map((raw) => normalizePhone(raw))
+    .filter((phone): phone is string => phone !== null)
+    .map((phone, index) => {
+      const userId = `test-member-${index + 1}`;
+      return {
+        userId,
+        displayName: `테스트 수강생 ${index + 1}`,
+        phones: [phone],
+        grants: [{
+          source: 'manual', userId, courseId: 'gen5-planning', manualGrantId: `local-test-${index + 1}`,
+          authorizedBy: 'local-env', authorizationVerified: true,
+          status: 'active', startsAt: '2026-10-01T00:00:00+09:00', endsAt: null,
+        }],
+      };
+    });
+}
+
 export const mockDirectory: MemberDirectory = {
   async findByPhone(phone) {
-    const record = MOCK_MEMBERS.find((member) => member.phones.includes(phone));
+    const record = [...MOCK_MEMBERS, ...testMembers()].find((member) => member.phones.includes(phone));
     return record ? { userId: record.userId, displayName: record.displayName } : null;
   },
   async grantsFor(userId) {
-    return MOCK_MEMBERS.find((member) => member.userId === userId)?.grants ?? [];
+    return [...MOCK_MEMBERS, ...testMembers()].find((member) => member.userId === userId)?.grants ?? [];
   },
 };
 
