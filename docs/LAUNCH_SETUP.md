@@ -50,3 +50,9 @@
 - Vercel 운영 주소의 접근 보호를 끄거나, 자체 도메인(예: `class.ainspire.co.kr`)을 연결한다.
 - 공개 전에 Vimeo 영상을 "Vimeo에서 숨기기" + 이 사이트 도메인에서만 재생되게 바꾼다.
 - 지금 접근 정책은 **아임웹 회원 전체**다. 5기 상품을 만들면 상품 번호를 알려 주고 5기 결제자만으로 좁힌다.
+
+## 부록. 개발 세션이 SQL을 직접 실행하게 하기 (2026-10-29)
+
+- 도구: 저장소 밖 `K:\AInspire 5기 강의\tools\sql\run.mjs` (git에 올리지 않음). `node run.mjs 파일.sql` 또는 `node run.mjs -e "SQL"`.
+- 접속값: `web/.env.local`의 `SUPABASE_DB_URL` (사용자가 직접 입력, Supabase → Connect → **Session pooler** 주소). Vercel에는 넣지 않는다.
+- 안전장치: `public.gen5_*` 표만 허용(주문메일 표·스키마·역할 변경은 실행 전에 막힘). 전체를 한 묶음으로 실행하고 오류가 나면 전부 되돌린다.
