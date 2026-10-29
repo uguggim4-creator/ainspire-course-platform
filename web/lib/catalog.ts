@@ -45,12 +45,13 @@ export const course: Course = {
  * A part (편) is sold on Imweb as a product whose 이용권 adds the buyer to an
  * Imweb member group. Membership of one of `imwebGroups` (siteGroupCode, from
  * GET /member-info/groups) is the only way to open the part on this site.
- * The id doubles as the grant courseId. Fill imwebGroups once the 5기 group exists.
+ * The id doubles as the grant courseId. One group per part for now (operator decision 2026-10-29).
  */
 export type Part = { id: string; name: string; imwebGroups: string[]; lessonIds: string[] };
 
 export const parts: Part[] = [
-  { id: course.courseId, name: '기획편', imwebGroups: [], lessonIds: course.lessons.map((lesson) => lesson.id) },
+  // 아임웹 그룹 "5기 강의 수강생" (2026-10-29 생성).
+  { id: course.courseId, name: '기획편', imwebGroups: ['g20261029d88221d84b922'], lessonIds: course.lessons.map((lesson) => lesson.id) },
 ];
 
 /** Viewing period from the Imweb payment date (user decision 2026-10-29). */
