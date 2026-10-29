@@ -15,14 +15,14 @@ export default async function LoginPage({ searchParams }: Props) {
     <section className="wrap">
       <div className="auth">
         <h1>로그인</h1>
-        <p>아임웹(ainspire.co.kr)에 가입한 휴대폰 번호나 이메일로 로그인합니다.</p>
+        <p>아임웹(ainspire.co.kr)에 가입한 휴대폰 번호로 인증번호를 받아 로그인합니다. 한 번 로그인하면 이 기기에서 계속 유지됩니다.</p>
         <LoginForm next={next ?? '/my'} />
         {isMockMode() && (
           <div className="demo-box">
-            <strong>개발용 데모 로그인</strong> — 본인 확인 없이 합성 회원으로 들어갑니다. 운영에서는 인증번호 확인을 거쳐야 합니다.
+            <strong>개발용 데모</strong> — 합성 회원 번호입니다. 문자 대신 인증번호가 화면에 표시됩니다.
             <ul>
               {DEMO_ACCOUNTS.map((account) => (
-                <li key={account.identifier}><code>{account.identifier}</code> · {account.note}</li>
+                <li key={account.phone}><code>{account.phone}</code> · {account.note}</li>
               ))}
             </ul>
           </div>

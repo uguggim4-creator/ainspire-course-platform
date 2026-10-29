@@ -3,7 +3,9 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { cookies } from 'next/headers';
 
 const COOKIE_NAME = 'ainspire5_session';
-const SESSION_TTL_SECONDS = 30 * 24 * 60 * 60;
+// One phone verification per device for the whole viewing period (4기: 360 days).
+// Access is re-checked against purchases on every page, so refunds still lock out.
+const SESSION_TTL_SECONDS = 360 * 24 * 60 * 60;
 const DEV_SECRET = 'local-dev-only-secret-not-for-production-use';
 
 export type Session = { userId: string; displayName: string; exp: number };

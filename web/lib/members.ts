@@ -7,9 +7,10 @@ import 'server-only';
  * new-site DB) must implement the same interface on the server. Grants here
  * are synthetic and use the shape of src/entitlements.mjs.
  *
- * SECURITY: looking a member up by phone/email is NOT authentication. The
- * production login must prove ownership of the identifier (e.g. one-time
- * code) before a session is issued. Mock login is disabled in production.
+ * Login is by phone: the phone is proven with a one-time code (lib/otp.ts)
+ * before findByPhone is used to open a session. A live adapter will look the
+ * member up with Imweb GET /member-info/members?callnum= and read 5기 orders
+ * with GET /orders?memberCode=. Mock data is disabled in production.
  */
 
 export type GrantInput = {
@@ -30,29 +31,24 @@ export type GrantInput = {
 export type Member = { userId: string; displayName: string };
 
 export interface MemberDirectory {
-  findByIdentifier(identifier: string): Promise<Member | null>;
+  findByPhone(phone: string): Promise<Member | null>;
   grantsFor(userId: string): Promise<GrantInput[]>;
 }
 
-export function normalizeIdentifier(raw: string): { kind: 'email' | 'phone'; value: string } | null {
-  const trimmed = raw.trim();
-  if (trimmed.includes('@')) {
-    const email = trimmed.toLowerCase();
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? { kind: 'email', value: email } : null;
-  }
-  let digits = trimmed.replace(/\D/g, '');
+/** Korean mobile number as digits ("+82 10-1234-5678" → "01012345678"), or null. */
+export function normalizePhone(raw: string): string | null {
+  let digits = raw.replace(/\D/g, '');
   if (digits.startsWith('82')) digits = `0${digits.slice(2)}`;
-  return /^[0-9]{8,12}$/.test(digits) ? { kind: 'phone', value: digits } : null;
+  return /^01[016789][0-9]{7,8}$/.test(digits) ? digits : null;
 }
 
-type MockRecord = Member & { emails: string[]; phones: string[]; grants: GrantInput[] };
+type MockRecord = Member & { phones: string[]; grants: GrantInput[] };
 
 // 합성 데이터. 실제 회원·주문과 무관하다.
 const MOCK_MEMBERS: MockRecord[] = [
   {
     userId: 'demo-member-1',
     displayName: '데모 수강생 (5기 결제)',
-    emails: ['demo1@example.com'],
     phones: ['01000000001'],
     grants: [
       {
@@ -65,7 +61,6 @@ const MOCK_MEMBERS: MockRecord[] = [
   {
     userId: 'demo-member-2',
     displayName: '데모 회원 (입금 대기)',
-    emails: ['demo2@example.com'],
     phones: ['01000000002'],
     grants: [
       {
@@ -78,11 +73,8 @@ const MOCK_MEMBERS: MockRecord[] = [
 ];
 
 export const mockDirectory: MemberDirectory = {
-  async findByIdentifier(identifier) {
-    const parsed = normalizeIdentifier(identifier);
-    if (!parsed) return null;
-    const record = MOCK_MEMBERS.find((member) =>
-      parsed.kind === 'email' ? member.emails.includes(parsed.value) : member.phones.includes(parsed.value));
+  async findByPhone(phone) {
+    const record = MOCK_MEMBERS.find((member) => member.phones.includes(phone));
     return record ? { userId: record.userId, displayName: record.displayName } : null;
   },
   async grantsFor(userId) {
@@ -107,6 +99,6 @@ export function memberDirectory(): MemberDirectory {
 }
 
 export const DEMO_ACCOUNTS = [
-  { identifier: 'demo1@example.com', note: '아임웹에서 5기 결제 → 수강 가능' },
-  { identifier: '010-0000-0002', note: '입금 대기만 있음 → 수강 불가' },
+  { phone: '010-0000-0001', note: '아임웹에서 5기 결제 → 수강 가능' },
+  { phone: '010-0000-0002', note: '입금 대기만 있음 → 수강 불가' },
 ];

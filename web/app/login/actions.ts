@@ -1,10 +1,14 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import { isMockMode, memberDirectory, normalizeIdentifier } from '@/lib/members';
+import { memberDirectory, normalizePhone } from '@/lib/members';
+import { issueCode, verifyCode } from '@/lib/otp';
 import { endSession, startSession } from '@/lib/session';
+import { sendLoginCode } from '@/lib/sms';
 
-export type LoginState = { error?: string };
+export type LoginState =
+  | { step: 'phone'; error?: string }
+  | { step: 'code'; challengeId: string; maskedPhone: string; devCode?: string; error?: string };
 
 /** Only same-site absolute paths; blocks //host and scheme-based open redirects. */
 function safeNext(value: FormDataEntryValue | null): string {
@@ -12,18 +16,45 @@ function safeNext(value: FormDataEntryValue | null): string {
   return next.startsWith('/') && !next.startsWith('//') && !next.includes('\\') ? next : '/my';
 }
 
-export async function login(_prev: LoginState, formData: FormData): Promise<LoginState> {
-  if (!isMockMode()) {
-    return { error: '로그인 연동이 아직 준비되지 않았습니다.' };
+function mask(phone: string): string {
+  return `${phone.slice(0, 3)}-****-${phone.slice(-4)}`;
+}
+
+export async function requestCode(_prev: LoginState, formData: FormData): Promise<LoginState> {
+  const phone = normalizePhone(String(formData.get('phone') ?? ''));
+  if (!phone) return { step: 'phone', error: '휴대폰 번호를 확인해 주세요.' };
+
+  // Only send to Imweb members, so the form cannot be used to text arbitrary numbers.
+  if (!(await memberDirectory().findByPhone(phone))) {
+    return { step: 'phone', error: '아임웹(ainspire.co.kr)에 가입된 휴대폰 번호인지 확인해 주세요.' };
   }
-  const identifier = String(formData.get('identifier') ?? '');
-  if (!normalizeIdentifier(identifier)) {
-    return { error: '휴대폰 번호 또는 이메일 형식을 확인해 주세요.' };
+
+  const issued = await issueCode(phone);
+  if (!issued.ok) {
+    return {
+      step: 'phone',
+      error: issued.reason === 'too_soon'
+        ? `${issued.retryAfterSec}초 뒤에 다시 요청해 주세요.`
+        : '인증번호 요청이 너무 많습니다. 잠시 뒤에 다시 시도해 주세요.',
+    };
   }
-  const member = await memberDirectory().findByIdentifier(identifier);
-  if (!member) {
-    return { error: '일치하는 회원을 찾지 못했습니다.' };
+  const sent = await sendLoginCode(phone, issued.code);
+  if (!sent.sent) return { step: 'phone', error: '문자 발송이 아직 준비되지 않았습니다.' };
+  return { step: 'code', challengeId: issued.challengeId, maskedPhone: mask(phone), devCode: sent.devCode };
+}
+
+export async function confirmCode(prev: LoginState, formData: FormData): Promise<LoginState> {
+  if (prev.step !== 'code') return { step: 'phone' };
+  const code = String(formData.get('code') ?? '').replace(/\D/g, '');
+  const result = await verifyCode(prev.challengeId, code);
+  if (!result.ok) {
+    if (result.reason === 'wrong') return { ...prev, devCode: prev.devCode, error: '인증번호가 맞지 않습니다.' };
+    return { step: 'phone', error: result.reason === 'locked'
+      ? '인증번호를 여러 번 틀렸습니다. 새 인증번호를 받아 주세요.'
+      : '인증번호가 만료되었습니다. 새 인증번호를 받아 주세요.' };
   }
+  const member = await memberDirectory().findByPhone(result.phone);
+  if (!member) return { step: 'phone', error: '회원 정보를 찾지 못했습니다.' };
   await startSession(member);
   redirect(safeNext(formData.get('next')));
 }
