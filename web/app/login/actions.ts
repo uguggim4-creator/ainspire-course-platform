@@ -20,13 +20,28 @@ function mask(phone: string): string {
   return `${phone.slice(0, 3)}-****-${phone.slice(-4)}`;
 }
 
-export async function requestCode(_prev: LoginState, formData: FormData): Promise<LoginState> {
+const TEMPORARY = '잠시 연결이 원활하지 않아요. 잠시 후 다시 시도해 주세요.';
+
+function logFailure(event: string, error: unknown) {
+  console.error(JSON.stringify({ scope: 'login', event, error: String(error) }));
+}
+
+export async function requestCode(prev: LoginState, formData: FormData): Promise<LoginState> {
+  try {
+    return await requestCodeUnsafe(prev, formData);
+  } catch (error) {
+    logFailure('request_failed', error);
+    return { step: 'phone', error: TEMPORARY };
+  }
+}
+
+async function requestCodeUnsafe(_prev: LoginState, formData: FormData): Promise<LoginState> {
   const phone = normalizePhone(String(formData.get('phone') ?? ''));
   if (!phone) return { step: 'phone', error: '휴대폰 번호를 확인해 주세요.' };
 
   // Only send to Imweb members, so the form cannot be used to text arbitrary numbers.
   if (!(await memberDirectory().findByPhone(phone))) {
-    return { step: 'phone', error: '아임웹(ainspire.co.kr)에 가입된 휴대폰 번호인지 확인해 주세요.' };
+    return { step: 'phone', error: '이 번호로 아임웹(ainspire.co.kr)에 가입한 회원이 없습니다. 가입할 때 쓴 번호인지 확인해 주세요.' };
   }
 
   const issued = await issueCode(phone);
@@ -46,14 +61,21 @@ export async function requestCode(_prev: LoginState, formData: FormData): Promis
 export async function confirmCode(prev: LoginState, formData: FormData): Promise<LoginState> {
   if (prev.step !== 'code') return { step: 'phone' };
   const code = String(formData.get('code') ?? '').replace(/\D/g, '');
-  const result = await verifyCode(prev.challengeId, code);
+  let result: Awaited<ReturnType<typeof verifyCode>>;
+  let member: Awaited<ReturnType<ReturnType<typeof memberDirectory>['findByPhone']>> = null;
+  try {
+    result = await verifyCode(prev.challengeId, code);
+    if (result.ok) member = await memberDirectory().findByPhone(result.phone);
+  } catch (error) {
+    logFailure('confirm_failed', error);
+    return { ...prev, error: TEMPORARY };
+  }
   if (!result.ok) {
     if (result.reason === 'wrong') return { ...prev, devCode: prev.devCode, error: '인증번호가 맞지 않습니다.' };
     return { step: 'phone', error: result.reason === 'locked'
       ? '인증번호를 여러 번 틀렸습니다. 새 인증번호를 받아 주세요.'
       : '인증번호가 만료되었습니다. 새 인증번호를 받아 주세요.' };
   }
-  const member = await memberDirectory().findByPhone(result.phone);
   if (!member) return { step: 'phone', error: '회원 정보를 찾지 못했습니다.' };
   await startSession(member);
   redirect(safeNext(formData.get('next')));

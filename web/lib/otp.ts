@@ -1,14 +1,15 @@
 import 'server-only';
 import { createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
+import { rest, supabaseConfigured } from './supabase';
 
 /**
  * Phone verification codes for login.
  *
  * Codes are stored only as an HMAC, expire after 5 minutes, allow 5 wrong
  * tries, and a phone can get a new code at most once a minute and 5 times an
- * hour. State lives behind OtpStore; the in-memory store below is for local
- * dev and low-traffic previews only. Serverless instances do not share
- * memory, so production needs a shared store (e.g. Redis) before launch.
+ * hour. State lives behind OtpStore: the 5기 Supabase project when configured
+ * (shared by all serverless instances), else an in-memory store for local dev.
+ * Production refuses to run on the memory store.
  */
 
 const CODE_TTL_MS = 5 * 60 * 1000;
@@ -29,6 +30,46 @@ export interface OtpStore {
 
 const challenges = new Map<string, Challenge>();
 const sends = new Map<string, number[]>();
+
+type ChallengeRow = { phone: string; code_hash: string; expires_at: string; attempts: number };
+
+/** Shared store in the 5기 Supabase project; used whenever it is configured. */
+const supabaseStore: OtpStore = {
+  async getChallenge(id) {
+    const rows = await rest<ChallengeRow[]>(`otp_challenges?id=eq.${encodeURIComponent(id)}&select=phone,code_hash,expires_at,attempts`);
+    const row = rows[0];
+    return row && { phone: row.phone, codeHash: row.code_hash, expiresAt: Date.parse(row.expires_at), attempts: row.attempts };
+  },
+  async setChallenge(id, challenge) {
+    await rest('otp_challenges?on_conflict=id', {
+      method: 'POST',
+      prefer: 'resolution=merge-duplicates',
+      body: { id, phone: challenge.phone, code_hash: challenge.codeHash, expires_at: new Date(challenge.expiresAt).toISOString(), attempts: challenge.attempts },
+    });
+  },
+  async deleteChallenge(id) {
+    await rest(`otp_challenges?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
+  },
+  async recentSends(phone, now) {
+    const since = new Date(now - 60 * 60 * 1000).toISOString();
+    const rows = await rest<{ sent_at: string }[]>(`otp_sends?phone=eq.${phone}&sent_at=gte.${encodeURIComponent(since)}&select=sent_at&order=sent_at.asc`);
+    return rows.map((row) => Date.parse(row.sent_at));
+  },
+  async recordSend(phone, now) {
+    await rest('otp_sends', { method: 'POST', body: { phone, sent_at: new Date(now).toISOString() } });
+    // Housekeeping: drop expired challenges and old send rows.
+    await rest(`otp_challenges?expires_at=lt.${encodeURIComponent(new Date(now).toISOString())}`, { method: 'DELETE' });
+    await rest(`otp_sends?sent_at=lt.${encodeURIComponent(new Date(now - 24 * 60 * 60 * 1000).toISOString())}`, { method: 'DELETE' });
+  },
+};
+
+function defaultStore(): OtpStore {
+  if (supabaseConfigured()) return supabaseStore;
+  if (process.env.NODE_ENV === 'production' && process.env.VERCEL_ENV === 'production') {
+    throw new Error('A shared OTP store (Supabase) is required in production.');
+  }
+  return memoryStore;
+}
 
 const memoryStore: OtpStore = {
   async getChallenge(id) { return challenges.get(id); },
@@ -57,7 +98,7 @@ export type IssueResult =
   | { ok: true; challengeId: string; code: string }
   | { ok: false; reason: 'too_soon' | 'too_many'; retryAfterSec: number };
 
-export async function issueCode(phone: string, store: OtpStore = memoryStore, now = Date.now()): Promise<IssueResult> {
+export async function issueCode(phone: string, store: OtpStore = defaultStore(), now = Date.now()): Promise<IssueResult> {
   const recent = await store.recentSends(phone, now);
   const last = recent[recent.length - 1];
   if (last !== undefined && now - last < RESEND_GAP_MS) {
@@ -75,7 +116,7 @@ export async function issueCode(phone: string, store: OtpStore = memoryStore, no
 
 export type VerifyResult = { ok: true; phone: string } | { ok: false; reason: 'expired' | 'wrong' | 'locked' };
 
-export async function verifyCode(challengeId: string, code: string, store: OtpStore = memoryStore, now = Date.now()): Promise<VerifyResult> {
+export async function verifyCode(challengeId: string, code: string, store: OtpStore = defaultStore(), now = Date.now()): Promise<VerifyResult> {
   const challenge = await store.getChallenge(challengeId);
   if (!challenge || challenge.expiresAt < now) {
     await store.deleteChallenge(challengeId);

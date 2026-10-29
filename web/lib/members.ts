@@ -1,16 +1,16 @@
 import 'server-only';
+import { findMembersByPhone, memberExists } from './imweb';
 
 /**
- * Member directory + grant source for the skeleton.
- *
- * Only the mock implementation exists. A later adapter (Imweb order lookup,
- * new-site DB) must implement the same interface on the server. Grants here
- * are synthetic and use the shape of src/entitlements.mjs.
+ * Member directory + grant source.
  *
  * Login is by phone: the phone is proven with a one-time code (lib/otp.ts)
- * before findByPhone is used to open a session. A live adapter will look the
- * member up with Imweb GET /member-info/members?callnum= and read 5기 orders
- * with GET /orders?memberCode=. Mock data is disabled in production.
+ * before findByPhone is used to open a session.
+ * - live (APP_MODE=live): Imweb GET /member-info/members?callnum=. Access policy
+ *   for now (2026-10-29, user decision): every Imweb member may watch 5기. When
+ *   the 5기 product exists this becomes a check of 5기 orders.
+ * - mock: synthetic members, local dev and protected previews only.
+ * Grants use the shape of src/entitlements.mjs.
  */
 
 export type GrantInput = {
@@ -107,20 +107,55 @@ export const mockDirectory: MemberDirectory = {
   },
 };
 
+const ALL_MEMBERS_POLICY = 'policy:all-imweb-members-2026-10-29';
+const memberCheckCache = new Map<string, number>(); // memberCode → last confirmed (ms)
+
+const liveDirectory: MemberDirectory = {
+  async findByPhone(phone) {
+    const [member] = await findMembersByPhone(phone);
+    return member ? { userId: `imweb:${member.memberCode}`, displayName: member.name?.trim() || '수강생' } : null;
+  },
+  async grantsFor(userId) {
+    if (!userId.startsWith('imweb:')) return [];
+    const memberCode = userId.slice('imweb:'.length);
+    const checked = memberCheckCache.get(memberCode);
+    if (!checked || Date.now() - checked > 10 * 60 * 1000) {
+      // An Imweb outage must not lock everyone out: keep the last confirmation if the check fails.
+      try {
+        if (!(await memberExists(memberCode))) { memberCheckCache.delete(memberCode); return []; }
+        memberCheckCache.set(memberCode, Date.now());
+      } catch (error) {
+        console.error(JSON.stringify({ scope: 'members', event: 'imweb_check_failed', error: String(error) }));
+        if (!checked) return [];
+      }
+    }
+    return [{
+      source: 'manual', userId, courseId: 'gen5-planning', manualGrantId: `${ALL_MEMBERS_POLICY}:${memberCode}`,
+      authorizedBy: ALL_MEMBERS_POLICY, authorizationVerified: true,
+      status: 'active', startsAt: '2026-10-01T00:00:00+09:00', endsAt: null,
+    }];
+  },
+};
+
+export function isLiveMode(): boolean {
+  return process.env.APP_MODE === 'live';
+}
+
 /**
  * Demo login is on in local dev, and on a Vercel *preview* deployment only when
  * ALLOW_PREVIEW_DEMO_LOGIN=1 is set for the Preview environment (which should
  * also have Vercel deployment protection). Never on VERCEL_ENV=production.
  */
 export function isMockMode(): boolean {
-  if ((process.env.APP_MODE ?? 'mock') !== 'mock') return false;
+  if (isLiveMode() || (process.env.APP_MODE ?? 'mock') !== 'mock') return false;
   if (process.env.NODE_ENV !== 'production') return true;
   return process.env.VERCEL_ENV === 'preview' && process.env.ALLOW_PREVIEW_DEMO_LOGIN === '1';
 }
 
 export function memberDirectory(): MemberDirectory {
+  if (isLiveMode()) return liveDirectory;
   if (isMockMode()) return mockDirectory;
-  throw new Error('No live member directory adapter is implemented yet.');
+  throw new Error('Set APP_MODE=live (with Imweb + Supabase configured) to enable login.');
 }
 
 export const DEMO_ACCOUNTS = [

@@ -139,3 +139,13 @@
 - 남은 것: 문자 발송 업체 연결(발신번호 등록), 인증번호 저장소를 Redis 등 공유 저장소로(서버리스 인스턴스 간 메모리 공유 안 됨 → 지금 Vercel 미리보기에서 가끔 "만료"가 날 수 있음), 아임웹 회원·주문 조회 어댑터(callnum → memberCode → orders).
 - 2026-10-29 로그인 화면을 실제 레퍼런스 기준으로 교체(A안 색으로 변형): 1단계 쿠팡 "휴대폰번호 로그인"(안내 문구, 아이콘 있는 번호 칸, 인증번호 발송 버튼 하나), 2단계 Clerk·Untitled UI·다크 "Ada" 인증 카드(아이콘 타일, 강조된 번호, 6칸 입력, 재전송(남은 초), 취소/확인). 6칸은 자동 이동·지우기 이동·붙여넣기·문자 자동완성(one-time-code) 지원. 네이버는 내장 브라우저에서 열 수 없었고, 각 사이트의 인증번호 입력 화면은 실제 번호로 문자를 받아야 보여 직접 확인하지 못함.
 - 2026-10-29 문자 발송 연결(통역사 명세, 사용자 확인): `web/lib/sms.ts`가 네이버 클라우드 SENS(서명 v2)로 "[AInspire] 인증번호 ○○○○○○" 발송. 키 4개는 Fraverse(I:\dev\API_connector)의 것을 `web/.env.local`(git 제외)에만 복사, 값은 출력·커밋하지 않음. 빈 수신자 요청으로 인증 통과(400) 확인 → 키·서비스 ID 유효, 잔액은 미확인. 데모 번호는 실제 발송 없이 화면 표시 유지. 실제 휴대폰 테스트는 `.env.local`의 `LOGIN_TEST_PHONES`에 번호를 넣으면(개발 모드에서 5기 결제자로 취급) 가능. Vercel 환경변수·배포는 변경하지 않음.
+
+## 2026-10-29 실제 서비스 수준 연결 (Claude Code)
+
+- Vercel 환경변수: NCP SENS 키 4개(미리보기·운영), 운영 `AINSPIRE_AUTH_SECRET`(무작위). 값 미출력.
+- `web/lib/imweb.ts`: 아임웹 OpenAPI OAuth(인가 → 토큰, 401 시 refresh, 동시 갱신 시 한 번만 저장), `/site-info`로 사이트 코드 확인 후 연동완료 처리, `callnum`으로 회원 검색(숫자·하이픈 두 형식).
+- `/api/imweb/connect`(서비스 URL), `/api/imweb/callback`(Redirect URI): state 쿠키로 CSRF 방지, `IMWEB_SITE_CODE`가 아닌 사이트는 거절.
+- `web/lib/supabase.ts` + `supabase/schema.sql`: 인증번호·발송 기록·아임웹 토큰 저장(RLS on, service role만). Supabase가 있으면 인증번호를 여기 저장, 운영에서는 Supabase 없이 동작 거부.
+- `APP_MODE=live`: 아임웹 회원이면 입장(임시 정책), 페이지마다 10분 캐시로 회원 존재 재확인, 아임웹 장애 시 직전 확인 유지. 로그인 단계의 아임웹·Supabase 오류는 "잠시 연결이 원활하지 않아요" 안내.
+- 가입 안 된 번호 안내: "이 번호로 아임웹(ainspire.co.kr)에 가입한 회원이 없습니다."
+- 사용자 작업 대기: `docs/LAUNCH_SETUP.md` 1·2단계(새 Supabase 프로젝트, 아임웹 개발자센터 앱). 실제 아임웹 응답 형식(토큰 요청 형식, 회원 목록 구조)은 연결 후 첫 테스트에서 확인 필요.
