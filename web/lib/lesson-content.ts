@@ -6,6 +6,8 @@
  * empty state for the rest instead of placeholder copy.
  */
 
+import { EXAMPLE_CONTENT } from './lesson-examples';
+
 export type Concept = { label: string; detail: string };
 
 export type Material = {
@@ -115,6 +117,7 @@ const gen5Lesson4: LessonContent = {
 };
 
 const CONTENT: Record<string, LessonContent> = {
+  ...EXAMPLE_CONTENT, // 예시 — remove with lib/lesson-examples.ts
   'gen5-planning/l4': gen5Lesson4,
 };
 

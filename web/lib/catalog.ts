@@ -22,14 +22,17 @@ export type Course = {
   lessons: Lesson[];
 };
 
+// 예시 영상(2026-10-29, 운영자 제공 테스트 영상). 실제 영상이 없는 강은 모두 이걸 보여 준다.
+// 실제 영상을 강마다 `video`에 넣고, 예시를 없애려면 아래 map과 이 상수를 지운다.
+const EXAMPLE_VIDEO = 'https://vimeo.com/1213775307?fl=ip&fe=ec&share=copy';
+
 export const course: Course = {
   courseId: 'gen5-planning',
   slug: 'gen5-planning',
   title: '5기 기획 강의 — 비전 디렉터의 연출',
   cohort: '5기',
-  lessons: [
-    // 테스트 영상(2026-10-29, 운영자 제공). 실제 1강 영상이 오면 교체.
-    { id: 'l1', title: '1강. 오퍼레이터에서 비전 디렉터로', question: '누구나 만드는 시대에 왜 내 영상을 봐야 하나?', video: 'https://vimeo.com/1213775307?fl=ip&fe=ec&share=copy' },
+  lessons: ([
+    { id: 'l1', title: '1강. 오퍼레이터에서 비전 디렉터로', question: '누구나 만드는 시대에 왜 내 영상을 봐야 하나?' },
     { id: 'l2', title: '2강. 감정을 먼저 설계한다', question: '관객은 영상이 끝났을 때 무엇을 느껴야 하나?' },
     { id: 'l3', title: '3강. 렌즈와 샷, 시선의 권력', question: '같은 장면이 렌즈 하나로 왜 다른 감정이 되나?' },
     { id: 'l4', title: '4강. 빛과 색, 감정의 온도', question: 'AI 이미지는 왜 싸 보이나?' },
@@ -39,7 +42,7 @@ export const course: Course = {
     { id: 'l8', title: '8강. 몽타주와 편집', question: '컷과 컷 사이에서 의미는 어떻게 생기나?' },
     { id: 'l9', title: '9강. 작가가 되는 법', question: '100장 중 1장을 고르는 기준은 무엇인가?' },
     { id: 'sp', title: '특강. 돈이 되는 기획', question: '이 기획력을 어떻게 일로 바꾸나?' },
-  ],
+  ] as Lesson[]).map((lesson) => ({ ...lesson, video: lesson.video ?? EXAMPLE_VIDEO })),
 };
 
 /**
