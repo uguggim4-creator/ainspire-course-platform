@@ -5,14 +5,14 @@ import { rest, supabaseConfigured } from './supabase';
 /**
  * Phone verification codes for login.
  *
- * Codes are stored only as an HMAC, expire after 5 minutes, allow 5 wrong
+ * Codes are stored only as an HMAC, expire after 3 minutes, allow 5 wrong
  * tries, and a phone can get a new code at most once a minute and 5 times an
  * hour. State lives behind OtpStore: the 5기 Supabase project when configured
  * (shared by all serverless instances), else an in-memory store for local dev.
  * Production refuses to run on the memory store.
  */
 
-const CODE_TTL_MS = 5 * 60 * 1000;
+const CODE_TTL_MS = 3 * 60 * 1000; // app/login/LoginForm.tsx counts down the same 3 minutes
 const MAX_ATTEMPTS = 5;
 const RESEND_GAP_MS = 60 * 1000;
 const MAX_SENDS_PER_HOUR = 5;

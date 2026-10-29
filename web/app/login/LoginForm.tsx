@@ -4,22 +4,25 @@ import { useEffect, useRef, useState, useTransition } from 'react';
 import { confirmCode, requestCode, type LoginState } from './actions';
 
 /*
- * Two screens, from real references, recoloured to the A palette:
- * - Phone: Coupang "휴대폰번호 로그인" (guide line, phone field with icon, one send button).
- * - Code: Clerk / Untitled UI / dark "Ada" verify screens (icon tile, highlighted
- *   destination, six filled boxes, resend link with countdown, 취소 + 확인).
+ * Two screens, from real references, recoloured to the A palette (flat, no icon
+ * tiles, wide card — operator feedback 2026-10-29):
+ * - Phone: Coupang "휴대폰번호 로그인" (guide line, phone field, one send button).
+ * - Code: Clerk / Untitled UI / dark "Ada" verify screens (highlighted destination,
+ *   six filled boxes, resend link, 취소 + 확인). Sending moves here at once; the
+ *   wait and the 3-minute countdown happen on this screen.
  */
 
 const RESEND_GAP_SEC = 60;
+const CODE_TTL_SEC = 180; // lib/otp.ts CODE_TTL_MS
 
-function PhoneIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="6" y="2.5" width="12" height="19" rx="2.5" />
-      <path d="M10.5 18.5h3" />
-    </svg>
-  );
+/** Same rule as normalizePhone in lib/members.ts, for the screen only. */
+function maskPhone(raw: string): string | null {
+  let digits = raw.replace(/\D/g, '');
+  if (digits.startsWith('82')) digits = `0${digits.slice(2)}`;
+  return /^01[016789][0-9]{7,8}$/.test(digits) ? `${digits.slice(0, 3)}-****-${digits.slice(-4)}` : null;
 }
+
+const clock = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 
 function CodeBoxes({ onChange }: { onChange: (code: string) => void }) {
   const [digits, setDigits] = useState<string[]>(Array(6).fill(''));
@@ -67,24 +70,41 @@ function CodeBoxes({ onChange }: { onChange: (code: string) => void }) {
 
 export function LoginForm({ next }: { next: string }) {
   const [state, setState] = useState<LoginState>({ step: 'phone' });
+  // Set the moment 인증번호 발송 is pressed; the code screen shows while the text is sent.
+  const [sending, setSending] = useState<{ phone: string; masked: string } | null>(null);
+  const [sentAt, setSentAt] = useState(0); // client clock, for the 3-minute and resend countdowns
   const [code, setCode] = useState('');
   const [now, setNow] = useState(() => Date.now());
   const [pending, startTransition] = useTransition();
+  const onCodeScreen = state.step === 'code' || sending !== null;
 
   useEffect(() => {
-    if (state.step !== 'code') return;
+    if (!onCodeScreen) return;
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
-  }, [state.step]);
+  }, [onCodeScreen]);
 
-  const sendCode = (phone: string) => {
+  const send = (phone: string, masked: string) => {
     const data = new FormData();
     data.set('phone', phone);
-    startTransition(async () => { setState(await requestCode(state, data)); setCode(''); });
+    setSending({ phone, masked });
+    setCode('');
+    startTransition(async () => {
+      const result = await requestCode(state, data);
+      setState(result);
+      if (result.step === 'code') { setSentAt(Date.now()); setNow(Date.now()); }
+      setSending(null);
+    });
   };
 
-  if (state.step === 'code') {
-    const wait = Math.max(0, RESEND_GAP_SEC - Math.floor((now - state.sentAt) / 1000));
+  if (onCodeScreen) {
+    const isSending = sending !== null;
+    const masked = sending?.masked ?? (state.step === 'code' ? state.maskedPhone : '');
+    const phone = sending?.phone ?? (state.step === 'code' ? state.phone : '');
+    const elapsed = Math.floor((now - sentAt) / 1000);
+    const left = isSending ? CODE_TTL_SEC : Math.max(0, CODE_TTL_SEC - elapsed);
+    const resendWait = isSending ? RESEND_GAP_SEC : Math.max(0, RESEND_GAP_SEC - elapsed);
+    const expired = !isSending && left === 0;
     return (
       <form
         className="verify"
@@ -92,24 +112,30 @@ export function LoginForm({ next }: { next: string }) {
       >
         <input type="hidden" name="next" value={next} />
         <input type="hidden" name="code" value={code} />
-        <span className="verify-icon"><PhoneIcon /></span>
         <h1>인증번호 입력</h1>
-        <p className="verify-to"><strong>{state.maskedPhone}</strong>로 보낸 6자리 번호를 입력해 주세요.</p>
-        {state.devCode && <p className="dev-code">개발용 인증번호 <strong>{state.devCode}</strong></p>}
+        <p className="verify-to">
+          <strong>{masked}</strong>{isSending ? '로 인증번호를 보내고 있어요…' : '로 보낸 6자리 번호를 입력해 주세요.'}
+        </p>
+        {state.step === 'code' && state.devCode && !isSending && <p className="dev-code">개발용 인증번호 <strong>{state.devCode}</strong></p>}
 
-        <CodeBoxes key={state.challengeId} onChange={setCode} />
-        {state.error && <p className="error" role="alert">{state.error}</p>}
+        <CodeBoxes key={state.step === 'code' ? state.challengeId : 'sending'} onChange={setCode} />
+        {expired
+          ? <p className="error" role="alert">입력 시간이 지났어요. 재전송을 눌러 새 번호를 받아 주세요.</p>
+          : state.step === 'code' && state.error && !isSending && <p className="error" role="alert">{state.error}</p>}
 
         <p className="resend">
-          인증번호를 받지 못했나요?{' '}
-          <button type="button" className="link-button" disabled={wait > 0 || pending} onClick={() => sendCode(state.phone)}>
-            {wait > 0 ? `재전송 (${wait}초)` : '재전송'}
-          </button>
+          <span className="timer" aria-live="off">남은 시간 <strong>{clock(left)}</strong></span>
+          <span>
+            받지 못했나요?{' '}
+            <button type="button" className="link-button" disabled={isSending || pending || (resendWait > 0 && !expired)} onClick={() => send(phone, masked)}>
+              {resendWait > 0 && !expired && !isSending ? `재전송 (${resendWait}초)` : '재전송'}
+            </button>
+          </span>
         </p>
         <div className="verify-actions">
-          <button type="button" className="btn" onClick={() => setState({ step: 'phone' })}>취소</button>
-          <button type="submit" className="btn btn-primary btn-glow" disabled={pending || code.length !== 6}>
-            {pending ? '확인 중…' : '확인'}
+          <button type="button" className="btn" onClick={() => { setSending(null); setState({ step: 'phone' }); }}>취소</button>
+          <button type="submit" className="btn btn-primary" disabled={isSending || pending || expired || code.length !== 6}>
+            {pending && !isSending ? '확인 중…' : '확인'}
           </button>
         </div>
       </form>
@@ -117,18 +143,22 @@ export function LoginForm({ next }: { next: string }) {
   }
 
   return (
-    <form action={(data) => startTransition(async () => setState(await requestCode(state, data)))}>
-      <span className="verify-icon"><PhoneIcon /></span>
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        const raw = String(new FormData(event.currentTarget).get('phone') ?? '');
+        const masked = maskPhone(raw);
+        if (!masked) { setState({ step: 'phone', error: '휴대폰 번호를 확인해 주세요.' }); return; }
+        send(raw, masked);
+      }}
+    >
       <h1>휴대폰번호로 로그인</h1>
       <p className="guide">아임웹(ainspire.co.kr)에 등록된 번호를 입력해 주세요.</p>
       <label className="phone-field">
-        <PhoneIcon />
         <input name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="휴대폰번호" aria-label="휴대폰번호" required />
       </label>
-      {state.error && <p className="error" role="alert">{state.error}</p>}
-      <button type="submit" className="btn btn-primary btn-glow btn-block" disabled={pending}>
-        {pending ? '보내는 중…' : '인증번호 발송'}
-      </button>
+      {state.step === 'phone' && state.error && <p className="error" role="alert">{state.error}</p>}
+      <button type="submit" className="btn btn-primary btn-block">인증번호 발송</button>
       <p className="keep-note">한 번 인증하면 이 기기에서 로그인이 유지됩니다.</p>
     </form>
   );
