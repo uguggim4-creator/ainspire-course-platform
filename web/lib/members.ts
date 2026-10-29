@@ -176,7 +176,10 @@ const liveDirectory: MemberDirectory = {
   async findByPhone(phone) {
     const allowed = allowedPhoneId(phone);
     if (allowed) return { userId: allowed, displayName: '운영자' };
-    const [member] = await findMembersByPhone(phone);
+    // One phone can belong to several Imweb accounts; prefer one that is in a part's group.
+    const members = await findMembersByPhone(phone);
+    const partGroups = new Set(parts.flatMap((part) => part.imwebGroups));
+    const member = members.find((candidate) => candidate.group?.some((code) => partGroups.has(code))) ?? members[0];
     return member ? { userId: `imweb:${member.memberCode}`, displayName: member.name?.trim() || '수강생' } : null;
   },
   async grantsFor(userId) {
