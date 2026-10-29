@@ -56,3 +56,13 @@
 - 도구: 저장소 밖 `K:\AInspire 5기 강의\tools\sql\run.mjs` (git에 올리지 않음). `node run.mjs 파일.sql` 또는 `node run.mjs -e "SQL"`.
 - 접속값: `web/.env.local`의 `SUPABASE_DB_URL` (사용자가 직접 입력, Supabase → Connect → **Session pooler** 주소). Vercel에는 넣지 않는다.
 - 안전장치: `public.gen5_*` 표만 허용(주문메일 표·스키마·역할 변경은 실행 전에 막힘). 전체를 한 묶음으로 실행하고 오류가 나면 전부 되돌린다.
+
+## 부록. 교재(5기 영상 기획) 올리기와 디자인 반영 (2026-10-29)
+
+- 원본: `F:\Ainspire_insta\_기획강의정리\5기_학습자료\` — 원고는 `course-content/*.json`, 디자인은 `01_기획의출발점/chapter.css`·`course.css`·`hierarchy.css`(편집 안내: `편집_및_디자인_가이드.md`).
+- 사이트 반영 순서:
+  1. 원고나 디자인을 고친다.
+  2. 교재를 다시 생성한다(가이드의 "다시 생성하기" 명령).
+  3. `node "K:\AInspire 5기 강의\tools\textbook\sync.mjs"` — 바뀐 파일만 Supabase 비공개 보관함(`gen5-materials/textbook/`)에 올리고, 지운 파일은 지운다. 목차(`contents.json`)도 원고에서 다시 만든다. `--dry-run`으로 미리 볼 수 있다.
+  4. 배포는 필요 없다. 사이트는 보관함에서 바로 읽는다(브라우저 캐시 최대 5분).
+- 사이트: `/my/textbook/…`이 로그인 + 기획편 수강 확인 후 보관함 파일을 내려준다. 보관함은 공개 주소가 없다. "강의 자료" 메뉴에 교재 카드와 12장 목록(새 창).
