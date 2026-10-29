@@ -1,0 +1,41 @@
+[
+  {
+    "name": "a-focus-theater",
+    "visible": true,
+    "closed": true
+  },
+  {
+    "name": "b-study-notebook",
+    "visible": true,
+    "closed": true
+  },
+  {
+    "name": "c-curriculum-sidebar",
+    "visible": true,
+    "closed": true
+  },
+  {
+    "name": "d-calm-steps",
+    "visible": true,
+    "closed": true
+  },
+  {
+    "name": "e-studio-editorial",
+    "visible": true,
+    "closed": true
+  },
+  {
+    "hub": 1440,
+    "width": 1440,
+    "scrollWidth": 1440,
+    "overflow": [],
+    "tiny": []
+  },
+  {
+    "hub": 390,
+    "width": 390,
+    "scrollWidth": 390,
+    "overflow": [],
+    "tiny": []
+  }
+]

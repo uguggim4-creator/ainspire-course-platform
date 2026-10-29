@@ -1,0 +1,14 @@
+{
+  "name": "ainspire-course-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AInspire dual-checkout course entitlement project starter. Offline domain model and Codex handoff.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "doctor": "node scripts/doctor.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test",
+    "demo": "node examples/demo.mjs"
+  }
+}

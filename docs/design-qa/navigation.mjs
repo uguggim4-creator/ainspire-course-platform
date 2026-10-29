@@ -1,0 +1,7 @@
+import {chromium,metrics,overlay,writeFile} from './helpers.mjs';
+const browser=await chromium.launch();const findings=[];
+for(const name of ['a-focus-theater','b-study-notebook','c-curriculum-sidebar','d-calm-steps','e-studio-editorial']){
+ const page=await browser.newPage({viewport:{width:390,height:844}});await page.goto(`http://127.0.0.1:8125/design-variations-20261028/${name}.html`);await page.locator('#menu').click();const visible=await page.locator('.curriculum').isVisible();await page.screenshot({path:`docs/design-qa/final/${name}-390-menu.png`,fullPage:true});await overlay(page);await page.screenshot({path:`docs/design-qa/final/${name}-390-menu-grid.png`,fullPage:true});await overlay(page,false);await page.locator('[data-lesson="3"]').first().click();const closed=!await page.locator('.curriculum').isVisible();findings.push({name,visible,closed});await page.close();
+}
+for(const width of [1440,390]){const page=await browser.newPage({viewport:{width,height:900}});await page.goto('http://127.0.0.1:8125/design-variations-20261028/index.html');await page.evaluate(()=>document.fonts.ready);findings.push({hub:width,...await metrics(page)});await page.screenshot({path:`docs/design-qa/final/index-${width}.png`,fullPage:true});await overlay(page);await page.screenshot({path:`docs/design-qa/final/index-${width}-grid.png`,fullPage:true});await page.close()}
+await writeFile('docs/design-qa/final/navigation.json',JSON.stringify(findings,null,2));await browser.close();console.log(JSON.stringify(findings));

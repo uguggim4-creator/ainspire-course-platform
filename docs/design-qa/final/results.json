@@ -1,0 +1,934 @@
+[
+  {
+    "name": "a-focus-theater",
+    "width": 1440,
+    "base": {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "overflow": [],
+      "tiny": [
+        {
+          "text": "학습 완료 표시",
+          "size": "11px"
+        },
+        {
+          "text": "개념 노트",
+          "size": "11px"
+        },
+        {
+          "text": "프롬프트 카드",
+          "size": "11px"
+        },
+        {
+          "text": "실습 워크시트",
+          "size": "11px"
+        },
+        {
+          "text": "복습 체크",
+          "size": "11px"
+        }
+      ]
+    },
+    "material": {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "overflow": [],
+      "tiny": [
+        {
+          "text": "학습 완료 표시",
+          "size": "11px"
+        },
+        {
+          "text": "개념 노트",
+          "size": "11px"
+        },
+        {
+          "text": "프롬프트 카드",
+          "size": "11px"
+        },
+        {
+          "text": "실습 워크시트",
+          "size": "11px"
+        },
+        {
+          "text": "복습 체크",
+          "size": "11px"
+        },
+        {
+          "text": "4강 통합안의 주제로 새로 작성한 공개 디자인 샘플입니다. 실제 유료 교안 원문이 아닙니다.",
+          "size": "11px"
+        }
+      ]
+    },
+    "empty": true,
+    "matches": 1,
+    "saved": "실습 메모가 저장되었습니다.",
+    "restored": "QA 테스트: 고립감과 측광",
+    "done": "✓ 학습 완료",
+    "errors": []
+  },
+  {
+    "name": "a-focus-theater",
+    "width": 390,
+    "base": {
+      "width": 390,
+      "scrollWidth": 390,
+      "overflow": [],
+      "tiny": [
+        {
+          "text": "← 시안 비교",
+          "size": "10px"
+        },
+        {
+          "text": "학습자료 보기 ↗",
+          "size": "10px"
+        },
+        {
+          "text": "전체 목차 ☰",
+          "size": "10px"
+        },
+        {
+          "text": "학습 완료 표시",
+          "size": "11px"
+        },
+        {
+          "text": "개념 노트",
+          "size": "11px"
+        },
+        {
+          "text": "프롬프트 카드",
+          "size": "11px"
+        },
+        {
+          "text": "실습 워크시트",
+          "size": "11px"
+        },
+        {
+          "text": "복습 체크",
+          "size": "11px"
+        }
+      ]
+    },
+    "material": {
+      "width": 390,
+      "scrollWidth": 390,
+      "overflow": [],
+      "tiny": [
+        {
+          "text": "← 시안 비교",
+          "size": "10px"
+        },
+        {
+          "text": "학습자료 보기 ↗",
+          "size": "10px"
+        },
+        {
+          "text": "전체 목차 ☰",
+          "size": "10px"
+        },
+        {
+          "text": "학습 완료 표시",
+          "size": "11px"
+        },
+        {
+          "text": "개념 노트",
+          "size": "11px"
+        },
+        {
+          "text": "프롬프트 카드",
+          "size": "11px"
+        },
+        {
+          "text": "실습 워크시트",
+          "size": "11px"
+        },
+        {
+          "text": "복습 체크",
+          "size": "11px"
+        },
+        {
+          "text": "4강 통합안의 주제로 새로 작성한 공개 디자인 샘플입니다. 실제 유료 교안 원문이 아닙니다.",
+          "size": "11px"
+        },
+        {
+          "text": "핵심 개념",
+          "size": "11px"
+        },
+        {
+          "text": "적용 예시",
+          "size": "11px"
+        },
+        {
+          "text": "직접 써보기",
+          "size": "11px"
+        }
+      ]
+    },
+    "empty": true,
+    "matches": 1,
+    "saved": "실습 메모가 저장되었습니다.",
+    "restored": "QA 테스트: 고립감과 측광",
+    "done": "✓ 학습 완료",
+    "errors": []
+  },
+  {
+    "name": "b-study-notebook",
+    "width": 1440,
+    "base": {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "overflow": [],
+      "tiny": [
+        {
+          "text": "학습 완료 표시",
+          "size": "11px"
+        },
+        {
+          "text": "개념 노트",
+          "size": "11px"
+        },
+        {
+          "text": "프롬프트 카드",
+          "size": "11px"
+        },
+        {
+          "text": "실습 워크시트",
+          "size": "11px"
+        },
+        {
+          "text": "복습 체크",
+          "size": "11px"
+        }
+      ]
+    },
+    "material": {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "overflow": [],
+      "tiny": [
+        {
+          "text": "학습 완료 표시",
+          "size": "11px"
+        },
+        {
+          "text": "개념 노트",
+          "size": "11px"
+        },
+        {
+          "text": "프롬프트 카드",
+          "size": "11px"
+        },
+        {
+          "text": "실습 워크시트",
+          "size": "11px"
+        },
+        {
+          "text": "복습 체크",
+          "size": "11px"
+        },
+        {
+          "text": "4강 통합안의 주제로 새로 작성한 공개 디자인 샘플입니다. 실제 유료 교안 원문이 아닙니다.",
+          "size": "11px"
+        }
+      ]
+    },
+    "empty": true,
+    "matches": 1,
+    "saved": "실습 메모가 저장되었습니다.",
+    "restored": "QA 테스트: 고립감과 측광",
+    "done": "✓ 학습 완료",
+    "errors": []
+  },
+  {
+    "name": "b-study-notebook",
+    "width": 390,
+    "base": {
+      "width": 390,
+      "scrollWidth": 390,
+      "overflow": [],
+      "tiny": [
+        {
+          "text": "← 시안 비교",
+          "size": "10px"
+        },
+        {
+          "text": "학습자료 보기 ↗",
+          "size": "10px"
+        },
+        {
+          "text": "전체 목차 ☰",
+          "size": "10px"
+        },
+        {
+          "text": "학습 완료 표시",
+          "size": "11px"
+        },
+        {
+          "text": "개념 노트",
+          "size": "11px"
+        },
+        {
+          "text": "프롬프트 카드",
+          "size": "11px"
+        },
+        {
+          "text": "실습 워크시트",
+          "size": "11px"
+        },
+        {
+          "text": "복습 체크",
+          "size": "11px"
+        }
+      ]
+    },
+    "material": {
+      "width": 390,
+      "scrollWidth": 390,
+      "overflow": [],
+      "tiny": [
+        {
+          "text": "← 시안 비교",
+          "size": "10px"
+        },
+        {
+          "text": "학습자료 보기 ↗",
+          "size": "10px"
+        },
+        {
+          "text": "전체 목차 ☰",
+          "size": "10px"
+        },
+        {
+          "text": "학습 완료 표시",
+          "size": "11px"
+        },
+        {
+          "text": "개념 노트",
+          "size": "11px"
+        },
+        {
+          "text": "프롬프트 카드",
+          "size": "11px"
+        },
+        {
+          "text": "실습 워크시트",
+          "size": "11px"
+        },
+        {
+          "text": "복습 체크",
+          "size": "11px"
+        },
+        {
+          "text": "4강 통합안의 주제로 새로 작성한 공개 디자인 샘플입니다. 실제 유료 교안 원문이 아닙니다.",
+          "size": "11px"
+        },
+        {
+          "text": "핵심 개념",
+          "size": "11px"
+        },
+        {
+          "text": "적용 예시",
+          "size": "11px"
+        },
+        {
+          "text": "직접 써보기",
+          "size": "11px"
+        }
+      ]
+    },
+    "empty": true,
+    "matches": 1,
+    "saved": "실습 메모가 저장되었습니다.",
+    "restored": "QA 테스트: 고립감과 측광",
+    "done": "✓ 학습 완료",
+    "errors": []
+  },
+  {
+    "name": "c-curriculum-sidebar",
+    "width": 1440,
+    "base": {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "overflow": [],
+      "tiny": [
+        {
+          "text": "학습 완료 표시",
+          "size": "11px"
+        },
+        {
+          "text": "개념 노트",
+          "size": "11px"
+        },
+        {
+          "text": "프롬프트 카드",
+          "size": "11px"
+        },
+        {
+          "text": "실습 워크시트",
+          "size": "11px"
+        },
+        {
+          "text": "복습 체크",
+          "size": "11px"
+        }
+      ]
+    },
+    "material": {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "overflow": [],
+      "tiny": [
+        {
+          "text": "학습 완료 표시",
+          "size": "11px"
+        },
+        {
+          "text": "개념 노트",
+          "size": "11px"
+        },
+        {
+          "text": "프롬프트 카드",
+          "size": "11px"
+        },
+        {
+          "text": "실습 워크시트",
+          "size": "11px"
+        },
+        {
+          "text": "복습 체크",
+          "size": "11px"
+        },
+        {
+          "text": "4강 통합안의 주제로 새로 작성한 공개 디자인 샘플입니다. 실제 유료 교안 원문이 아닙니다.",
+          "size": "11px"
+        }
+      ]
+    },
+    "empty": true,
+    "matches": 1,
+    "saved": "실습 메모가 저장되었습니다.",
+    "restored": "QA 테스트: 고립감과 측광",
+    "done": "✓ 학습 완료",
+    "errors": []
+  },
+  {
+    "name": "c-curriculum-sidebar",
+    "width": 390,
+    "base": {
+      "width": 390,
+      "scrollWidth": 390,
+      "overflow": [],
+      "tiny": [
+        {
+          "text": "← 시안 비교",
+          "size": "10px"
+        },
+        {
+          "text": "학습자료 보기 ↗",
+          "size": "10px"
+        },
+        {
+          "text": "전체 목차 ☰",
+          "size": "10px"
+        },
+        {
+          "text": "학습 완료 표시",
+          "size": "11px"
+        },
+        {
+          "text": "개념 노트",
+          "size": "11px"
+        },
+        {
+          "text": "프롬프트 카드",
+          "size": "11px"
+        },
+        {
+          "text": "실습 워크시트",
+          "size": "11px"
+        },
+        {
+          "text": "복습 체크",
+          "size": "11px"
+        }
+      ]
+    },
+    "material": {
+      "width": 390,
+      "scrollWidth": 390,
+      "overflow": [],
+      "tiny": [
+        {
+          "text": "← 시안 비교",
+          "size": "10px"
+        },
+        {
+          "text": "학습자료 보기 ↗",
+          "size": "10px"
+        },
+        {
+          "text": "전체 목차 ☰",
+          "size": "10px"
+        },
+        {
+          "text": "학습 완료 표시",
+          "size": "11px"
+        },
+        {
+          "text": "개념 노트",
+          "size": "11px"
+        },
+        {
+          "text": "프롬프트 카드",
+          "size": "11px"
+        },
+        {
+          "text": "실습 워크시트",
+          "size": "11px"
+        },
+        {
+          "text": "복습 체크",
+          "size": "11px"
+        },
+        {
+          "text": "4강 통합안의 주제로 새로 작성한 공개 디자인 샘플입니다. 실제 유료 교안 원문이 아닙니다.",
+          "size": "11px"
+        },
+        {
+          "text": "핵심 개념",
+          "size": "11px"
+        },
+        {
+          "text": "적용 예시",
+          "size": "11px"
+        },
+        {
+          "text": "직접 써보기",
+          "size": "11px"
+        }
+      ]
+    },
+    "empty": true,
+    "matches": 1,
+    "saved": "실습 메모가 저장되었습니다.",
+    "restored": "QA 테스트: 고립감과 측광",
+    "done": "✓ 학습 완료",
+    "errors": []
+  },
+  {
+    "name": "d-calm-steps",
+    "width": 1440,
+    "base": {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "overflow": [],
+      "tiny": [
+        {
+          "text": "학습 완료 표시",
+          "size": "11px"
+        },
+        {
+          "text": "개념 노트",
+          "size": "11px"
+        },
+        {
+          "text": "프롬프트 카드",
+          "size": "11px"
+        },
+        {
+          "text": "실습 워크시트",
+          "size": "11px"
+        },
+        {
+          "text": "복습 체크",
+          "size": "11px"
+        }
+      ]
+    },
+    "material": {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "overflow": [],
+      "tiny": [
+        {
+          "text": "학습 완료 표시",
+          "size": "11px"
+        },
+        {
+          "text": "개념 노트",
+          "size": "11px"
+        },
+        {
+          "text": "프롬프트 카드",
+          "size": "11px"
+        },
+        {
+          "text": "실습 워크시트",
+          "size": "11px"
+        },
+        {
+          "text": "복습 체크",
+          "size": "11px"
+        },
+        {
+          "text": "4강 통합안의 주제로 새로 작성한 공개 디자인 샘플입니다. 실제 유료 교안 원문이 아닙니다.",
+          "size": "11px"
+        }
+      ]
+    },
+    "empty": true,
+    "matches": 1,
+    "saved": "실습 메모가 저장되었습니다.",
+    "restored": "QA 테스트: 고립감과 측광",
+    "done": "✓ 학습 완료",
+    "errors": []
+  },
+  {
+    "name": "d-calm-steps",
+    "width": 390,
+    "base": {
+      "width": 390,
+      "scrollWidth": 390,
+      "overflow": [],
+      "tiny": [
+        {
+          "text": "← 시안 비교",
+          "size": "10px"
+        },
+        {
+          "text": "학습자료 보기 ↗",
+          "size": "10px"
+        },
+        {
+          "text": "전체 목차 ☰",
+          "size": "10px"
+        },
+        {
+          "text": "학습 완료 표시",
+          "size": "11px"
+        },
+        {
+          "text": "1\n왜 알아야 하나",
+          "size": "11px"
+        },
+        {
+          "text": "2\n핵심 개념",
+          "size": "11px"
+        },
+        {
+          "text": "3\n명작·AI 예시",
+          "size": "11px"
+        },
+        {
+          "text": "4\nAI에 이렇게 시킨다",
+          "size": "11px"
+        },
+        {
+          "text": "5\n과제",
+          "size": "11px"
+        },
+        {
+          "text": "개념 노트",
+          "size": "11px"
+        },
+        {
+          "text": "프롬프트 카드",
+          "size": "11px"
+        },
+        {
+          "text": "실습 워크시트",
+          "size": "11px"
+        },
+        {
+          "text": "복습 체크",
+          "size": "11px"
+        }
+      ]
+    },
+    "material": {
+      "width": 390,
+      "scrollWidth": 390,
+      "overflow": [],
+      "tiny": [
+        {
+          "text": "← 시안 비교",
+          "size": "10px"
+        },
+        {
+          "text": "학습자료 보기 ↗",
+          "size": "10px"
+        },
+        {
+          "text": "전체 목차 ☰",
+          "size": "10px"
+        },
+        {
+          "text": "학습 완료 표시",
+          "size": "11px"
+        },
+        {
+          "text": "1\n왜 알아야 하나",
+          "size": "11px"
+        },
+        {
+          "text": "2\n핵심 개념",
+          "size": "11px"
+        },
+        {
+          "text": "3\n명작·AI 예시",
+          "size": "11px"
+        },
+        {
+          "text": "4\nAI에 이렇게 시킨다",
+          "size": "11px"
+        },
+        {
+          "text": "5\n과제",
+          "size": "11px"
+        },
+        {
+          "text": "개념 노트",
+          "size": "11px"
+        },
+        {
+          "text": "프롬프트 카드",
+          "size": "11px"
+        },
+        {
+          "text": "실습 워크시트",
+          "size": "11px"
+        },
+        {
+          "text": "복습 체크",
+          "size": "11px"
+        },
+        {
+          "text": "4강 통합안의 주제로 새로 작성한 공개 디자인 샘플입니다. 실제 유료 교안 원문이 아닙니다.",
+          "size": "11px"
+        },
+        {
+          "text": "핵심 개념",
+          "size": "11px"
+        },
+        {
+          "text": "적용 예시",
+          "size": "11px"
+        },
+        {
+          "text": "직접 써보기",
+          "size": "11px"
+        }
+      ]
+    },
+    "empty": true,
+    "matches": 1,
+    "saved": "실습 메모가 저장되었습니다.",
+    "restored": "QA 테스트: 고립감과 측광",
+    "done": "✓ 학습 완료",
+    "errors": []
+  },
+  {
+    "name": "e-studio-editorial",
+    "width": 1440,
+    "base": {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "overflow": [],
+      "tiny": [
+        {
+          "text": "학습 완료 표시",
+          "size": "11px"
+        },
+        {
+          "text": "SCENE NOTE",
+          "size": "8px"
+        },
+        {
+          "text": "SCENE NOTE",
+          "size": "8px"
+        },
+        {
+          "text": "SCENE NOTE",
+          "size": "8px"
+        },
+        {
+          "text": "SCENE NOTE",
+          "size": "8px"
+        },
+        {
+          "text": "개념 노트",
+          "size": "11px"
+        },
+        {
+          "text": "프롬프트 카드",
+          "size": "11px"
+        },
+        {
+          "text": "실습 워크시트",
+          "size": "11px"
+        },
+        {
+          "text": "복습 체크",
+          "size": "11px"
+        }
+      ]
+    },
+    "material": {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "overflow": [],
+      "tiny": [
+        {
+          "text": "학습 완료 표시",
+          "size": "11px"
+        },
+        {
+          "text": "SCENE NOTE",
+          "size": "8px"
+        },
+        {
+          "text": "SCENE NOTE",
+          "size": "8px"
+        },
+        {
+          "text": "SCENE NOTE",
+          "size": "8px"
+        },
+        {
+          "text": "SCENE NOTE",
+          "size": "8px"
+        },
+        {
+          "text": "개념 노트",
+          "size": "11px"
+        },
+        {
+          "text": "프롬프트 카드",
+          "size": "11px"
+        },
+        {
+          "text": "실습 워크시트",
+          "size": "11px"
+        },
+        {
+          "text": "복습 체크",
+          "size": "11px"
+        },
+        {
+          "text": "4강 통합안의 주제로 새로 작성한 공개 디자인 샘플입니다. 실제 유료 교안 원문이 아닙니다.",
+          "size": "11px"
+        }
+      ]
+    },
+    "empty": true,
+    "matches": 1,
+    "saved": "실습 메모가 저장되었습니다.",
+    "restored": "QA 테스트: 고립감과 측광",
+    "done": "✓ 학습 완료",
+    "errors": []
+  },
+  {
+    "name": "e-studio-editorial",
+    "width": 390,
+    "base": {
+      "width": 390,
+      "scrollWidth": 390,
+      "overflow": [],
+      "tiny": [
+        {
+          "text": "← 시안 비교",
+          "size": "10px"
+        },
+        {
+          "text": "학습자료 보기 ↗",
+          "size": "10px"
+        },
+        {
+          "text": "전체 목차 ☰",
+          "size": "10px"
+        },
+        {
+          "text": "학습 완료 표시",
+          "size": "11px"
+        },
+        {
+          "text": "개념 노트",
+          "size": "11px"
+        },
+        {
+          "text": "프롬프트 카드",
+          "size": "11px"
+        },
+        {
+          "text": "실습 워크시트",
+          "size": "11px"
+        },
+        {
+          "text": "복습 체크",
+          "size": "11px"
+        }
+      ]
+    },
+    "material": {
+      "width": 390,
+      "scrollWidth": 390,
+      "overflow": [],
+      "tiny": [
+        {
+          "text": "← 시안 비교",
+          "size": "10px"
+        },
+        {
+          "text": "학습자료 보기 ↗",
+          "size": "10px"
+        },
+        {
+          "text": "전체 목차 ☰",
+          "size": "10px"
+        },
+        {
+          "text": "학습 완료 표시",
+          "size": "11px"
+        },
+        {
+          "text": "개념 노트",
+          "size": "11px"
+        },
+        {
+          "text": "프롬프트 카드",
+          "size": "11px"
+        },
+        {
+          "text": "실습 워크시트",
+          "size": "11px"
+        },
+        {
+          "text": "복습 체크",
+          "size": "11px"
+        },
+        {
+          "text": "4강 통합안의 주제로 새로 작성한 공개 디자인 샘플입니다. 실제 유료 교안 원문이 아닙니다.",
+          "size": "11px"
+        },
+        {
+          "text": "핵심 개념",
+          "size": "11px"
+        },
+        {
+          "text": "적용 예시",
+          "size": "11px"
+        },
+        {
+          "text": "직접 써보기",
+          "size": "11px"
+        }
+      ]
+    },
+    "empty": true,
+    "matches": 1,
+    "saved": "실습 메모가 저장되었습니다.",
+    "restored": "QA 테스트: 고립감과 측광",
+    "done": "✓ 학습 완료",
+    "errors": []
+  }
+]

@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "kind": "imweb-capability-evidence",
+  "mode": "template",
+  "status": "not_run",
+  "checkedAt": null,
+  "operatorAlias": null,
+  "siteAlias": null,
+  "requiredScopes": [
+    "order:read",
+    "member-info:read",
+    "member-info:write"
+  ],
+  "documentationReviewedAt": "2026-10-28",
+  "documentationSources": [
+    "IMW-001",
+    "IMW-002",
+    "IMW-003",
+    "IMW-004",
+    "IMW-005",
+    "IMW-006"
+  ],
+  "checks": {
+    "ownedSiteTestLink": {
+      "status": "not_run",
+      "passed": false,
+      "evidenceRefs": [],
+      "notes": ""
+    },
+    "requiredScopes": {
+      "status": "not_run",
+      "passed": false,
+      "evidenceRefs": [],
+      "notes": ""
+    },
+    "memberIdentityMapping": {
+      "status": "not_run",
+      "passed": false,
+      "evidenceRefs": [],
+      "notes": ""
+    },
+    "groupRead": {
+      "status": "not_run",
+      "passed": false,
+      "evidenceRefs": [],
+      "notes": ""
+    },
+    "groupAdd": {
+      "status": "not_run",
+      "passed": false,
+      "evidenceRefs": [],
+      "notes": ""
+    },
+    "groupRemove": {
+      "status": "not_run",
+      "passed": false,
+      "evidenceRefs": [],
+      "notes": ""
+    },
+    "unrelatedGroupPreservation": {
+      "status": "not_run",
+      "passed": false,
+      "evidenceRefs": [],
+      "notes": ""
+    },
+    "paidExpiryPreservation": {
+      "status": "not_run",
+      "passed": false,
+      "evidenceRefs": [],
+      "notes": ""
+    },
+    "concurrentChangeSafety": {
+      "status": "not_run",
+      "passed": false,
+      "evidenceRefs": [],
+      "notes": ""
+    },
+    "postWriteReadback": {
+      "status": "not_run",
+      "passed": false,
+      "evidenceRefs": [],
+      "notes": ""
+    },
+    "rollback": {
+      "status": "not_run",
+      "passed": false,
+      "evidenceRefs": [],
+      "notes": ""
+    }
+  },
+  "optionalChecks": {
+    "webhookApprovalAndDelivery": {
+      "status": "not_run",
+      "passed": false,
+      "evidenceRefs": [],
+      "notes": "웹훅 사용 시 별도 승인·연동완료·수신 검증이 필요합니다."
+    },
+    "groupExpiryApi": {
+      "status": "not_run",
+      "passed": false,
+      "evidenceRefs": [],
+      "notes": "확인한 공개 그룹 변경 명세에는 만료일·기간 필드가 없습니다."
+    }
+  },
+  "decisions": {
+    "liveGroupWritesAllowed": false,
+    "groupExpiryApiConfirmed": false,
+    "webhookDeliveryConfirmed": false
+  },
+  "evidence": [],
+  "limitations": [
+    "이 파일은 미실행 예시이며 실제 API 연결·권한·그룹 변경의 성공 증거가 아닙니다.",
+    "문서 확인, 모의 테스트 통과, 설정값 편집만으로 실제 그룹 쓰기를 허용하면 안 됩니다.",
+    "실제 사이트·회원·주문 식별자, 이메일, 전화번호, 토큰, 비밀키, 원본 개인정보 응답을 기록하지 않습니다."
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "kind": "course-mapping-template",
+  "exampleOnly": true,
+  "timezone": "Asia/Seoul",
+  "courses": [
+    {
+      "courseId": "demo-course-a",
+      "title": "예시 A 강의 - 실제 상품 아님",
+      "imweb": {
+        "productId": null,
+        "optionIds": [],
+        "existingAccessGroupCodes": [],
+        "externalPurchaseGroupCode": null
+      },
+      "newSite": { "productId": null },
+      "accessPolicy": {
+        "startsOn": "unconfirmed",
+        "durationDays": null,
+        "lifetime": null,
+        "repurchase": "unconfirmed",
+        "partialRefund": "unconfirmed",
+        "preserveExistingExpiry": true
+      }
+    }
+  ]
+}

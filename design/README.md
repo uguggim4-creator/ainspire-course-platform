@@ -1,0 +1,22 @@
+# 디자인 시안 (배포 제외)
+
+`web/public/`에 있으면 사이트와 함께 공개되기 때문에 2026-10-28에 이 폴더로 옮겼다. Next.js 앱은 이 폴더를 사용하지 않는다.
+
+| 폴더 | 내용 |
+| --- | --- |
+| `design-variations-20261028/` | 사용자가 고른 A안 Focus Theater 기준 시안(A~E, 공통 `mockups.css`/`mockups.js`) |
+| `mockups/` | 같은 요청으로 따로 만든 시안 5종(A~E, 각각 단독 HTML)과 다른 세션이 남긴 `*-preview.html`, `variations.html` |
+| `fonts/` | 시안용 Paperlogy 글꼴 사본 |
+
+## 보는 방법
+
+이 `design/` 폴더를 루트로 정적 서버를 띄운다. 그래야 `/fonts/…`와 `../fonts/…` 글꼴 경로가 모두 맞는다.
+
+```bash
+python -m http.server 8125 --directory design
+```
+
+- http://127.0.0.1:8125/design-variations-20261028/
+- http://127.0.0.1:8125/mockups/
+
+`docs/design-qa/`의 스크립트도 같은 주소(8125)를 쓴다. 8125가 이미 쓰이고 있으면 다른 포트(예: 8139)로 띄운다. 예전 위치(`web/public`)를 띄워 둔 서버가 남아 있으면 404가 난다.

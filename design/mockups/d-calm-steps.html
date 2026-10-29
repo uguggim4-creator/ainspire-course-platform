@@ -1,0 +1,1112 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 D · Calm Steps</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+@font-face{font-family:"Paperlogy";src:url("/fonts/Paperlogy-4Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Paperlogy";src:url("/fonts/Paperlogy-7Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Paperlogy";src:url("/fonts/Paperlogy-8ExtraBold.woff2") format("woff2");font-weight:800;font-display:swap}
+
+:root{
+  /* palette: soft sage paper, deep sage ink, lavender for focus */
+  --bg:#F3F4EE;
+  --bg-deep:#E8EBE3;
+  --surface:#FFFFFF;
+  --surface-2:#F8F9F5;
+  --line:#DDE1D6;
+  --line-strong:#C7CDBF;
+  --ink:#22271F;
+  --ink-2:#3C4338;
+  --muted:#596055;
+  --accent:#3F6150;
+  --accent-ink:#FFFFFF;
+  --accent-soft:#E2EAE0;
+  --accent-mid:#9DB5A4;
+  --lav:#EAE7F3;
+  --lav-ink:#4F4785;
+  --focus:#6A5FB0;
+  --warm:#B5683A;
+  --shadow-sm:0 1px 2px rgba(34,39,31,.05),0 2px 8px rgba(34,39,31,.04);
+  --shadow-md:0 2px 6px rgba(34,39,31,.05),0 12px 32px rgba(34,39,31,.07);
+  --shadow-lg:0 4px 12px rgba(34,39,31,.06),0 28px 64px rgba(34,39,31,.14);
+  /* spacing scale */
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:72px;
+  --r-sm:10px;--r-md:14px;--r-lg:20px;--r-xl:28px;
+  --col:880px;
+  --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --display:"Paperlogy","Pretendard Variable",Pretendard,sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"D2Coding",monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.75;letter-spacing:-.005em;word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased;transition:background-color .4s ease}
+@media (min-width:1024px){body{font-size:18px}}
+button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:8px}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+svg{flex-shrink:0}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:44px;padding:0 var(--s4);border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink-2);font-size:15px;font-weight:600;line-height:1;white-space:nowrap;transition:background .2s,border-color .2s,color .2s}
+.btn:hover{background:var(--surface-2);border-color:var(--accent-mid)}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.ghost:hover{background:rgba(63,97,80,.07)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{background:#355443}
+.btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent-mid);color:var(--accent)}
+.btn.sm{min-height:40px;padding:0 14px;font-size:14px}
+.icon-btn{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:999px;border:1px solid transparent;background:transparent;color:var(--ink-2)}
+.icon-btn:hover{background:rgba(63,97,80,.08)}
+
+/* ---------- header ---------- */
+.top{position:sticky;top:0;z-index:20;background:rgba(243,244,238,.88);backdrop-filter:saturate(1.2) blur(10px);-webkit-backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid transparent;transition:border-color .2s}
+.top.scrolled{border-bottom-color:var(--line)}
+.top-inner{max-width:1200px;margin:0 auto;padding:var(--s3) var(--s6);display:flex;align-items:center;gap:var(--s5)}
+.logo{font-family:var(--display);font-weight:800;font-size:21px;letter-spacing:-.02em;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:var(--s2);min-height:44px}
+.logo-mark{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:14px 0 0 -2px var(--accent-mid);margin-right:12px}
+.course{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.35}
+.course-title{font-size:14px;font-weight:600;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.course-prog{display:flex;align-items:center;gap:var(--s2);font-size:13px;color:var(--muted)}
+.bar{width:96px;height:4px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;width:30%;background:var(--accent);border-radius:4px}
+.top-actions{display:flex;align-items:center;gap:var(--s2)}
+
+/* ---------- main column ---------- */
+main{max-width:calc(var(--col) + 2*var(--s6));margin:0 auto;padding:var(--s7) var(--s6) var(--s8)}
+.lesson-head{margin-bottom:var(--s6)}
+.eyebrow{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s2) var(--s3);font-size:14px;font-weight:600;color:var(--muted);margin:0 0 var(--s3)}
+.eyebrow .pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:700}
+.eyebrow .dot{width:3px;height:3px;border-radius:50%;background:var(--line-strong)}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(30px,4.4vw,42px);line-height:1.25;letter-spacing:-.025em;margin:0}
+.question{margin:var(--s3) 0 0;font-size:clamp(19px,2.2vw,23px);line-height:1.55;font-weight:400;color:var(--muted);display:flex;gap:var(--s3);align-items:baseline}
+.question::before{content:"";flex:0 0 18px;height:2px;background:var(--accent-mid);transform:translateY(-6px)}
+.resume{margin:var(--s5) 0 0;display:inline-flex;align-items:center;gap:var(--s2);font-size:14px;color:var(--ink-2);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 10px}
+.resume b{font-variant-numeric:tabular-nums}
+
+/* ---------- stepper ---------- */
+.stepper{margin:0 0 var(--s4)}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative}
+.steps li{position:relative;display:flex;justify-content:center}
+.steps li::before{content:"";position:absolute;top:21px;left:-50%;right:50%;height:2px;background:var(--line);z-index:0}
+.steps li:first-child::before{display:none}
+.steps li.done::before,.steps li.current::before{background:var(--accent-mid)}
+.step{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:var(--s2);background:none;border:0;padding:0 var(--s1) var(--s1);min-height:44px;width:100%;border-radius:12px;color:var(--muted)}
+.step:hover .num{border-color:var(--accent-mid)}
+.num{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--bg);border:2px solid var(--line-strong);color:var(--muted);transition:all .25s ease}
+.step-label{font-size:14px;font-weight:600;line-height:1.35;text-align:center}
+.step-time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1}
+.done .num{background:var(--accent-soft);border-color:var(--accent-mid);color:var(--accent)}
+.done .step-label{color:var(--ink-2)}
+.current .num{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 0 6px rgba(63,97,80,.13)}
+.current .step-label{color:var(--ink)}
+.step-caption{display:none;text-align:center;font-size:15px;font-weight:600;color:var(--ink);margin:var(--s3) 0 0}
+.step-caption span{color:var(--muted);font-weight:500}
+
+/* ---------- player ---------- */
+.player{position:relative;aspect-ratio:16/9;border-radius:var(--r-lg);overflow:hidden;background:#1d1f22;box-shadow:var(--shadow-md);isolation:isolate}
+.poster{position:absolute;inset:0;background:
+  radial-gradient(60% 80% at 28% 42%,rgba(255,186,120,.55),rgba(255,186,120,0) 60%),
+  radial-gradient(50% 70% at 82% 60%,rgba(92,128,170,.45),rgba(92,128,170,0) 65%),
+  linear-gradient(120deg,#2a2422 0%,#3a2f2b 35%,#2a3036 70%,#1f2a33 100%)}
+.poster::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 45%,transparent 50%,rgba(0,0,0,.55) 100%)}
+.poster-lamp{position:absolute;left:24%;top:30%;width:9%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ffe7c4 0%,#ffbf7a 35%,rgba(255,170,90,0) 70%);filter:blur(1px);opacity:.9}
+.poster-figure{position:absolute;left:46%;bottom:0;width:22%;height:62%;border-radius:48% 48% 0 0/38% 38% 0 0;background:linear-gradient(90deg,rgba(214,150,100,.55) 0%,rgba(60,58,64,.9) 48%,rgba(30,34,42,.95) 100%)}
+.poster-figure::before{content:"";position:absolute;left:22%;top:-34%;width:56%;aspect-ratio:1;border-radius:50%;background:linear-gradient(90deg,rgba(232,170,118,.85) 0%,rgba(70,66,72,.95) 52%,rgba(32,36,44,1) 100%)}
+.poster-meta{position:absolute;left:var(--s5);top:var(--s4);right:var(--s5);display:flex;justify-content:space-between;align-items:center;color:rgba(255,255,255,.88);font-size:13px;font-weight:600;letter-spacing:.01em;z-index:2}
+.poster-meta .chip{background:rgba(0,0,0,.35);padding:4px 10px;border-radius:999px;backdrop-filter:blur(6px)}
+.bigplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:80px;height:80px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#22271F;display:grid;place-items:center;box-shadow:0 8px 30px rgba(0,0,0,.35);transition:transform .2s,opacity .25s;z-index:2}
+.bigplay:hover{transform:translate(-50%,-50%) scale(1.05)}
+.player.playing .bigplay{opacity:0;pointer-events:none}
+.controls{position:absolute;left:0;right:0;bottom:0;padding:var(--s6) var(--s4) var(--s2);background:linear-gradient(transparent,rgba(0,0,0,.66));color:#fff;z-index:3}
+.track{position:relative;height:20px;display:flex;align-items:center;cursor:pointer;margin:0 var(--s2)}
+.track-rail{position:relative;width:100%;height:4px;border-radius:4px;background:rgba(255,255,255,.28)}
+.track-fill{position:absolute;left:0;top:0;bottom:0;width:38%;border-radius:4px;background:#F4D9B8}
+.track-knob{position:absolute;top:50%;left:38%;width:14px;height:14px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.tick{position:absolute;top:-3px;width:3px;height:10px;border-radius:2px;background:rgba(255,255,255,.75);transform:translateX(-50%)}
+.track:focus-visible{outline-offset:4px}
+.ctrl-row{display:flex;align-items:center;gap:var(--s1)}
+.ctrl{display:inline-grid;place-items:center;min-width:40px;height:40px;border-radius:10px;border:0;background:transparent;color:#fff;font-size:13px;font-weight:600;padding:0 6px}
+.ctrl:hover{background:rgba(255,255,255,.14)}
+.ctrl:focus-visible{outline-color:#fff}
+.time{font-size:13px;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.92);margin-left:var(--s2);white-space:nowrap}
+.ctrl-row .grow{flex:1}
+
+/* ---------- step card ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-sm)}
+.step-card{margin-top:var(--s6);padding:var(--s6) var(--s7) var(--s5)}
+.sc-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);flex-wrap:wrap;margin-bottom:var(--s4)}
+.sc-kicker{font-size:14px;font-weight:700;color:var(--accent);display:flex;align-items:center;flex-wrap:wrap;gap:var(--s2);margin:0}
+.sc-kicker span{color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+.sc-body{animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sc-body h2{font-family:var(--display);font-weight:700;font-size:clamp(22px,2.6vw,27px);line-height:1.4;letter-spacing:-.02em;margin:0 0 var(--s4)}
+.sc-body p{margin:0 0 var(--s4);color:var(--ink-2)}
+.sc-body ul,.sc-body ol{margin:0 0 var(--s4);padding-left:1.3em;color:var(--ink-2)}
+.sc-body li{margin:var(--s1) 0}
+.sc-body li::marker{color:var(--accent-mid);font-weight:700}
+.keys{display:grid;gap:0;margin:var(--s5) 0}
+.key{display:grid;grid-template-columns:110px 1fr;gap:var(--s4);padding:var(--s3) 0;border-top:1px solid var(--line)}
+.key:last-child{border-bottom:1px solid var(--line)}
+.key dt{font-weight:700;color:var(--ink)}
+.key dd{margin:0;color:var(--ink-2)}
+.temp{margin:var(--s5) 0 var(--s4)}
+.temp-bar{height:14px;border-radius:999px;background:linear-gradient(90deg,#F1A65C 0%,#F6D3A4 30%,#F6F2EA 52%,#CFDDF0 75%,#8FB0DB 100%);border:1px solid var(--line)}
+.temp-labels{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:var(--s2);font-variant-numeric:tabular-nums}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);margin:var(--s5) 0 var(--s4)}
+.cmp{border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;background:var(--surface-2);margin:0}
+.cmp-frame{aspect-ratio:16/9;position:relative}
+.cmp-frame.flat{background:linear-gradient(180deg,#E9E6E0,#D9D6CF)}
+.cmp-frame.flat::after{content:"";position:absolute;left:41%;bottom:0;width:18%;height:60%;border-radius:48% 48% 0 0/38% 38% 0 0;background:#BDB6AC}
+.cmp-frame.mood{background:radial-gradient(50% 70% at 25% 40%,rgba(255,180,110,.6),transparent 60%),linear-gradient(120deg,#2d2724,#26303a)}
+.cmp-frame.mood::after{content:"";position:absolute;left:41%;bottom:0;width:18%;height:60%;border-radius:48% 48% 0 0/38% 38% 0 0;background:linear-gradient(90deg,#C98D5E,#2F3138 55%)}
+.cmp-txt{padding:var(--s3) var(--s4) var(--s4);font-size:15px;line-height:1.65;color:var(--ink-2)}
+.cmp-txt b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
+.prompt{position:relative;margin:var(--s5) 0 var(--s4);background:#262B25;color:#EEF1EA;border-radius:var(--r-md);padding:var(--s5) var(--s5) var(--s4)}
+.prompt-label{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);font-size:13px;color:#B9C3B4;font-weight:600;margin-bottom:var(--s3)}
+.prompt pre{margin:0;font-family:var(--mono);font-size:15px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.copy-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#fff;font-size:14px;font-weight:600}
+.copy-btn:hover{background:rgba(255,255,255,.14)}
+.copy-btn:focus-visible{outline-color:#C9C1FF}
+.copy-btn.ok{border-color:#9DB5A4;color:#CFE3D4}
+.parts{display:flex;flex-wrap:wrap;gap:var(--s2);margin:0 0 var(--s4);padding:0;list-style:none}
+.parts li{margin:0;font-size:14px;padding:6px 12px;border-radius:999px;background:var(--lav);color:var(--lav-ink)}
+.parts code{font-family:var(--mono);font-size:13px}
+.due{display:inline-flex;align-items:center;gap:var(--s2);font-size:14px;font-weight:600;color:var(--warm);background:#FBF0E7;padding:6px 12px;border-radius:999px;margin:0 0 var(--s4)}
+.sc-foot{display:flex;justify-content:space-between;gap:var(--s3);margin-top:var(--s5);padding-top:var(--s4);border-top:1px solid var(--line)}
+.sc-foot .btn[disabled]{opacity:.35;cursor:default}
+.sc-foot .btn,.sub-nav .btn{white-space:normal;line-height:1.35;text-align:center;padding-top:8px;padding-bottom:8px;min-width:0}
+
+/* ---------- notes ---------- */
+.notes{margin-top:var(--s5);padding:var(--s5) var(--s7)}
+.notes-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);flex-wrap:wrap;margin-bottom:var(--s3)}
+.notes-head label{font-weight:700;font-size:16px}
+.notes textarea{width:100%;min-height:112px;resize:vertical;border:1px solid var(--line);border-radius:var(--r-md);padding:var(--s3) var(--s4);background:var(--surface-2);line-height:1.7;font-size:16px}
+.notes textarea:focus-visible{outline-offset:0;border-color:var(--focus);border-radius:var(--r-md)}
+.notes-meta{font-size:13px;color:var(--muted);margin:var(--s2) 0 0}
+
+/* ---------- next ---------- */
+.next-nav{margin-top:var(--s7)}
+.next-card{width:100%;display:flex;align-items:center;gap:var(--s5);text-align:left;padding:var(--s6) var(--s7);border-radius:var(--r-xl);border:1px solid var(--line);background:linear-gradient(135deg,#FFFFFF 0%,#F2F4EE 100%);box-shadow:var(--shadow-sm);transition:box-shadow .25s,transform .25s,border-color .25s}
+.next-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px);border-color:var(--accent-mid)}
+.next-card:focus-visible{border-radius:var(--r-xl)}
+.next-txt{flex:1;min-width:0}
+.next-kicker{font-size:14px;font-weight:700;color:var(--accent);display:block;margin-bottom:var(--s1)}
+.next-title{display:block;font-family:var(--display);font-weight:700;font-size:clamp(21px,2.6vw,27px);line-height:1.35;letter-spacing:-.02em;color:var(--ink)}
+.next-meta{display:block;font-size:14px;color:var(--muted);margin-top:var(--s2)}
+.next-arrow{width:56px;height:56px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;flex-shrink:0;transition:transform .25s}
+.next-card:hover .next-arrow{transform:translateX(4px)}
+.sub-nav{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);flex-wrap:wrap;margin-top:var(--s4)}
+.hint{margin-top:var(--s7);display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s2) var(--s4);font-size:13px;color:var(--muted)}
+kbd{display:inline-block;min-width:24px;padding:1px 7px;border-radius:6px;border:1px solid var(--line-strong);border-bottom-width:2px;background:var(--surface);font-family:var(--font);font-size:12px;font-weight:600;color:var(--ink-2);text-align:center;line-height:1.6}
+
+/* ---------- focus mode ---------- */
+.focus-exit{position:fixed;top:var(--s4);right:var(--s4);z-index:30;display:none;box-shadow:var(--shadow-md)}
+.focus-hint{display:none;margin-top:var(--s5)}
+body.focus{background:var(--bg-deep)}
+body.focus .top,body.focus .lesson-head,body.focus .step-card,body.focus .notes,body.focus .next-nav,body.focus .page-hint{display:none}
+body.focus .focus-exit{display:inline-flex}
+body.focus main{max-width:1080px;padding-top:var(--s8)}
+body.focus .focus-hint{display:flex}
+
+/* ---------- overlays (shared) ---------- */
+.scrim{position:fixed;inset:0;background:rgba(30,34,28,.32);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);z-index:40;opacity:0;transition:opacity .25s ease}
+.scrim.show{opacity:1}
+[hidden]{display:none!important}
+
+/* ---------- curriculum slide-over ---------- */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--bg);z-index:41;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.drawer.show{transform:none}
+.drawer-head{padding:var(--s5) var(--s5) var(--s4);display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);border-bottom:1px solid var(--line)}
+.drawer-head h2{font-family:var(--display);font-size:22px;margin:0;line-height:1.3}
+.drawer-head h2:focus{outline:none}
+.drawer-head p{margin:var(--s1) 0 0;font-size:14px;color:var(--muted);line-height:1.5}
+.drawer-head .bar{width:100%;margin-top:var(--s3)}
+.lessons{list-style:none;margin:0;padding:var(--s3) var(--s3) var(--s6);overflow-y:auto;flex:1}
+.lesson{width:100%;display:flex;align-items:center;gap:var(--s3);text-align:left;padding:var(--s3);border:0;border-radius:var(--r-md);background:transparent;min-height:56px}
+.lesson:hover{background:rgba(63,97,80,.06)}
+.lesson[aria-current="true"]{background:var(--surface);box-shadow:var(--shadow-sm)}
+.l-state{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;font-size:13px;font-weight:700;border:2px solid var(--line-strong);color:var(--muted)}
+.l-done .l-state{background:var(--accent-soft);border-color:var(--accent-mid);color:var(--accent)}
+.l-now .l-state{border-color:var(--accent);color:var(--accent);background:conic-gradient(var(--accent-soft) 0 38%,transparent 38% 100%)}
+.l-txt{flex:1;min-width:0;line-height:1.45}
+.l-title{display:block;font-size:16px;font-weight:600;color:var(--ink)}
+.l-meta{display:block;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.l-dots{display:flex;gap:4px;margin-top:6px}
+.l-dots i{width:22px;height:4px;border-radius:2px;background:var(--line)}
+.l-dots i.on{background:var(--accent-mid)}
+.l-dots i.cur{background:var(--accent)}
+
+/* ---------- materials modal ---------- */
+.modal{position:fixed;inset:0;z-index:42;display:grid;place-items:center;padding:var(--s6) var(--s4)}
+.sheet{width:min(720px,100%);max-height:min(860px,calc(100vh - 64px));display:flex;flex-direction:column;background:var(--bg);border-radius:var(--r-xl);box-shadow:var(--shadow-lg);overflow:hidden;opacity:0;transform:translateY(12px) scale(.985);transition:opacity .25s ease,transform .25s ease}
+.modal.show .sheet{opacity:1;transform:none}
+.sheet-grab{display:none}
+.m-head{padding:var(--s5) var(--s6) var(--s4);display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3)}
+.m-head h2{font-family:var(--display);font-size:24px;line-height:1.3;margin:0;letter-spacing:-.02em}
+.m-head h2:focus{outline:none}
+.m-head p{margin:var(--s1) 0 0;font-size:14px;color:var(--muted);line-height:1.5}
+.m-tools{padding:0 var(--s6) var(--s4);display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s3)}
+.m-row{display:flex;gap:var(--s3);align-items:center}
+.search{position:relative;flex:1;min-width:0}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.search input{width:100%;height:44px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);padding:0 var(--s4) 0 42px;font-size:15px}
+.search input:focus-visible{outline-offset:0;border-color:var(--focus)}
+.search input::placeholder{color:#6F756B}
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--bg-deep);border:1px solid var(--line);flex-shrink:0}
+.seg button{min-height:38px;padding:0 14px;border-radius:999px;border:0;background:transparent;font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm)}
+.filters{display:flex;gap:var(--s2);overflow-x:auto;scrollbar-width:none;padding:3px;margin:-3px;min-width:0}
+.filters::-webkit-scrollbar{display:none}
+.filter{flex-shrink:0;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:14px;font-weight:600;color:var(--ink-2);display:inline-flex;align-items:center;gap:6px}
+.filter:hover{border-color:var(--accent-mid)}
+.filter .cnt{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.filter[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.filter[aria-pressed="true"] .cnt{color:rgba(255,255,255,.75)}
+.m-list-wrap{overflow-y:auto;padding:0 var(--s6) var(--s6);flex:1;border-top:1px solid var(--line)}
+.group-h{font-size:13px;font-weight:700;color:var(--muted);margin:var(--s5) 0 var(--s2);display:flex;align-items:center;gap:var(--s2)}
+.group-h .now{color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:999px;font-size:12px}
+.mats{list-style:none;margin:0;padding:0;display:grid;gap:var(--s2)}
+.mat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);transition:box-shadow .2s,border-color .2s}
+.mat.open{border-color:var(--accent-mid);box-shadow:var(--shadow-sm)}
+.mat-row{display:flex;align-items:center;gap:var(--s2);padding:var(--s1) var(--s2) var(--s1) var(--s1)}
+.mat-toggle{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s3);text-align:left;border:0;background:transparent;padding:var(--s2);border-radius:var(--r-sm);min-height:56px}
+.mat-toggle:hover .mat-title{color:var(--accent)}
+.ticon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex-shrink:0}
+.t-pdf{background:#F6E9E2;color:#9A4A2A}
+.t-slide{background:#E6ECF5;color:#3D5A86}
+.t-prompt{background:var(--lav);color:var(--lav-ink)}
+.t-task{background:#F5EEDB;color:#7D5F14}
+.t-ref{background:var(--accent-soft);color:var(--accent)}
+.mat-txt{flex:1;min-width:0;line-height:1.4}
+.mat-title{display:block;font-size:16px;font-weight:600;color:var(--ink);transition:color .2s}
+.mat-meta{display:flex;flex-wrap:wrap;gap:2px var(--s2);font-size:13px;color:var(--muted);margin-top:2px}
+.mat-meta .tag{color:var(--ink-2);font-weight:600}
+.chev{color:var(--muted);transition:transform .25s}
+.mat.open .chev{transform:rotate(180deg)}
+.mat-actions{display:flex;gap:var(--s1);flex-shrink:0}
+.act{min-height:40px;min-width:40px;padding:0 12px;border-radius:999px;border:1px solid transparent;background:transparent;font-size:14px;font-weight:600;color:var(--ink-2);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.act:hover{background:var(--surface-2);border-color:var(--line)}
+.act.ok{color:var(--accent)}
+.mat-preview{padding:0 var(--s4) var(--s4);animation:fade .3s ease}
+.pv{border-radius:var(--r-md);background:var(--bg-deep);padding:var(--s5);display:grid;place-items:center}
+.page{width:min(300px,100%);aspect-ratio:1/1.3;background:#fff;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.06);padding:9% 10%;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.page .ph{font-family:var(--display);font-weight:700;font-size:15px;line-height:1.35;color:var(--ink)}
+.page .pk{font-size:10px;font-weight:700;color:var(--accent);letter-spacing:.04em}
+.page .ln{height:6px;border-radius:3px;background:#E5E7E1;flex-shrink:0}
+.page .pt{font-size:11px;line-height:1.6;color:var(--ink-2)}
+.page .sw{height:18px;border-radius:4px;background:linear-gradient(90deg,#F1A65C,#F6F2EA,#8FB0DB);margin:4px 0;flex-shrink:0}
+.pv-cap{font-size:13px;color:var(--muted);margin:var(--s3) 0 0;text-align:center}
+.slide-pv{width:100%;max-width:420px;aspect-ratio:16/9;border-radius:8px;background:linear-gradient(120deg,#2a2422,#26303a);color:#fff;padding:6% 7%;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.slide-pv small{font-size:11px;opacity:.75}
+.slide-pv b{font-family:var(--display);font-size:18px;line-height:1.3}
+.pv-prompt{width:100%;background:#262B25;color:#EEF1EA;border-radius:var(--r-md);padding:var(--s4) var(--s5)}
+.pv-prompt .prompt-label{margin-bottom:var(--s2)}
+.pv-prompt pre{margin:0 0 var(--s3);font-family:var(--mono);font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.pv-prompt pre:last-child{margin-bottom:0}
+.pv-prompt .pn{font-size:12px;color:#9FAA9A;font-family:var(--font);font-weight:600}
+.pv-text{width:100%;font-size:15px;line-height:1.7;color:var(--ink-2)}
+.pv-text ol,.pv-text ul{margin:var(--s2) 0 0;padding-left:1.3em}
+.pv-text p{margin:0}
+.empty{text-align:center;padding:var(--s7) var(--s4);color:var(--muted);font-size:15px}
+.empty .btn{margin-top:var(--s3)}
+.m-detail{display:none}
+.m-detail-head{display:flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s4) var(--s2) var(--s2);border-bottom:1px solid var(--line)}
+.m-detail-body{overflow-y:auto;padding:var(--s5) var(--s4) var(--s6);flex:1}
+.m-detail-body .d-title{font-family:var(--display);font-weight:700;font-size:20px;line-height:1.4;margin:0 0 var(--s1)}
+.m-detail-body .mat-meta{margin-bottom:var(--s4)}
+.d-actions{display:flex;gap:var(--s2);flex-wrap:wrap;margin-bottom:var(--s4)}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:var(--s6);transform:translate(-50%,20px);background:var(--ink);color:#fff;font-size:15px;font-weight:500;padding:12px 20px;border-radius:999px;box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:60;max-width:calc(100% - 32px);text-align:center;line-height:1.5}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1023px){
+  main{padding:var(--s6) var(--s5) var(--s8)}
+  .top-inner{padding:var(--s3) var(--s5)}
+  .step-card{padding:var(--s5) var(--s6) var(--s4)}
+  .notes{padding:var(--s5) var(--s6)}
+  .next-card{padding:var(--s5) var(--s6)}
+}
+@media (max-width:767px){
+  .btn .lbl-md{display:none}
+  .btn.icon-md{width:44px;padding:0}
+  .bar{width:64px}
+  .step-time{display:none}
+  .step-label{font-size:13px}
+  .compare{grid-template-columns:1fr}
+  .key{grid-template-columns:1fr;gap:0}
+  .ctrl.opt{display:none}
+}
+@media (max-width:639px){
+  .top-inner{padding:var(--s2) var(--s4);gap:var(--s3);flex-wrap:wrap}
+  .logo{font-size:19px;min-height:40px}
+  .course{order:3;flex-basis:100%;flex-direction:row;align-items:center;justify-content:space-between;gap:var(--s3);padding-bottom:var(--s1)}
+  .course-title{font-size:13px}
+  .course-prog{flex-shrink:0}
+  .top-actions{margin-left:auto;gap:0}
+  main{padding:var(--s5) var(--s4) var(--s7)}
+  body.focus main{padding:var(--s8) var(--s4) var(--s6)}
+  .step-label{display:none}
+  .step-caption{display:block}
+  .player{border-radius:var(--r-md)}
+  .controls{padding:var(--s5) var(--s1) 2px}
+  .bigplay{width:64px;height:64px}
+  .poster-meta{left:var(--s3);top:var(--s3);right:var(--s3);font-size:12px}
+  .poster-meta .chip:last-child{display:none}
+  .time{font-size:12px;margin-left:0}
+  .step-card{padding:var(--s5) var(--s4) var(--s4);margin-top:var(--s5)}
+  .notes{padding:var(--s4)}
+  .sc-foot .btn{padding-left:var(--s3);padding-right:var(--s3)}
+  .next-card{padding:var(--s5) var(--s4);gap:var(--s3);border-radius:var(--r-lg)}
+  .next-arrow{width:44px;height:44px}
+  .page-hint{display:none}
+  .prompt{padding:var(--s4)}
+  .prompt pre{font-size:14px}
+  .resume{font-size:13px}
+
+  /* bottom sheet */
+  .modal{place-items:end stretch;padding:0}
+  .sheet{width:100%;max-height:none;height:calc(100% - 12px);border-radius:var(--r-lg) var(--r-lg) 0 0;transform:translateY(100%);opacity:1;transition:transform .32s cubic-bezier(.2,.7,.2,1)}
+  .modal.show .sheet{transform:none}
+  .sheet-grab{display:block;width:40px;height:4px;border-radius:2px;background:var(--line-strong);margin:var(--s2) auto 0}
+  .m-head{padding:var(--s3) var(--s4) var(--s3)}
+  .m-head h2{font-size:21px}
+  .m-tools{padding:0 var(--s4) var(--s3)}
+  .m-row{flex-wrap:wrap}
+  .seg{width:100%}
+  .seg button{flex:1}
+  .m-list-wrap{padding:0 var(--s4) var(--s6)}
+  .mat-actions{display:none}
+  .mat-preview{display:none!important}
+  .chev{transform:rotate(-90deg)!important}
+  .sheet.detail .m-head,.sheet.detail .m-tools,.sheet.detail .m-list-wrap{display:none}
+  .sheet.detail .m-detail{display:flex;flex-direction:column;flex:1;min-height:0}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<a class="sr-only" href="#lesson">본문으로 건너뛰기</a>
+
+<header class="top" id="top">
+  <div class="top-inner">
+    <a class="logo" href="#" aria-label="AInspire 홈"><span class="logo-mark" aria-hidden="true"></span>AInspire</a>
+    <div class="course">
+      <span class="course-title">5기 기획 강의 — 비전 디렉터의 연출</span>
+      <span class="course-prog"><span class="bar" aria-hidden="true"><i></i></span><span>3/10 완료 · 30%</span></span>
+    </div>
+    <div class="top-actions">
+      <button class="btn ghost icon-md" id="openCurriculum" type="button" aria-haspopup="dialog" aria-label="전체 강의 목록">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        <span class="lbl-md">전체 강의</span>
+      </button>
+      <button class="btn ghost icon-md" id="openMaterials" type="button" aria-haspopup="dialog" aria-label="강의 자료">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>
+        <span class="lbl-md">강의 자료</span>
+      </button>
+      <button class="btn icon-md" id="focusToggle" type="button" aria-pressed="false" aria-label="집중 모드">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/><circle cx="12" cy="12" r="2.5"/></svg>
+        <span class="lbl-md">집중 모드</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<button class="btn focus-exit" id="focusExit" type="button">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  집중 모드 끝내기 <kbd>Esc</kbd>
+</button>
+
+<main id="lesson">
+  <section class="lesson-head" aria-labelledby="lessonTitle">
+    <p class="eyebrow"><span class="pill">4강</span><span>10강 중 4번째</span><span class="dot" aria-hidden="true"></span><span>37:50</span></p>
+    <h1 id="lessonTitle">빛과 색, 감정의 온도</h1>
+    <p class="question">AI 이미지는 왜 싸 보이나?</p>
+    <p class="resume" id="resumeNote">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span>지난번 <b>14:22</b>에서 멈췄어요. 그 자리부터 이어서 봅니다.</span>
+    </p>
+  </section>
+
+  <nav class="stepper" aria-label="이 강의의 5단계">
+    <ol class="steps" id="steps"></ol>
+    <p class="step-caption" id="stepCaption" aria-hidden="true"></p>
+  </nav>
+
+  <div class="player" id="player">
+    <div class="poster" aria-hidden="true"><span class="poster-lamp"></span><span class="poster-figure"></span></div>
+    <div class="poster-meta"><span class="chip" id="posterStep">3 · 명작·AI 예시</span><span class="chip">자막 켜짐</span></div>
+    <button class="bigplay" id="bigPlay" type="button" aria-label="재생">
+      <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg>
+    </button>
+    <div class="controls">
+      <div class="track" id="track" role="slider" tabindex="0" aria-label="재생 위치" aria-valuemin="0" aria-valuemax="2270" aria-valuenow="862" aria-valuetext="14분 22초 / 37분 50초">
+        <div class="track-rail" id="rail"><div class="track-fill" id="fill"></div><div class="track-knob" id="knob"></div></div>
+      </div>
+      <div class="ctrl-row">
+        <button class="ctrl" id="playBtn" type="button" aria-label="재생">
+          <svg id="playIcon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg>
+        </button>
+        <button class="ctrl" id="back10" type="button" aria-label="10초 뒤로">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>
+        </button>
+        <button class="ctrl" id="fwd10" type="button" aria-label="10초 앞으로">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4h-4"/></svg>
+        </button>
+        <span class="time" id="timeLabel">14:22 / 37:50</span>
+        <span class="grow"></span>
+        <button class="ctrl opt" type="button" aria-label="자막 설정">자막</button>
+        <button class="ctrl" type="button" id="speedBtn" aria-label="재생 속도 1.0배">1.0x</button>
+        <button class="ctrl" type="button" aria-label="전체 화면">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <p class="hint focus-hint"><span><kbd>Space</kbd> 재생/정지</span><span><kbd>←</kbd> <kbd>→</kbd> 10초 이동</span><span><kbd>Esc</kbd> 집중 모드 끝내기</span></p>
+
+  <section class="card step-card" aria-live="polite" aria-labelledby="scTitle">
+    <div class="sc-head">
+      <p class="sc-kicker" id="scKicker"></p>
+      <button class="btn sm" id="scReplay" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>
+        이 단계 처음부터
+      </button>
+    </div>
+    <div class="sc-body" id="scBody"></div>
+    <div class="sc-foot">
+      <button class="btn ghost sm" id="prevStep" type="button">← 이전 단계</button>
+      <button class="btn sm" id="nextStep" type="button">다음 단계 →</button>
+    </div>
+  </section>
+
+  <section class="card notes" aria-label="나의 메모">
+    <div class="notes-head">
+      <label for="note">4강 메모</label>
+      <button class="btn sm ghost" id="stamp" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span id="stampLabel">14:22 넣기</span>
+      </button>
+    </div>
+    <textarea id="note" placeholder="떠오른 생각을 짧게 적어 두세요. 시간을 넣어 두면 나중에 그 장면으로 바로 돌아갈 수 있어요."></textarea>
+    <p class="notes-meta" id="noteMeta">이 기기에 자동 저장돼요.</p>
+  </section>
+
+  <nav class="next-nav" aria-label="강의 이동">
+    <button class="next-card" id="nextLesson" type="button">
+      <span class="next-txt">
+        <span class="next-kicker">다음 강의</span>
+        <span class="next-title">5강 미장센, 공간을 지배하기</span>
+        <span class="next-meta">34:10 · 5단계 · 이번 강의를 마치면 이어서 시작돼요</span>
+      </span>
+      <span class="next-arrow" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </button>
+    <div class="sub-nav">
+      <button class="btn ghost sm" id="prevLesson" type="button">← 이전: 3강 렌즈와 샷, 시선의 권력</button>
+      <button class="btn ghost sm" id="openCurriculum2" type="button" aria-haspopup="dialog">전체 강의 보기</button>
+    </div>
+  </nav>
+
+  <p class="hint page-hint" aria-label="단축키 안내"><span><kbd>Space</kbd> 또는 <kbd>K</kbd> 재생/정지</span><span><kbd>←</kbd> <kbd>→</kbd> 10초 이동</span><span><kbd>N</kbd> 다음 강의</span><span><kbd>F</kbd> 집중 모드</span></p>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
+  <div class="drawer-head">
+    <div style="flex:1;min-width:0">
+      <h2 id="drawerTitle" tabindex="-1">전체 강의</h2>
+      <p>5기 기획 강의 — 비전 디렉터의 연출 · 3/10 완료</p>
+      <div class="bar" aria-hidden="true"><i></i></div>
+    </div>
+    <button class="icon-btn" id="drawerClose" type="button" aria-label="전체 강의 닫기">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <ul class="lessons" id="lessons"></ul>
+</aside>
+
+<div class="modal" id="modal" hidden>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <span class="sheet-grab" aria-hidden="true"></span>
+    <div class="m-head">
+      <div>
+        <h2 id="mTitle" tabindex="-1">강의 자료</h2>
+        <p id="mSub">4강 빛과 색, 감정의 온도</p>
+      </div>
+      <button class="icon-btn" id="mClose" type="button" aria-label="강의 자료 닫기">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="m-tools">
+      <div class="m-row">
+        <div class="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <label class="sr-only" for="mSearch">자료 검색</label>
+          <input id="mSearch" type="search" placeholder="자료 이름으로 찾기" autocomplete="off">
+        </div>
+        <div class="seg" role="group" aria-label="자료 범위">
+          <button type="button" data-scope="lesson" aria-pressed="true">이번 강의</button>
+          <button type="button" data-scope="all" aria-pressed="false">전체 강의</button>
+        </div>
+      </div>
+      <div class="filters" id="filters" role="group" aria-label="자료 종류"></div>
+    </div>
+    <div class="m-list-wrap" id="mListWrap">
+      <p class="sr-only" id="mCount" aria-live="polite"></p>
+      <div id="mList"></div>
+    </div>
+    <div class="m-detail" id="mDetail">
+      <div class="m-detail-head">
+        <button class="btn ghost sm" id="mBack" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+          목록
+        </button>
+      </div>
+      <div class="m-detail-body" id="mDetailBody"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(s, r){ return (r || document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); };
+  var mq = window.matchMedia('(max-width:639px)');
+  var isMobile = function(){ return mq.matches; };
+
+  /* ---------------- data ---------------- */
+  var DURATION = 2270; // 37:50
+  var PROMPT_MAIN = 'cinematic portrait, low-key lighting, single practical lamp, warm 2700K key, cool fill, film grain, 35mm --ar 16:9';
+  var STEPS = [
+    {name:'왜 알아야 하나', start:0},
+    {name:'핵심 개념', start:250},
+    {name:'명작·AI 예시', start:690},
+    {name:'AI에 이렇게 시킨다', start:1145},
+    {name:'과제', start:1900}
+  ];
+  var LESSONS = [
+    {n:'1강', t:'오퍼레이터에서 비전 디렉터로', d:'32:40', s:'done'},
+    {n:'2강', t:'감정을 먼저 설계한다', d:'35:15', s:'done'},
+    {n:'3강', t:'렌즈와 샷, 시선의 권력', d:'39:05', s:'done'},
+    {n:'4강', t:'빛과 색, 감정의 온도', d:'37:50', s:'now'},
+    {n:'5강', t:'미장센, 공간을 지배하기', d:'34:10', s:'todo'},
+    {n:'6강', t:'움직임과 시간', d:'36:25', s:'todo'},
+    {n:'7강', t:'소리와 침묵, 보이지 않는 것', d:'31:50', s:'todo'},
+    {n:'8강', t:'몽타주와 편집', d:'40:20', s:'todo'},
+    {n:'9강', t:'작가가 되는 법', d:'33:30', s:'todo'},
+    {n:'특강', t:'돈이 되는 기획', d:'45:00', s:'todo'}
+  ];
+  var TYPES = [
+    {k:'all', l:'전체'}, {k:'pdf', l:'교안 PDF'}, {k:'slide', l:'슬라이드'},
+    {k:'prompt', l:'프롬프트'}, {k:'task', l:'과제'}, {k:'ref', l:'레퍼런스'}
+  ];
+  var MATS = [
+    {id:'m1', type:'pdf', lesson:4, title:'4강 교안 — 빛과 색, 감정의 온도', meta:['PDF','24p','3.2MB'], pages:24},
+    {id:'m2', type:'slide', lesson:4, title:'4강 슬라이드', meta:['HTML','38장']},
+    {id:'m3', type:'prompt', lesson:4, title:'조명 프롬프트 12선', meta:['프롬프트','12개'], prompts:[
+      PROMPT_MAIN,
+      'interior night, woman by the window, hard moonlight key from left, no fill, deep shadows, teal and amber contrast --ar 16:9',
+      'close-up, face half in shadow, candle as the only light source, 1900K, shallow depth of field, Kodak Vision3 500T --ar 2.39:1'
+    ]},
+    {id:'m4', type:'pdf', lesson:4, title:'색 온도 치트시트', meta:['PDF','2p','420KB'], pages:2},
+    {id:'m5', type:'task', lesson:4, title:'과제: 같은 장면 두 가지 온도로 만들기', meta:['과제','마감 11/4']},
+    {id:'m6', type:'ref', lesson:4, title:'레퍼런스: 명작 조명 장면 모음', meta:['링크','18개 장면']},
+    {id:'m7', type:'prompt', lesson:4, title:'색 대비 프롬프트 — 따뜻한 키, 차가운 필', meta:['프롬프트','5개'], prompts:[
+      'medium shot, warm tungsten key 3000K on subject, cool blue ambient 7000K background, motivated light, moody, anamorphic --ar 16:9'
+    ]},
+    {id:'m8', type:'pdf', lesson:3, title:'3강 교안 — 렌즈와 샷, 시선의 권력', meta:['PDF','28p','4.1MB'], pages:28},
+    {id:'m9', type:'prompt', lesson:3, title:'렌즈별 샷 프롬프트 8선', meta:['프롬프트','8개'], prompts:[
+      'low angle, 18mm wide lens, subject towering over camera, distorted perspective, overcast sky --ar 16:9',
+      'telephoto 135mm, compressed background, lonely figure in a crowd, shallow focus --ar 16:9'
+    ]},
+    {id:'m10', type:'task', lesson:3, title:'과제: 같은 인물, 세 가지 렌즈로', meta:['과제','제출 완료']},
+    {id:'m11', type:'slide', lesson:5, title:'5강 슬라이드 (미리 보기)', meta:['HTML','42장']},
+    {id:'m12', type:'ref', lesson:5, title:'레퍼런스: 미장센 분석 — 공간과 인물 배치', meta:['링크','12개 장면']},
+    {id:'m13', type:'pdf', lesson:2, title:'2강 교안 — 감정을 먼저 설계한다', meta:['PDF','20p','2.6MB'], pages:20}
+  ];
+
+  /* ---------------- helpers ---------------- */
+  function fmt(s){ s = Math.max(0, Math.round(s)); var m = Math.floor(s/60), r = s%60; return m + ':' + (r<10?'0':'') + r; }
+  function fmtKo(s){ s = Math.round(s); return Math.floor(s/60) + '분 ' + (s%60) + '초'; }
+  var toastTimer;
+  function toast(msg){
+    var t = $('#toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+  }
+  function copyText(text, btn){
+    var done = function(ok){
+      if (!btn) return;
+      var label = btn.querySelector('.lbl');
+      var prev = label ? label.textContent : '';
+      if (label) label.textContent = ok ? '복사됨' : '복사 실패';
+      btn.classList.add('ok');
+      setTimeout(function(){ if (label) label.textContent = prev; btn.classList.remove('ok'); }, 1800);
+    };
+    var fallback = function(){
+      try{
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.opacity='0';
+        document.body.appendChild(ta); ta.select();
+        var ok = document.execCommand('copy'); document.body.removeChild(ta);
+        done(ok); toast(ok ? '프롬프트를 복사했어요' : '복사하지 못했어요. 직접 선택해 주세요');
+      }catch(e){ done(false); toast('복사하지 못했어요. 직접 선택해 주세요'); }
+    };
+    try{
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){ done(true); toast('프롬프트를 복사했어요'); }, fallback);
+      } else fallback();
+    }catch(e){ fallback(); }
+  }
+  var COPY_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>';
+
+  /* ---------------- player state ---------------- */
+  var time = 862;           // 14:22
+  var furthest = 862;
+  var active = stepAt(time);
+  var playing = false, playTimer = null;
+
+  function stepAt(t){ var i = 0; for (var k=0;k<STEPS.length;k++){ if (t >= STEPS[k].start) i = k; } return i; }
+  function stepEnd(i){ return i < STEPS.length-1 ? STEPS[i+1].start : DURATION; }
+
+  var stepsEl = $('#steps');
+  stepsEl.innerHTML = STEPS.map(function(s,i){
+    return '<li data-i="'+i+'"><button class="step" type="button" data-i="'+i+'">' +
+      '<span class="num">'+(i+1)+'</span>' +
+      '<span class="step-label">'+esc(s.name)+'</span>' +
+      '<span class="step-time">'+fmt(s.start)+'</span></button></li>';
+  }).join('');
+
+  function renderStepper(){
+    $$('#steps li').forEach(function(li){
+      var i = +li.dataset.i, btn = li.querySelector('.step'), num = li.querySelector('.num');
+      var state = i === active ? 'current' : (stepEnd(i) <= furthest ? 'done' : 'upcoming');
+      li.className = state;
+      num.innerHTML = state === 'done'
+        ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+        : String(i+1);
+      if (state === 'current') btn.setAttribute('aria-current','step'); else btn.removeAttribute('aria-current');
+      var stateKo = state === 'done' ? '완료' : state === 'current' ? '지금 보는 단계' : '아직 안 봄';
+      btn.setAttribute('aria-label', (i+1)+'단계 '+STEPS[i].name+', '+fmt(STEPS[i].start)+'부터, '+stateKo);
+    });
+    $('#stepCaption').innerHTML = (active+1)+'. '+esc(STEPS[active].name)+' <span>· '+fmt(STEPS[active].start)+'부터</span>';
+    $('#posterStep').textContent = (active+1)+' · '+STEPS[active].name;
+  }
+
+  var track = $('#track');
+  $('#rail').insertAdjacentHTML('beforeend', STEPS.slice(1).map(function(s){
+    return '<span class="tick" style="left:'+(s.start/DURATION*100).toFixed(2)+'%" title="'+esc(s.name)+'"></span>';
+  }).join(''));
+
+  function renderTime(){
+    var pct = (time/DURATION*100).toFixed(2)+'%';
+    $('#fill').style.width = pct; $('#knob').style.left = pct;
+    $('#timeLabel').textContent = fmt(time)+' / '+fmt(DURATION);
+    track.setAttribute('aria-valuenow', Math.round(time));
+    track.setAttribute('aria-valuetext', fmtKo(time)+' / '+fmtKo(DURATION));
+    $('#stampLabel').textContent = fmt(time)+' 넣기';
+  }
+
+  function seek(t, opts){
+    time = Math.min(DURATION, Math.max(0, t));
+    if (time > furthest) furthest = time;
+    var s = stepAt(time);
+    var changed = s !== active;
+    active = s;
+    renderTime(); renderStepper();
+    if (changed || (opts && opts.forceCard)) renderCard();
+  }
+
+  function setPlaying(p){
+    playing = p;
+    $('#player').classList.toggle('playing', p);
+    var label = p ? '일시정지' : '재생';
+    $('#playBtn').setAttribute('aria-label', label);
+    $('#bigPlay').setAttribute('aria-label', label);
+    $('#playIcon').innerHTML = p
+      ? '<rect x="6.5" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1" fill="currentColor"/>'
+      : '<path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/>';
+    clearInterval(playTimer);
+    if (p) playTimer = setInterval(function(){ if (time >= DURATION) { setPlaying(false); return; } seek(time+1); }, 1000);
+  }
+  function togglePlay(){ setPlaying(!playing); }
+
+  $('#playBtn').addEventListener('click', togglePlay);
+  $('#bigPlay').addEventListener('click', function(){ setPlaying(true); $('#playBtn').focus(); });
+  $('#back10').addEventListener('click', function(){ seek(time-10); });
+  $('#fwd10').addEventListener('click', function(){ seek(time+10); });
+  var SPEEDS = ['1.0','1.25','1.5','0.75'], si = 0;
+  $('#speedBtn').addEventListener('click', function(){
+    si = (si+1)%SPEEDS.length; var v = SPEEDS[si];
+    this.textContent = v+'x'; this.setAttribute('aria-label','재생 속도 '+v+'배');
+  });
+  track.addEventListener('click', function(e){
+    var r = $('#rail').getBoundingClientRect();
+    seek((e.clientX - r.left)/r.width*DURATION);
+  });
+  track.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown'){ e.preventDefault(); e.stopPropagation(); seek(time-10); }
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowUp'){ e.preventDefault(); e.stopPropagation(); seek(time+10); }
+    else if (e.key === 'Home'){ e.preventDefault(); seek(0); }
+    else if (e.key === 'End'){ e.preventDefault(); seek(DURATION); }
+  });
+
+  stepsEl.addEventListener('click', function(e){
+    var b = e.target.closest('.step'); if (!b) return;
+    goStep(+b.dataset.i);
+  });
+  function goStep(i){
+    i = Math.max(0, Math.min(STEPS.length-1, i));
+    seek(STEPS[i].start, {forceCard:true});
+    toast((i+1)+'단계 · '+STEPS[i].name+' ('+fmt(STEPS[i].start)+')로 이동했어요');
+  }
+
+  /* ---------------- step card ---------------- */
+  var CARDS = [
+    function(){ return '<h2 id="scTitle">고르게 밝은 화면은 아무 말도 하지 않는다</h2>' +
+      '<p>AI 이미지가 ‘싸 보이는’ 가장 큰 이유는 해상도가 아니라 빛입니다. 기본값의 AI는 모든 것을 고르게, 정면에서, 같은 색으로 비춥니다. 정보는 많지만 감정의 방향이 없죠.</p>' +
+      '<p>이번 강의에서는 빛을 ‘밝히는 도구’가 아니라 <strong>감정의 온도를 정하는 도구</strong>로 다시 봅니다.</p>' +
+      '<ul><li>빛은 보는 사람이 어디를 봐야 할지 정한다</li><li>그림자는 숨기는 것으로 긴장을 만든다</li><li>색온도는 장면의 체온이다</li></ul>'; },
+    function(){ return '<h2 id="scTitle">세 개의 빛, 하나의 온도</h2>' +
+      '<p>조명은 복잡해 보이지만 결국 세 가지 역할과 하나의 온도로 정리됩니다.</p>' +
+      '<dl class="keys"><div class="key"><dt>키 라이트</dt><dd>장면의 주인공을 정하는 빛. 방향이 곧 감정입니다.</dd></div>' +
+      '<div class="key"><dt>필 라이트</dt><dd>그림자의 깊이를 조절합니다. 줄일수록 긴장이 커집니다.</dd></div>' +
+      '<div class="key"><dt>백 라이트</dt><dd>인물을 배경에서 떼어내 공간에 깊이를 줍니다.</dd></div></dl>' +
+      '<div class="temp" role="img" aria-label="색온도 스케일: 2700K 따뜻함에서 6500K 차가움까지"><div class="temp-bar"></div>' +
+      '<div class="temp-labels"><span>2700K 따뜻함</span><span>4300K</span><span>6500K 차가움</span></div></div>'; },
+    function(){ return '<h2 id="scTitle">한 개의 램프가 만드는 차이</h2>' +
+      '<p>같은 인물, 같은 구도. 바뀐 것은 빛의 개수와 방향, 그리고 온도뿐입니다.</p>' +
+      '<div class="compare"><figure class="cmp"><div class="cmp-frame flat" aria-hidden="true"></div>' +
+      '<figcaption class="cmp-txt"><b>AI 기본값</b>정면 플랫 조명, 그림자 없음, 단일 색온도. 깨끗하지만 기억에 남지 않습니다.</figcaption></figure>' +
+      '<figure class="cmp"><div class="cmp-frame mood" aria-hidden="true"></div>' +
+      '<figcaption class="cmp-txt"><b>명작의 선택</b>화면 안의 램프 하나가 얼굴의 절반만 비춥니다. 따뜻한 키와 차가운 주변이 인물의 고립감을 보여 줍니다.</figcaption></figure></div>'; },
+    function(){ return '<h2 id="scTitle">빛을 먼저 쓰고, 대상은 나중에</h2>' +
+      '<p>프롬프트 앞쪽에 조명 조건을 둡니다. 무엇을 그릴지보다 <strong>어떤 빛 아래에 있는지</strong>를 먼저 정해 주세요.</p>' +
+      '<div class="prompt"><div class="prompt-label"><span>오늘의 프롬프트</span>' +
+      '<button class="copy-btn" type="button" data-copy="main">'+COPY_SVG+'<span class="lbl">복사</span></button></div>' +
+      '<pre>'+esc(PROMPT_MAIN)+'</pre></div>' +
+      '<ul class="parts" aria-label="프롬프트 구성"><li><code>low-key lighting</code> 어두운 기조</li><li><code>single practical lamp</code> 화면 속 광원 하나</li><li><code>warm key, cool fill</code> 온도 대비</li></ul>'; },
+    function(){ return '<h2 id="scTitle">같은 장면, 두 개의 온도</h2>' +
+      '<p class="due"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>제출 마감 11월 4일(화) 23:59</p>' +
+      '<p>인물·구도·소품은 그대로 두고 빛과 색만 바꿔 같은 장면을 두 번 만들어 보세요.</p>' +
+      '<ol><li>인물 한 명이 있는 실내 장면을 정한다</li><li>따뜻한 버전: 2700K 키, 부드러운 그림자</li><li>차가운 버전: 6500K 키, 강한 그림자</li><li>두 이미지를 나란히 두고 감정을 한 줄씩 적는다</li></ol>' +
+      '<button class="btn primary" type="button" data-open-task>과제 자료 보기</button>'; }
+  ];
+  function renderCard(){
+    $('#scKicker').innerHTML = '단계 '+(active+1)+' / 5 · '+esc(STEPS[active].name)+' <span>'+fmt(STEPS[active].start)+' – '+fmt(stepEnd(active))+'</span>';
+    var body = $('#scBody');
+    body.innerHTML = CARDS[active]();
+    body.style.animation = 'none'; void body.offsetWidth; body.style.animation = '';
+    $('#prevStep').disabled = active === 0;
+    $('#nextStep').textContent = active === STEPS.length-1 ? '다음 강의로 →' : '다음 단계: '+STEPS[active+1].name+' →';
+  }
+  $('#scBody').addEventListener('click', function(e){
+    var c = e.target.closest('[data-copy]'); if (c) copyText(PROMPT_MAIN, c);
+    var t = e.target.closest('[data-open-task]'); if (t) openMaterials(t, {type:'task'});
+  });
+  $('#scReplay').addEventListener('click', function(){ seek(STEPS[active].start, {forceCard:true}); });
+  $('#prevStep').addEventListener('click', function(){ goStep(active-1); });
+  $('#nextStep').addEventListener('click', function(){ if (active === STEPS.length-1) nextLesson(); else goStep(active+1); });
+
+  /* ---------------- notes ---------------- */
+  var note = $('#note'), KEY = 'ainspire-d-note-4';
+  try{ var saved = localStorage.getItem(KEY); if (saved) note.value = saved; }catch(e){}
+  var saveT;
+  note.addEventListener('input', function(){
+    clearTimeout(saveT);
+    saveT = setTimeout(function(){
+      try{ localStorage.setItem(KEY, note.value); $('#noteMeta').textContent = '저장됨 · 방금'; }
+      catch(e){ $('#noteMeta').textContent = '이 브라우저에서는 저장할 수 없어요.'; }
+    }, 400);
+  });
+  $('#stamp').addEventListener('click', function(){
+    var stamp = '['+fmt(time)+'] ';
+    var v = note.value; var pre = v && !/\n$/.test(v) ? '\n' : '';
+    note.value = v + pre + stamp; note.focus();
+    note.setSelectionRange(note.value.length, note.value.length);
+    note.dispatchEvent(new Event('input'));
+  });
+
+  /* ---------------- lesson nav ---------------- */
+  function nextLesson(){ toast('5강 미장센, 공간을 지배하기로 이동합니다 (시안)'); }
+  $('#nextLesson').addEventListener('click', nextLesson);
+  $('#prevLesson').addEventListener('click', function(){ toast('3강 렌즈와 샷, 시선의 권력으로 이동합니다 (시안)'); });
+
+  /* ---------------- focus mode ---------------- */
+  function setFocus(on){
+    document.body.classList.toggle('focus', on);
+    $('#focusToggle').setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (on){ window.scrollTo({top:0, behavior:'smooth'}); $('#focusExit').focus(); }
+    else { $('#focusToggle').focus(); }
+  }
+  $('#focusToggle').addEventListener('click', function(){ setFocus(!document.body.classList.contains('focus')); });
+  $('#focusExit').addEventListener('click', function(){ setFocus(false); });
+
+  window.addEventListener('scroll', function(){ $('#top').classList.toggle('scrolled', window.scrollY > 8); }, {passive:true});
+
+  /* ---------------- overlay infra ---------------- */
+  var scrim = $('#scrim'), openLayer = null, lastFocus = null;
+  function focusables(root){
+    return $$('a[href],button:not([disabled]),input,textarea,select,[tabindex]:not([tabindex="-1"])', root)
+      .filter(function(el){ return el.getClientRects().length > 0 && !el.closest('[hidden]'); });
+  }
+  function trap(e, root){
+    if (e.key !== 'Tab') return;
+    var f = focusables(root); if (!f.length) return;
+    var first = f[0], last = f[f.length-1];
+    if (e.shiftKey && (document.activeElement === first || !root.contains(document.activeElement) || document.activeElement.tabIndex === -1)){ e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+  }
+  function showScrim(){ scrim.hidden = false; requestAnimationFrame(function(){ scrim.classList.add('show'); }); }
+  function hideScrim(){ scrim.classList.remove('show'); setTimeout(function(){ if (!openLayer) scrim.hidden = true; }, 260); }
+  function lockScroll(on){ document.documentElement.style.overflow = on ? 'hidden' : ''; }
+
+  /* ---------------- curriculum drawer ---------------- */
+  var drawer = $('#drawer');
+  $('#lessons').innerHTML = LESSONS.map(function(l, i){
+    var cls = l.s === 'done' ? 'l-done' : l.s === 'now' ? 'l-now' : '';
+    var icon = l.s === 'done'
+      ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+      : (i < 9 ? String(i+1) : '+');
+    var stateTxt = l.s === 'done' ? '완료' : l.s === 'now' ? '진행 중 · 38%' : '';
+    var dots = l.s === 'now' ? '<span class="l-dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="cur"></i><i></i><i></i></span>' : '';
+    return '<li><button class="lesson '+cls+'" type="button" data-i="'+i+'"'+(l.s==='now'?' aria-current="true"':'')+'>' +
+      '<span class="l-state" aria-hidden="true">'+icon+'</span><span class="l-txt"><span class="l-title">'+esc(l.n+' '+l.t)+'</span>' +
+      '<span class="l-meta">'+l.d+(stateTxt ? ' · '+stateTxt : '')+'</span>'+dots+'</span></button></li>';
+  }).join('');
+  function openDrawer(trigger){
+    lastFocus = trigger || document.activeElement; openLayer = 'drawer';
+    drawer.hidden = false; showScrim(); lockScroll(true);
+    requestAnimationFrame(function(){ drawer.classList.add('show'); });
+    setTimeout(function(){ var cur = $('.lesson[aria-current="true"]', drawer); (cur || $('#drawerTitle')).focus(); }, 60);
+  }
+  function closeDrawer(){
+    drawer.classList.remove('show'); openLayer = null; hideScrim(); lockScroll(false);
+    setTimeout(function(){ drawer.hidden = true; }, 300);
+    if (lastFocus) lastFocus.focus();
+  }
+  $('#openCurriculum').addEventListener('click', function(){ openDrawer(this); });
+  $('#openCurriculum2').addEventListener('click', function(){ openDrawer(this); });
+  $('#drawerClose').addEventListener('click', closeDrawer);
+  $('#lessons').addEventListener('click', function(e){
+    var b = e.target.closest('.lesson'); if (!b) return;
+    var l = LESSONS[+b.dataset.i];
+    if (l.s === 'now'){ closeDrawer(); return; }
+    toast(l.n+' '+l.t+'(으)로 이동합니다 (시안)');
+  });
+  drawer.addEventListener('keydown', function(e){ trap(e, drawer); });
+
+  /* ---------------- materials modal ---------------- */
+  var modal = $('#modal'), sheet = $('#sheet');
+  var mState = {type:'all', scope:'lesson', q:'', open:null};
+  var ICONS = {
+    pdf:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h4"/></svg>',
+    slide:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M12 17v3M8 20h8"/><path d="M10.5 9l3.5 2-3.5 2z" fill="currentColor"/></svg>',
+    prompt:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 10l3 2-3 2M12 15h5"/></svg>',
+    task:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>',
+    ref:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>'
+  };
+  var TYPE_KO = {pdf:'교안 PDF', slide:'슬라이드', prompt:'프롬프트', task:'과제', ref:'레퍼런스'};
+  var CHEV = '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  var DL = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
+  var OPEN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+
+  function lessonLabel(n){ return n === 10 ? '특강' : n+'강'; }
+  function scoped(){ return MATS.filter(function(m){ return mState.scope === 'all' || m.lesson === 4; }); }
+  function matchQ(m){
+    var q = mState.q.trim().toLowerCase(); if (!q) return true;
+    return (m.title+' '+TYPE_KO[m.type]+' '+lessonLabel(m.lesson)+' '+m.meta.join(' ')).toLowerCase().indexOf(q) !== -1;
+  }
+  function renderFilters(){
+    var base = scoped().filter(matchQ);
+    $('#filters').innerHTML = TYPES.map(function(t){
+      var c = t.k === 'all' ? base.length : base.filter(function(m){ return m.type === t.k; }).length;
+      return '<button class="filter" type="button" data-type="'+t.k+'" aria-pressed="'+(mState.type===t.k)+'">'+t.l+' <span class="cnt">'+c+'</span></button>';
+    }).join('');
+  }
+  function actionsHTML(m, big){
+    var cls = big ? 'btn sm' : 'act';
+    var h = '';
+    if (m.type === 'prompt') h += '<button class="'+cls+'" type="button" data-act="copy" data-id="'+m.id+'" aria-label="'+esc(m.title)+' 복사">'+COPY_SVG+'<span class="lbl">복사</span></button>';
+    h += '<button class="'+cls+'" type="button" data-act="open" data-id="'+m.id+'" aria-label="'+esc(m.title)+' 열기">'+OPEN+'<span class="lbl">열기</span></button>';
+    if (m.type !== 'ref') h += '<button class="'+cls+'" type="button" data-act="dl" data-id="'+m.id+'" aria-label="'+esc(m.title)+' 다운로드">'+DL+(big?'<span class="lbl">다운로드</span>':'')+'</button>';
+    return h;
+  }
+  function metaHTML(m){
+    return '<span class="mat-meta"><span class="tag">'+lessonLabel(m.lesson)+'</span><span>'+m.meta.map(esc).join(' · ')+'</span></span>';
+  }
+  function previewHTML(m){
+    if (m.type === 'pdf'){
+      var isSheet = m.id === 'm4';
+      return '<div class="pv"><div class="page" aria-hidden="true">' +
+        '<span class="pk">'+lessonLabel(m.lesson)+' · AInspire 5기</span>' +
+        '<span class="ph">'+esc(m.title.replace(/^\d강 교안 — /,''))+'</span>' +
+        (isSheet ? '<span class="sw"></span><span class="pt">1900K 촛불 · 2700K 백열등 · 4300K 새벽 · 5600K 한낮 · 6500K 흐린 날</span>' :
+        '<span class="pt">1. 빛은 시선을 정한다. 화면에서 가장 밝은 곳이 주인공이다.</span>') +
+        '<span class="ln" style="width:92%"></span><span class="ln" style="width:84%"></span><span class="ln" style="width:88%"></span>' +
+        '<span class="ln" style="width:60%"></span><span class="pt">2. 그림자는 정보를 숨겨 긴장을 만든다.</span>' +
+        '<span class="ln" style="width:90%"></span><span class="ln" style="width:72%"></span></div></div>' +
+        '<p class="pv-cap">1 / '+m.pages+'쪽 미리 보기</p>';
+    }
+    if (m.type === 'slide'){
+      return '<div class="pv"><div class="slide-pv" aria-hidden="true"><small>'+lessonLabel(m.lesson)+' · 01 / '+m.meta[1].replace('장','')+'</small><b>'+(m.lesson === 4 ? '빛과 색, 감정의 온도' : '미장센, 공간을 지배하기')+'</b></div></div>' +
+        '<p class="pv-cap">브라우저에서 바로 열리는 HTML 슬라이드예요.</p>';
+    }
+    if (m.type === 'prompt'){
+      var total = parseInt(m.meta[1], 10);
+      return '<div class="pv-prompt">' + m.prompts.map(function(p, i){
+        return '<div class="prompt-label"><span class="pn">'+String(i+1).padStart(2,'0')+'</span>' +
+          '<button class="copy-btn" type="button" data-act="copyone" data-id="'+m.id+'" data-p="'+i+'" aria-label="'+(i+1)+'번 프롬프트 복사">'+COPY_SVG+'<span class="lbl">복사</span></button></div>' +
+          '<pre>'+esc(p)+'</pre>';
+      }).join('') + (m.prompts.length < total ? '<p class="pv-cap" style="color:#A9B3A4;text-align:left;margin:0">외 '+(total-m.prompts.length)+'개는 열기에서 볼 수 있어요.</p>' : '') + '</div>';
+    }
+    if (m.type === 'task'){
+      return '<div class="pv-text">' + (m.lesson === 4
+        ? '<p><strong>같은 장면, 두 개의 온도.</strong> 인물·구도·소품은 그대로 두고 빛과 색만 바꿔 두 장을 만듭니다.</p><ol><li>따뜻한 버전: 2700K 키, 부드러운 그림자</li><li>차가운 버전: 6500K 키, 강한 그림자</li><li>두 장을 나란히 두고 감정을 한 줄씩</li></ol><p style="margin-top:12px;color:var(--warm);font-weight:600">마감 11월 4일(화) 23:59</p>'
+        : '<p><strong>같은 인물, 세 가지 렌즈.</strong> 18mm · 50mm · 135mm로 같은 인물을 찍고 각각 어떤 권력 관계가 보이는지 적습니다.</p><p style="margin-top:12px;color:var(--accent);font-weight:600">10월 21일 제출 완료</p>') + '</div>';
+    }
+    return '<div class="pv-text"><ul>' + (m.lesson === 4
+      ? '<li>블레이드 러너 2049 — 단색 앰버로 채운 사막 도시</li><li>화양연화 — 텅스텐 조명과 좁은 복도의 그림자</li><li>문라이트 — 청록과 마젠타가 만드는 피부의 온도</li>'
+      : '<li>그랜드 부다페스트 호텔 — 정중앙 대칭과 인물 배치</li><li>기생충 — 계단과 높이로 나눈 계급</li><li>로마 — 깊은 공간 속 작은 인물</li>') +
+      '</ul><p style="margin-top:12px;color:var(--muted);font-size:14px">외부 링크로 열려요.</p></div>';
+  }
+  function renderList(){
+    renderFilters();
+    var items = scoped().filter(matchQ).filter(function(m){ return mState.type === 'all' || m.type === mState.type; });
+    $('#mCount').textContent = '자료 '+items.length+'개';
+    $('#mSub').textContent = mState.scope === 'lesson' ? '4강 빛과 색, 감정의 온도' : '전체 강의 · 이번 강의 자료가 먼저 보여요';
+    if (!items.length){
+      $('#mList').innerHTML = '<div class="empty"><p style="margin:0">찾는 자료가 없어요.</p>' +
+        (mState.scope === 'lesson' ? '<button class="btn sm" type="button" data-widen>전체 강의에서 찾기</button>' : '') + '</div>';
+      return;
+    }
+    var order = [4,3,5,2,1,6,7,8,9,10], groups = {};
+    items.forEach(function(m){ (groups[m.lesson] = groups[m.lesson] || []).push(m); });
+    var html = '';
+    order.forEach(function(n){
+      if (!groups[n]) return;
+      html += '<h3 class="group-h">'+lessonLabel(n)+' '+esc(LESSONS[n-1].t)+(n===4?' <span class="now">이번 강의</span>':'')+'</h3><ul class="mats">';
+      html += groups[n].map(function(m){
+        var open = mState.open === m.id;
+        return '<li class="mat'+(open?' open':'')+'" data-id="'+m.id+'"><div class="mat-row">' +
+          '<button class="mat-toggle" type="button" data-toggle="'+m.id+'" aria-expanded="'+open+'" aria-controls="pv-'+m.id+'">' +
+          '<span class="ticon t-'+m.type+'" aria-hidden="true">'+ICONS[m.type]+'</span>' +
+          '<span class="mat-txt"><span class="mat-title">'+esc(m.title)+'</span>'+metaHTML(m)+'</span>'+CHEV+'</button>' +
+          '<div class="mat-actions">'+actionsHTML(m,false)+'</div></div>' +
+          '<div class="mat-preview" id="pv-'+m.id+'"'+(open?'':' hidden')+'>'+(open?previewHTML(m):'')+'</div></li>';
+      }).join('');
+      html += '</ul>';
+    });
+    $('#mList').innerHTML = html;
+  }
+  function find(id){ for (var i=0;i<MATS.length;i++) if (MATS[i].id === id) return MATS[i]; return null; }
+  function doAction(act, id, btn){
+    var m = find(id); if (!m) return;
+    if (act === 'copy') copyText(m.prompts.join('\n\n'), btn);
+    else if (act === 'copyone') copyText(m.prompts[+btn.dataset.p], btn);
+    else if (act === 'open') toast('「'+m.title+'」을(를) 새 탭에서 엽니다 (시안)');
+    else if (act === 'dl') toast('「'+m.title+'」 다운로드를 시작합니다 (시안)');
+  }
+  var detailFrom = null;
+  function showDetail(id){
+    var m = find(id); detailFrom = id;
+    $('#mDetailBody').innerHTML = '<span class="ticon t-'+m.type+'" aria-hidden="true" style="margin-bottom:12px">'+ICONS[m.type]+'</span>' +
+      '<h3 class="d-title" id="dTitle">'+esc(m.title)+'</h3>'+metaHTML(m) +
+      '<div class="d-actions">'+actionsHTML(m,true)+'</div>'+previewHTML(m);
+    sheet.classList.add('detail');
+    $('#mBack').focus();
+  }
+  function hideDetail(){
+    sheet.classList.remove('detail');
+    var t = detailFrom && $('[data-toggle="'+detailFrom+'"]', sheet);
+    if (t) t.focus();
+  }
+  $('#mBack').addEventListener('click', hideDetail);
+  sheet.addEventListener('click', function(e){
+    var tog = e.target.closest('[data-toggle]');
+    if (tog){
+      var id = tog.dataset.toggle;
+      if (isMobile()){ showDetail(id); return; }
+      mState.open = mState.open === id ? null : id;
+      renderList();
+      var again = $('[data-toggle="'+id+'"]', sheet); if (again) again.focus();
+      if (mState.open){ var li = $('.mat[data-id="'+id+'"]', sheet); if (li) li.scrollIntoView({block:'nearest', behavior:'smooth'}); }
+      return;
+    }
+    var a = e.target.closest('[data-act]');
+    if (a){ doAction(a.dataset.act, a.dataset.id, a); return; }
+    var f = e.target.closest('[data-type]');
+    if (f){ mState.type = f.dataset.type; renderList(); var nf = $('[data-type="'+mState.type+'"]', sheet); if (nf) nf.focus(); return; }
+    var s = e.target.closest('[data-scope]');
+    if (s){ setScope(s.dataset.scope); return; }
+    if (e.target.closest('[data-widen]')){ setScope('all'); $('[data-scope="all"]', sheet).focus(); }
+  });
+  function setScope(v){
+    mState.scope = v;
+    $$('[data-scope]', sheet).forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.scope === v ? 'true' : 'false'); });
+    renderList();
+  }
+  $('#mSearch').addEventListener('input', function(){ mState.q = this.value; renderList(); });
+  var onMq = function(){ sheet.classList.remove('detail'); renderList(); };
+  if (mq.addEventListener) mq.addEventListener('change', onMq); else if (mq.addListener) mq.addListener(onMq);
+
+  function openMaterials(trigger, opts){
+    lastFocus = trigger || document.activeElement; openLayer = 'modal';
+    if (opts && opts.type){ mState.type = opts.type; mState.open = null; }
+    if (playing) setPlaying(false);
+    sheet.classList.remove('detail');
+    renderList();
+    modal.hidden = false; showScrim(); lockScroll(true);
+    requestAnimationFrame(function(){ modal.classList.add('show'); });
+    setTimeout(function(){ (isMobile() ? $('#mTitle') : $('#mSearch')).focus(); }, 60);
+  }
+  function closeMaterials(){
+    modal.classList.remove('show'); openLayer = null; hideScrim(); lockScroll(false);
+    setTimeout(function(){ modal.hidden = true; }, 300);
+    if (lastFocus) lastFocus.focus();
+  }
+  $('#openMaterials').addEventListener('click', function(){ openMaterials(this); });
+  $('#mClose').addEventListener('click', closeMaterials);
+  modal.addEventListener('click', function(e){ if (e.target === modal) closeMaterials(); });
+  scrim.addEventListener('click', function(){ if (openLayer === 'modal') closeMaterials(); else if (openLayer === 'drawer') closeDrawer(); });
+  sheet.addEventListener('keydown', function(e){ trap(e, sheet); });
+
+  /* ---------------- keyboard ---------------- */
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape'){
+      if (openLayer === 'modal'){ if (sheet.classList.contains('detail')) hideDetail(); else closeMaterials(); e.preventDefault(); return; }
+      if (openLayer === 'drawer'){ closeDrawer(); e.preventDefault(); return; }
+      if (document.body.classList.contains('focus')){ setFocus(false); return; }
+    }
+    if (openLayer) return;
+    var t = e.target, tag = t && t.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var k = e.key.toLowerCase();
+    if (e.key === ' ' && tag === 'BUTTON') return; // Space activates the focused button
+    if (e.key === ' ' || k === 'k'){ e.preventDefault(); togglePlay(); }
+    else if (e.key === 'ArrowLeft'){ e.preventDefault(); seek(time-10); }
+    else if (e.key === 'ArrowRight'){ e.preventDefault(); seek(time+10); }
+    else if (k === 'n'){ nextLesson(); }
+    else if (k === 'f'){ setFocus(!document.body.classList.contains('focus')); }
+  });
+
+  /* ---------------- init ---------------- */
+  renderTime(); renderStepper(); renderCard();
+})();
+</script>
+</body>
+</html>

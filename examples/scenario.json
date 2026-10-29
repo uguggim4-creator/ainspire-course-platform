@@ -1,0 +1,35 @@
+{
+  "description": "실제 회원·상품과 무관한 합성 데이터. 검증 boolean은 신뢰된 서버가 기록한 내부 사실을 가정합니다.",
+  "now": "2026-10-28T13:00:00+09:00",
+  "userId": "demo-member-1",
+  "courseId": "demo-course-a",
+  "grants": [
+    {
+      "source": "imweb",
+      "userId": "demo-member-1",
+      "courseId": "demo-course-a",
+      "orderId": "demo-imweb-order-1",
+      "lineItemId": "demo-line-1",
+      "paymentVerified": true,
+      "status": "active",
+      "startsAt": "2026-10-01T00:00:00+09:00",
+      "endsAt": "2026-12-01T00:00:00+09:00"
+    },
+    {
+      "source": "new_site",
+      "userId": "demo-member-1",
+      "courseId": "demo-course-a",
+      "orderId": "demo-new-order-1",
+      "lineItemId": "demo-line-1",
+      "paymentVerified": true,
+      "status": "active",
+      "startsAt": "2026-10-20T00:00:00+09:00",
+      "endsAt": "2026-12-20T00:00:00+09:00"
+    }
+  ],
+  "groupPlanInput": {
+    "currentGroups": ["demo-legacy-paid-group", "demo-ordinary-member"],
+    "managedGroupCodes": ["demo-external-course-a"],
+    "desiredManagedGroups": ["demo-external-course-a"]
+  }
+}

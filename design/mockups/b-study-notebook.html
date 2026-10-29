@@ -1,0 +1,1203 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 B · Study Notebook</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+@font-face{font-family:"Paperlogy";src:url("/fonts/Paperlogy-4Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Paperlogy";src:url("/fonts/Paperlogy-7Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Paperlogy";src:url("/fonts/Paperlogy-8ExtraBold.woff2") format("woff2");font-weight:800;font-display:swap}
+
+:root{
+  color-scheme:light;
+  --paper:#faf8f3; --paper-2:#f3efe6; --sheet:#fffdf9; --white:#fff;
+  --ink:#1f1b16; --ink-2:#463f36; --ink-3:#6b6458;
+  --line:#e7e1d4; --line-2:#d6cdbb;
+  --accent:#5b32d6; --accent-ink:#4a25bd; --accent-soft:#efeafd; --accent-line:#d8cdfa; --accent-on-dark:#b9a5ff;
+  --ok:#2c6a4c; --ok-soft:#e3efe8;
+  --rule:#ece6da;
+  --r-sm:8px; --r:12px; --r-lg:16px; --r-xl:20px;
+  --shadow-1:0 1px 2px rgba(31,27,22,.05);
+  --shadow-2:0 1px 2px rgba(31,27,22,.05),0 10px 30px -12px rgba(31,27,22,.16);
+  --shadow-3:0 24px 64px -16px rgba(31,27,22,.35);
+  --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --display:"Paperlogy",var(--font);
+  --mono:ui-monospace,"SFMono-Regular","D2Coding",Consolas,"Liberation Mono",monospace;
+  --gutter:40px;
+  --top:64px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.65;letter-spacing:-.005em;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer}
+svg{display:block;flex:none}
+h1,h2,h3,p,ol,ul{margin:0}
+ol,ul{padding:0;list-style:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.player :focus-visible{outline-color:#fff;box-shadow:0 0 0 4px rgba(91,50,214,.75)}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;left:16px;top:-60px;z-index:200;background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:var(--r-sm);text-decoration:none;font-weight:600}
+.skip:focus{top:12px}
+kbd{font-family:var(--font);font-size:12px;font-weight:600;min-width:22px;height:22px;padding:0 6px;display:inline-grid;place-items:center;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:6px;background:var(--sheet);color:var(--ink-2);line-height:1}
+
+/* ───────── Top bar ───────── */
+.topbar{position:sticky;top:0;z-index:40;background:rgba(250,248,243,.92);backdrop-filter:saturate(1.2) blur(10px);-webkit-backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1440px;margin:0 auto;height:var(--top);padding:0 var(--gutter);display:flex;align-items:center;gap:20px}
+.logo{font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.02em;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px;min-height:40px}
+.logo i{width:8px;height:8px;border-radius:2px;background:var(--accent);transform:rotate(45deg);display:inline-block}
+.tb-sep{width:1px;height:22px;background:var(--line-2)}
+.tb-course{min-width:0;display:flex;flex-direction:column;line-height:1.3}
+.tb-label{font-size:12px;color:var(--ink-3);font-weight:500}
+.tb-title{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-progress{margin-left:auto;display:flex;align-items:center;gap:12px;flex:none}
+.tbp-text{font-size:14px;color:var(--ink-2);white-space:nowrap}
+.tbp-text strong{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.tbp-bar{width:128px;height:6px;border-radius:99px;background:var(--rule);overflow:hidden}
+.tbp-bar span{display:block;height:100%;background:var(--accent);border-radius:99px}
+.tbp-pct{font-size:14px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+
+/* ───────── Layout ───────── */
+.classroom{max-width:1440px;margin:0 auto;padding:28px var(--gutter) 64px;display:grid;grid-template-columns:minmax(0,62fr) minmax(340px,38fr);gap:36px;align-items:start}
+.stage{min-width:0;display:flex;flex-direction:column;gap:28px}
+
+/* ───────── Player ───────── */
+.player-wrap{display:flex;flex-direction:column;gap:10px}
+.player{position:relative;aspect-ratio:16/9;border-radius:var(--r-lg);overflow:hidden;background:#120d0a;box-shadow:var(--shadow-2);isolation:isolate;user-select:none}
+.poster{position:absolute;inset:0;background:
+  radial-gradient(60% 80% at 22% 40%,rgba(255,170,90,.55),rgba(255,170,90,0) 70%),
+  radial-gradient(50% 70% at 82% 55%,rgba(70,120,190,.55),rgba(70,120,190,0) 70%),
+  linear-gradient(110deg,#2b1a10 0%,#5a3018 34%,#3a2a2a 52%,#1b2638 72%,#0d1420 100%)}
+.poster::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,transparent 50%,rgba(0,0,0,.45));}
+.poster-card{position:absolute;left:5.5%;top:9%;color:#fff4e8;z-index:1}
+.poster-card span{display:block;font-size:clamp(10px,1.1vw,13px);letter-spacing:.24em;font-weight:600;opacity:.8}
+.poster-card strong{display:block;font-family:var(--display);font-weight:800;font-size:clamp(20px,3.2vw,42px);line-height:1.12;letter-spacing:-.02em;margin-top:6px}
+.big-play{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:12px;background:none;border:0;padding:8px;color:#fff;border-radius:var(--r-lg);transition:opacity .2s,transform .2s}
+.big-play .disc{width:76px;height:76px;border-radius:50%;background:rgba(255,253,249,.94);color:var(--ink);display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .15s}
+.big-play:hover .disc{transform:scale(1.05)}
+.big-play .resume{font-size:13px;font-weight:600;background:rgba(18,13,10,.62);padding:5px 12px;border-radius:99px;backdrop-filter:blur(4px)}
+.player.is-playing .big-play{opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.92)}
+.subtitle{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);z-index:2;max-width:86%;text-align:center;color:#fff;background:rgba(10,8,6,.62);padding:4px 12px;border-radius:6px;font-size:clamp(13px,1.45vw,18px);line-height:1.5}
+.player:not(.cc-on) .subtitle{display:none}
+.seek-flash{position:absolute;top:46%;z-index:3;transform:translateY(-50%);background:rgba(10,8,6,.66);color:#fff;font-weight:700;font-size:14px;padding:8px 14px;border-radius:99px;opacity:0;transition:opacity .25s;pointer-events:none}
+.seek-flash.l{left:12%}.seek-flash.r{right:12%}
+.seek-flash.show{opacity:1}
+.controls{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:24px 12px 6px;background:linear-gradient(to bottom,rgba(10,8,6,0),rgba(10,8,6,.78) 60%)}
+.track{position:relative;height:22px;display:flex;align-items:center;cursor:pointer;margin:0 6px;touch-action:none}
+.track-rail{position:relative;width:100%;height:4px;border-radius:2px;background:rgba(255,255,255,.26);overflow:hidden;transition:height .15s}
+.track:hover .track-rail,.track:focus-visible .track-rail{height:6px}
+.track-buffer{position:absolute;left:0;top:0;bottom:0;width:54%;background:rgba(255,255,255,.2)}
+.track-fill{position:absolute;left:0;top:0;bottom:0;width:38%;background:var(--accent-on-dark)}
+.tick{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:rgba(14,10,8,.9)}
+.track-thumb{position:absolute;top:50%;left:38%;width:14px;height:14px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.track:focus-visible{outline:none}
+.track:focus-visible .track-thumb{box-shadow:0 0 0 3px var(--accent-on-dark)}
+.ctrl-row{display:flex;align-items:center;gap:2px;height:44px}
+.ctrl{width:40px;height:40px;display:grid;place-items:center;background:none;border:0;border-radius:10px;color:#fff;padding:0}
+.ctrl:hover{background:rgba(255,255,255,.12)}
+.ctrl-text{width:auto;padding:0 10px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.ctrl[aria-pressed="false"]{opacity:.6}
+.time{color:#fff;font-size:14px;font-variant-numeric:tabular-nums;padding:0 8px;white-space:nowrap}
+.time .dur{opacity:.75}
+.ctrl-chapter{color:rgba(255,255,255,.88);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ctrl-chapter b{font-weight:600;color:#fff}
+.spacer{flex:1}
+.player .icon-pause{display:none}
+.player.is-playing .icon-pause{display:block}
+.player.is-playing .icon-play{display:none}
+
+.under-player{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:13px;color:var(--ink-3);padding:0 4px;min-height:24px}
+.saved-pos{display:inline-flex;align-items:center;gap:6px}
+.saved-pos .dot{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.shortcuts{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.shortcuts span+kbd{margin-left:6px}
+
+/* ───────── Lesson head ───────── */
+.lesson-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px 24px}
+.lh-text{min-width:0;flex:1 1 380px}
+.eyebrow{font-size:13px;font-weight:600;color:var(--ink-3);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.eyebrow .pill{color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:2px 10px}
+h1{font-size:clamp(26px,2.6vw,34px);line-height:1.28;font-weight:800;letter-spacing:-.03em;margin-top:10px;word-break:keep-all}
+h1 .num{color:var(--accent)}
+.question{margin-top:14px;display:flex;gap:12px;align-items:baseline;font-size:clamp(17px,1.5vw,19px);color:var(--ink-2);font-weight:500;word-break:keep-all}
+.question .q{font-family:var(--display);font-weight:800;color:var(--accent);font-size:1.05em;flex:none}
+.lh-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:var(--r);font-size:15px;font-weight:600;border:1px solid transparent;white-space:nowrap;transition:background .15s,border-color .15s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-ink)}
+.btn-primary .badge{background:rgba(255,255,255,.2);border-radius:99px;font-size:12px;padding:1px 8px;font-variant-numeric:tabular-nums}
+.btn-line{background:var(--sheet);border-color:var(--line-2);color:var(--ink)}
+.btn-line:hover{border-color:var(--ink-3)}
+
+/* ───────── Chapters ───────── */
+.section-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.section-title h2{font-size:17px;font-weight:700;letter-spacing:-.02em}
+.section-title p{font-size:13px;color:var(--ink-3)}
+.chapters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.ch{width:100%;height:100%;text-align:left;background:var(--sheet);border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 12px;display:flex;flex-direction:column;gap:8px;min-height:104px;position:relative;transition:border-color .15s,background .15s}
+.ch:hover{border-color:var(--line-2);background:#fff}
+.ch-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ch-no{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;border:1.5px solid var(--line-2);color:var(--ink-3);font-variant-numeric:tabular-nums}
+.ch-time{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.ch-title{font-size:14px;font-weight:600;line-height:1.4;word-break:keep-all}
+.ch-bar{margin-top:auto;height:3px;border-radius:2px;background:var(--rule);overflow:hidden}
+.ch-bar span{display:block;height:100%;background:var(--accent)}
+.ch.is-done .ch-no{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
+.ch.is-done .ch-bar span{background:var(--ok)}
+.ch.is-current{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.ch.is-current .ch-no{background:var(--accent);border-color:var(--accent);color:#fff}
+.ch.is-current .ch-time{color:var(--accent-ink);font-weight:600}
+
+/* ───────── Lesson nav ───────── */
+.lesson-nav{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ln{display:flex;flex-direction:column;gap:4px;text-align:left;background:transparent;border:1px solid var(--line);border-radius:var(--r);padding:14px 18px;min-height:76px;transition:background .15s,border-color .15s}
+.ln:hover{background:var(--sheet);border-color:var(--line-2)}
+.ln.next{text-align:right;align-items:flex-end}
+.ln-dir{font-size:13px;color:var(--ink-3);display:inline-flex;align-items:center;gap:6px;font-weight:500}
+.ln-title{font-size:15px;font-weight:600;word-break:keep-all}
+.ln-meta{font-size:12px;color:var(--ink-3)}
+.ln-meta.done{color:var(--ok);font-weight:600}
+
+/* ───────── Study panel ───────── */
+.study{position:sticky;top:calc(var(--top) + 24px);height:calc(100vh - var(--top) - 48px);min-height:520px;max-height:860px;display:flex;flex-direction:column;background:var(--sheet);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-1);overflow:hidden}
+.tabs{display:flex;gap:4px;padding:8px 8px 0;border-bottom:1px solid var(--line);flex:none}
+.tab{flex:1;min-height:44px;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;font-size:15px;font-weight:600;color:var(--ink-3);border-radius:8px 8px 0 0;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.tab:hover{color:var(--ink);background:var(--paper)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tab .cnt{font-size:12px;color:var(--ink-3);font-weight:500;font-variant-numeric:tabular-nums}
+.panel{flex:1;min-height:0;overflow:auto;padding:20px}
+.panel[hidden]{display:none}
+#panel-notes{display:flex;flex-direction:column;gap:12px}
+#panel-notes[hidden]{display:none}
+.note-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.stamp-btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 6px 0 12px;border-radius:10px;border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent-ink);font-size:14px;font-weight:600}
+.stamp-btn:hover{border-color:var(--accent)}
+.stamp-btn .chip{background:var(--sheet);border:1px solid var(--accent-line);border-radius:6px;padding:1px 8px;font-variant-numeric:tabular-nums;font-size:13px;color:var(--accent)}
+.save-state{font-size:12px;color:var(--ink-3);display:inline-flex;align-items:center;gap:6px}
+.save-state .dot{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.save-state.is-saving .dot{background:#b98a1c}
+.save-state.is-error .dot{background:#b4492f}
+.notebook{flex:1;min-height:240px;position:relative;border:1px solid var(--line);border-radius:var(--r);background:#fffefb;overflow:hidden}
+.notebook::before{content:"";position:absolute;left:44px;top:0;bottom:0;width:1px;background:rgba(180,73,47,.22);pointer-events:none}
+.notebook textarea{display:block;width:100%;height:100%;min-height:240px;border:0;outline:none;resize:none;background:transparent;padding:14px 16px 14px 56px;font-size:15px;line-height:28px;color:var(--ink);
+  background-image:linear-gradient(to bottom,transparent 27px,var(--rule) 27px,var(--rule) 28px);background-size:100% 28px;background-position:0 14px;background-attachment:local}
+.notebook:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(91,50,214,.14)}
+.notebook textarea::placeholder{color:var(--ink-3)}
+.stamps h3{font-size:12px;font-weight:600;color:var(--ink-3);margin-bottom:8px}
+.stamp-list{display:flex;flex-wrap:wrap;gap:6px}
+.stamp{min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line-2);background:var(--sheet);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink-2);display:inline-flex;align-items:center;gap:6px;max-width:100%}
+.stamp:hover{border-color:var(--accent);color:var(--accent-ink)}
+.stamp em{font-style:normal;font-weight:400;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.stamps .empty{font-size:13px;color:var(--ink-3)}
+
+.sum-lead{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin-bottom:20px}
+.sum-lead p{font-size:13px;color:var(--ink-3);font-weight:600}
+.sum-lead strong{display:block;font-size:16px;line-height:1.55;margin-top:2px;word-break:keep-all}
+.sum-list{display:flex;flex-direction:column}
+.sum-item{display:grid;grid-template-columns:60px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-top:1px solid var(--line)}
+.sum-item:first-child{border-top:0;padding-top:0}
+.sum-time{min-height:32px;align-self:start;border:1px solid var(--line-2);background:var(--sheet);border-radius:8px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.sum-time:hover{border-color:var(--accent);color:var(--accent-ink)}
+.sum-item h3{font-size:15px;font-weight:700;line-height:1.5;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sum-item p{grid-column:2;font-size:14px;color:var(--ink-2);line-height:1.7;word-break:keep-all}
+.sum-item .now{font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:99px}
+.sum-item.is-current .sum-time{background:var(--accent);border-color:var(--accent);color:#fff}
+
+.toc-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;font-size:13px;color:var(--ink-3)}
+.toc-head strong{color:var(--ink);font-size:15px}
+.toc{display:flex;flex-direction:column;gap:2px}
+.toc-btn{width:100%;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:10px;padding:10px 10px;min-height:52px}
+.toc-btn:hover{background:var(--paper)}
+.toc-state{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line-2)}
+.toc-btn.is-done .toc-state{background:var(--ok);border-color:var(--ok);color:#fff}
+.toc-btn.is-current{background:var(--accent-soft);border-color:var(--accent-line)}
+.toc-btn.is-current .toc-state{border:0;background:conic-gradient(var(--accent) calc(var(--p,38)*1%),var(--accent-line) 0)}
+.toc-btn.is-current .toc-state::after{content:"";width:14px;height:14px;border-radius:50%;background:var(--accent-soft)}
+.toc-name{min-width:0;display:flex;flex-direction:column;line-height:1.4}
+.toc-no{font-size:12px;color:var(--ink-3);font-weight:600}
+.toc-title{font-size:14.5px;font-weight:600;word-break:keep-all}
+.toc-btn.is-current .toc-title{color:var(--accent-ink)}
+.toc-meta{font-size:12px;color:var(--ink-3);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.4}
+.toc-meta b{display:block;font-weight:600}
+.toc-btn.is-done .toc-meta b{color:var(--ok)}
+.toc-btn.is-current .toc-meta b{color:var(--accent)}
+.toc-divider{height:1px;background:var(--line);margin:8px 10px}
+
+/* ───────── Toast ───────── */
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);z-index:300;background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:12px;font-size:14px;font-weight:500;box-shadow:var(--shadow-3);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ───────── Materials modal ───────── */
+.modal{position:fixed;inset:0;z-index:100;display:none}
+.modal.is-open{display:block}
+.modal-backdrop{position:absolute;inset:0;background:rgba(31,27,22,.42);opacity:0;transition:opacity .22s}
+.modal.is-visible .modal-backdrop{opacity:1}
+.sheet{position:absolute;left:50%;top:50%;width:min(1100px,calc(100% - 48px));height:min(780px,calc(100% - 48px));transform:translate(-50%,-47%);opacity:0;transition:transform .26s cubic-bezier(.2,.8,.2,1),opacity .2s;background:var(--sheet);border-radius:var(--r-xl);box-shadow:var(--shadow-3);display:flex;flex-direction:column;overflow:hidden;outline:none}
+.modal.is-visible .sheet{transform:translate(-50%,-50%);opacity:1}
+.grip{display:none}
+.sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:22px 24px 14px}
+.sheet-head .kicker{font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--accent)}
+.sheet-head h2{font-size:22px;font-weight:800;letter-spacing:-.03em;margin-top:2px}
+.sheet-head .sub{font-size:14px;color:var(--ink-3);margin-top:2px}
+.icon-btn{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:var(--sheet);color:var(--ink-2)}
+.icon-btn:hover{border-color:var(--line-2);color:var(--ink)}
+.sheet-tools{display:flex;gap:12px;align-items:center;padding:0 24px 14px;flex-wrap:wrap}
+.seg{display:inline-flex;padding:3px;background:var(--paper-2);border-radius:12px;border:1px solid var(--line);flex:none}
+.seg button{min-height:38px;padding:0 14px;border:0;background:none;border-radius:9px;font-size:14px;font-weight:600;color:var(--ink-3)}
+.seg button[aria-pressed="true"]{background:var(--sheet);color:var(--ink);box-shadow:0 1px 2px rgba(31,27,22,.12)}
+.search{flex:1;min-width:200px;position:relative}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--ink-3);pointer-events:none}
+.search input{width:100%;height:44px;border:1px solid var(--line-2);border-radius:12px;background:var(--white);padding:0 40px 0 42px;font-size:15px;outline:none}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(91,50,214,.14)}
+.search input::placeholder{color:var(--ink-3)}
+.search input::-webkit-search-cancel-button{-webkit-appearance:none}
+.search .clear{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:none;border-radius:8px;color:var(--ink-3);display:none;place-items:center}
+.search.has-value .clear{display:grid}
+.type-tabs{display:flex;gap:6px;padding:0 24px 14px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.type-tabs::-webkit-scrollbar{display:none}
+.type-tab{flex:none;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line-2);background:var(--sheet);font-size:14px;font-weight:600;color:var(--ink-2);display:inline-flex;align-items:center;gap:6px}
+.type-tab .n{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums;font-weight:500}
+.type-tab:hover{border-color:var(--ink-3)}
+.type-tab[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.type-tab[aria-pressed="true"] .n{color:rgba(250,248,243,.75)}
+.sheet-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}
+.lib-list{min-width:0;overflow:auto;padding:12px 12px 24px;border-right:1px solid var(--line);container-type:inline-size}
+.list-count{font-size:13px;color:var(--ink-3);padding:4px 12px 10px}
+.list-group{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--ink-3);padding:14px 12px 6px}
+.items{display:flex;flex-direction:column;gap:2px}
+.item{display:flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;border-radius:14px;border:1px solid transparent;transition:background .12s}
+.item:hover{background:var(--paper)}
+.item.is-selected{background:var(--accent-soft);border-color:var(--accent-line)}
+.item-main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;background:none;border:0;padding:8px;border-radius:10px;min-height:60px}
+.item-text{min-width:0;display:flex;flex-direction:column;gap:2px}
+.item-title{font-size:15px;font-weight:600;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.item-meta{font-size:13px;color:var(--ink-3);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.ltag{font-size:12px;font-weight:600;padding:0 8px;border-radius:99px;border:1px solid var(--line-2);color:var(--ink-2);line-height:20px}
+.ltag.cur{border-color:var(--accent-line);color:var(--accent-ink);background:var(--sheet)}
+.item-actions{display:flex;gap:4px;flex:none}
+.act{min-height:40px;min-width:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--sheet);display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.act:hover{border-color:var(--ink-3);color:var(--ink)}
+.act.is-done{color:var(--ok);border-color:#b9d6c6}
+@container (max-width:470px){
+  .item-actions .act{padding:0}
+  .item-actions .act .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+}
+.ticon{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;flex:none}
+.t-pdf{background:#fbe8e1;color:#a5402a}
+.t-slide{background:#f8eed6;color:#7d5300}
+.t-prompt{background:var(--accent-soft);color:var(--accent)}
+.t-assignment{background:var(--ok-soft);color:var(--ok)}
+.t-ref{background:#e2ecf6;color:#2a5a88}
+.no-result{padding:40px 16px;text-align:center;color:var(--ink-3);font-size:14px}
+.no-result strong{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+
+.lib-preview{min-width:0;overflow:auto;background:var(--paper-2);display:flex;flex-direction:column}
+.pv-back{display:none}
+.pv-head{padding:20px 24px 16px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid var(--line);background:var(--paper-2);position:sticky;top:0;z-index:1}
+.pv-id{display:flex;gap:14px;align-items:flex-start}
+.pv-id .ticon{width:44px;height:44px}
+.pv-kind{font-size:12px;font-weight:700;color:var(--ink-3);letter-spacing:.04em}
+.pv-title{font-size:18px;font-weight:700;line-height:1.4;letter-spacing:-.02em;word-break:keep-all}
+.pv-meta{font-size:13px;color:var(--ink-3);margin-top:2px}
+.pv-actions{display:flex;gap:8px;flex-wrap:wrap}
+.pv-actions .btn{min-height:40px;padding:0 14px;font-size:14px}
+.pv-body{padding:24px;display:flex;flex-direction:column;gap:16px}
+.page{background:var(--white);border:1px solid var(--line);border-radius:4px;box-shadow:0 12px 30px -16px rgba(31,27,22,.35);aspect-ratio:1/1.414;width:100%;max-width:400px;margin:0 auto;padding:8% 9%;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.page .pg-top{display:flex;justify-content:space-between;font-size:10px;color:var(--ink-3);letter-spacing:.06em;border-bottom:1px solid var(--line);padding-bottom:8px}
+.page .pg-h{font-size:clamp(14px,2vw,19px);font-weight:800;letter-spacing:-.03em;line-height:1.3;margin-top:6px}
+.page .pg-q{font-size:11px;color:var(--accent);font-weight:700}
+.page .pl{height:6px;border-radius:3px;background:#ebe5d9}
+.page .fig{height:22%;border-radius:4px;background:linear-gradient(90deg,#f2a65a,#f6d6a8 40%,#dfe7f3 60%,#7aa2d6);position:relative}
+.page .fig span{position:absolute;bottom:-16px;font-size:9px;color:var(--ink-3)}
+.page .fig span:first-child{left:0}.page .fig span:last-child{right:0}
+.page .k-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.page .k-row div{height:34px;border-radius:4px}
+.pg-nav{display:flex;align-items:center;justify-content:center;gap:12px;font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.pg-nav button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line-2);background:var(--sheet);display:grid;place-items:center;color:var(--ink-2)}
+.pg-nav button:disabled{opacity:.4;cursor:default}
+.slide-mock{aspect-ratio:16/9;border-radius:10px;background:linear-gradient(120deg,#1f1611,#3c2416 45%,#1b2534);color:#fff4e8;padding:7%;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:0 12px 30px -16px rgba(31,27,22,.45)}
+.slide-mock small{font-size:11px;letter-spacing:.2em;opacity:.75}
+.slide-mock strong{font-family:var(--display);font-weight:800;font-size:clamp(18px,2.4vw,28px);line-height:1.2;margin-top:6px}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.thumbs div{aspect-ratio:16/9;border-radius:6px;border:1px solid var(--line)}
+.prompt{background:var(--white);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.prompt-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 8px 14px;border-bottom:1px solid var(--line);background:var(--sheet)}
+.prompt-head span{font-size:13px;font-weight:600;color:var(--ink-2)}
+.prompt pre{margin:0;padding:14px 16px;font-family:var(--mono);font-size:13.5px;line-height:1.7;white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+.prompt pre .flag{color:var(--accent)}
+.more-note{font-size:13px;color:var(--ink-3);text-align:center}
+.task{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.task .due{display:inline-flex;font-size:12px;font-weight:700;color:var(--ok);background:var(--ok-soft);border-radius:99px;padding:2px 10px}
+.task h4{font-size:16px;margin:12px 0 10px;font-weight:700}
+.task ol{list-style:decimal;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--ink-2)}
+.task .fmt{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line-2);font-size:13px;color:var(--ink-3)}
+.refs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ref-card{background:var(--white);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ref-card .sw{aspect-ratio:2.39/1}
+.ref-card p{font-size:12.5px;padding:8px 10px;color:var(--ink-2);line-height:1.45}
+.ref-card p b{display:block;font-size:11px;color:var(--ink-3);font-weight:600}
+
+/* ───────── Responsive ───────── */
+@media (max-width:1180px){
+  .chapters{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .ch{padding:10px}
+}
+@media (max-width:1023px){
+  :root{--gutter:24px}
+  .classroom{grid-template-columns:minmax(0,1fr);gap:28px}
+  .study{position:static;height:auto;min-height:0;max-height:none}
+  .panel{max-height:620px}
+  .notebook,.notebook textarea{min-height:300px}
+}
+@media (max-width:767px){
+  .tb-sep,.tb-course{display:none}
+  .tbp-bar{width:72px}
+  .chapters{grid-template-columns:minmax(0,1fr)}
+  .ch{flex-direction:row;align-items:center;min-height:56px;gap:12px;padding:10px 14px}
+  .ch-top{flex:none}
+  .ch-top .ch-time{display:none}
+  .ch-title{flex:1}
+  .ch-bar{display:none}
+  .ch .ch-time-m{display:inline!important}
+  .ctrl-chapter{display:none}
+}
+@media (max-width:639px){
+  :root{--gutter:16px;--top:56px}
+  .logo{font-size:19px}
+  .tbp-text span{display:none}
+  .classroom{padding-top:16px;gap:24px}
+  .player{border-radius:12px;margin:0}
+  .big-play .disc{width:60px;height:60px}
+  .big-play .resume{font-size:12px}
+  .controls{padding:16px 4px 2px}
+  .ctrl-row{height:40px}
+  .hide-sm{display:none!important}
+  .subtitle{bottom:62px;font-size:12.5px}
+  .player:not(.is-playing) .subtitle{display:none}
+  .poster-card strong{font-size:18px}
+  .big-play{top:44%}
+  .under-player .shortcuts{display:none}
+  .lesson-nav{grid-template-columns:minmax(0,1fr)}
+  .ln.next{text-align:left;align-items:flex-start}
+  .lh-actions{width:100%}
+  .lh-actions .btn{flex:1}
+  .panel{padding:16px}
+
+  .sheet{left:0;right:0;top:auto;bottom:0;width:100%;height:calc(100vh - 12px);height:calc(100dvh - 12px);transform:translateY(100%);opacity:1;border-radius:20px 20px 0 0}
+  .modal.is-visible .sheet{transform:translateY(0)}
+  .grip{display:block;width:40px;height:4px;border-radius:2px;background:var(--line-2);margin:8px auto 0;flex:none}
+  .sheet-head{padding:12px 16px 12px}
+  .sheet-head h2{font-size:20px}
+  .sheet-tools{padding:0 16px 12px;flex-direction:column;align-items:stretch;gap:10px}
+  .search{min-width:0;order:-1}
+  .seg{display:flex}
+  .seg button{flex:1}
+  .type-tabs{padding:0 16px 12px}
+  .sheet-body{grid-template-columns:minmax(0,1fr)}
+  .lib-list{border-right:0;padding:8px 8px 24px}
+  .lib-preview{display:none}
+  .sheet.show-preview .lib-list{display:none}
+  .sheet.show-preview .lib-preview{display:flex}
+  .sheet.show-preview .sheet-tools,.sheet.show-preview .type-tabs{display:none}
+  .pv-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 8px;margin:8px 8px 0;align-self:flex-start;border:0;background:none;font-size:15px;font-weight:600;color:var(--accent-ink);border-radius:10px}
+  .pv-head{position:static;padding:8px 16px 16px}
+  .pv-body{padding:16px}
+  .refs{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="logo" href="#" aria-label="AInspire 홈"><i aria-hidden="true"></i>AInspire</a>
+      <span class="tb-sep" aria-hidden="true"></span>
+      <div class="tb-course">
+        <span class="tb-label">수강 중인 강의</span>
+        <span class="tb-title">5기 기획 강의 — 비전 디렉터의 연출</span>
+      </div>
+      <div class="tb-progress" role="group" aria-label="전체 진도: 10강 중 3강 완료, 30퍼센트">
+        <span class="tbp-text" aria-hidden="true"><strong>3/10</strong><span> 완료</span></span>
+        <span class="tbp-bar" aria-hidden="true"><span style="width:30%"></span></span>
+        <span class="tbp-pct" aria-hidden="true">30%</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="classroom" id="main">
+    <div class="stage">
+      <!-- Player -->
+      <div class="player-wrap">
+        <div class="player cc-on" id="player">
+          <div class="poster" aria-hidden="true">
+            <div class="poster-card"><span>LESSON 04</span><strong>빛과 색,<br>감정의 온도</strong></div>
+          </div>
+          <p class="subtitle" id="subtitle" aria-hidden="true">빛이 어디서 오는지 모르면, 감정도 어디로 갈지 모릅니다.</p>
+          <span class="seek-flash l" id="flashL" aria-hidden="true">−5초</span>
+          <span class="seek-flash r" id="flashR" aria-hidden="true">+5초</span>
+          <button class="big-play" id="bigPlay" type="button" aria-label="재생">
+            <span class="disc"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></span>
+            <span class="resume" id="resumeLabel">14:22부터 이어보기</span>
+          </button>
+          <div class="controls">
+            <div class="track" id="track" role="slider" tabindex="0" aria-label="재생 위치" aria-valuemin="0" aria-valuemax="2270" aria-valuenow="862" aria-valuetext="14분 22초 / 37분 50초">
+              <div class="track-rail" id="rail">
+                <div class="track-buffer"></div>
+                <div class="track-fill" id="trackFill"></div>
+              </div>
+              <div class="track-thumb" id="trackThumb"></div>
+            </div>
+            <div class="ctrl-row">
+              <button class="ctrl" id="playBtn" type="button" aria-label="재생">
+                <svg class="icon-play" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+                <svg class="icon-pause" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+              </button>
+              <button class="ctrl hide-sm" id="back10" type="button" aria-label="10초 뒤로">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4h4"/><text x="12" y="15.5" font-size="7" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="sans-serif">10</text></svg>
+              </button>
+              <span class="time" aria-hidden="true"><span id="tNow">14:22</span> <span class="dur">/ 37:50</span></span>
+              <span class="ctrl-chapter" id="ctrlChapter">· <b>명작·AI 예시</b></span>
+              <span class="spacer"></span>
+              <button class="ctrl ctrl-text" id="speedBtn" type="button" aria-label="재생 속도 1.0배">1.0×</button>
+              <button class="ctrl" id="ccBtn" type="button" aria-label="자막" aria-pressed="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10.5 10.2a2.2 2.2 0 1 0 0 3.6M17 10.2a2.2 2.2 0 1 0 0 3.6" stroke-linecap="round"/></svg>
+              </button>
+              <button class="ctrl" id="fsBtn" type="button" aria-label="전체 화면">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="under-player">
+          <span class="saved-pos"><span class="dot" aria-hidden="true"></span><span id="savedPos">시청 위치 자동 저장 · 14:22</span></span>
+          <span class="shortcuts" aria-label="단축키 안내"><kbd>Space</kbd><span>재생</span><kbd>←</kbd><kbd>→</kbd><span>5초 이동</span><kbd>N</kbd><span>다음 강의</span></span>
+        </div>
+      </div>
+
+      <!-- Lesson head -->
+      <section class="lesson-head" aria-labelledby="lessonTitle">
+        <div class="lh-text">
+          <p class="eyebrow"><span class="pill">4 / 10강</span><span>5기 기획 강의 — 비전 디렉터의 연출</span><span aria-hidden="true">·</span><span>37:50</span></p>
+          <h1 id="lessonTitle"><span class="num">4강.</span> 빛과 색, 감정의 온도</h1>
+          <p class="question"><span class="q" aria-hidden="true">Q.</span><span><span class="sr-only">이번 강의의 질문: </span>AI 이미지는 왜 싸 보이나?</span></p>
+        </div>
+        <div class="lh-actions">
+          <button class="btn btn-primary" id="openMaterials" type="button" aria-haspopup="dialog">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 13h8M8 16h5"/></svg>
+            강의 자료 <span class="badge" id="matCount">7</span>
+          </button>
+          <button class="btn btn-line" id="toTocBtn" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>
+            전체 강의
+          </button>
+        </div>
+      </section>
+
+      <!-- Chapters -->
+      <section aria-labelledby="chHead">
+        <div class="section-title">
+          <h2 id="chHead">이번 강의 챕터</h2>
+          <p id="chStatus">5개 중 3번째 시청 중</p>
+        </div>
+        <ol class="chapters" id="chapters"></ol>
+      </section>
+
+      <!-- Lesson nav -->
+      <nav class="lesson-nav" aria-label="강의 이동">
+        <button class="ln prev" id="prevLesson" type="button">
+          <span class="ln-dir"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>이전 강의</span>
+          <span class="ln-title">3강 렌즈와 샷, 시선의 권력</span>
+          <span class="ln-meta done">완료 · 41:05</span>
+        </button>
+        <button class="ln next" id="nextLesson" type="button">
+          <span class="ln-dir">다음 강의 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+          <span class="ln-title">5강 미장센, 공간을 지배하기</span>
+          <span class="ln-meta">39:20 · 단축키 N</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Study panel -->
+    <aside class="study" id="study" aria-label="학습 노트">
+      <div class="tabs" role="tablist" aria-label="학습 패널">
+        <button class="tab" role="tab" id="tab-notes" aria-controls="panel-notes" aria-selected="true" tabindex="0" type="button">노트</button>
+        <button class="tab" role="tab" id="tab-summary" aria-controls="panel-summary" aria-selected="false" tabindex="-1" type="button">요약</button>
+        <button class="tab" role="tab" id="tab-toc" aria-controls="panel-toc" aria-selected="false" tabindex="-1" type="button">목차 <span class="cnt">3/10</span></button>
+      </div>
+
+      <section class="panel" role="tabpanel" id="panel-notes" aria-labelledby="tab-notes" tabindex="-1">
+        <div class="note-tools">
+          <button class="stamp-btn" id="stampBtn" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+            현재 시각에 메모 <span class="chip" id="stampChip">14:22</span>
+          </button>
+          <span class="save-state" id="saveState" role="status"><span class="dot" aria-hidden="true"></span><span id="saveText">자동 저장됨</span></span>
+        </div>
+        <div class="notebook">
+          <label class="sr-only" for="notes">4강 노트</label>
+          <textarea id="notes" spellcheck="false" placeholder="강의를 보며 떠오른 생각을 적어 보세요. ‘현재 시각에 메모’를 누르면 [14:22] 같은 시각 표시가 들어갑니다."></textarea>
+        </div>
+        <div class="stamps">
+          <h3>노트 속 시각 — 누르면 그 장면으로 이동</h3>
+          <div class="stamp-list" id="stampList"></div>
+        </div>
+      </section>
+
+      <section class="panel" role="tabpanel" id="panel-summary" aria-labelledby="tab-summary" tabindex="-1" hidden>
+        <div class="sum-lead">
+          <p>이번 강의 한 줄</p>
+          <strong>AI 이미지가 싸 보이는 건 빛에 방향과 온도가 없기 때문이다.</strong>
+        </div>
+        <ol class="sum-list" id="sumList"></ol>
+      </section>
+
+      <section class="panel" role="tabpanel" id="panel-toc" aria-labelledby="tab-toc" tabindex="-1" hidden>
+        <div class="toc-head"><strong>전체 강의</strong><span>3강 완료 · 1강 수강 중</span></div>
+        <ol class="toc" id="toc"></ol>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<!-- Materials modal -->
+<div class="modal" id="matModal">
+  <div class="modal-backdrop" id="matBackdrop"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="matTitle" aria-describedby="matSub" tabindex="-1">
+    <div class="grip" aria-hidden="true"></div>
+    <header class="sheet-head">
+      <div>
+        <p class="kicker">LIBRARY</p>
+        <h2 id="matTitle">강의 자료</h2>
+        <p class="sub" id="matSub">4강 · 빛과 색, 감정의 온도</p>
+      </div>
+      <button class="icon-btn" id="matClose" type="button" aria-label="강의 자료 닫기">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <div class="sheet-tools">
+      <div class="seg" role="group" aria-label="자료 범위">
+        <button type="button" data-scope="lesson" aria-pressed="true">이번 강의</button>
+        <button type="button" data-scope="all" aria-pressed="false">전체 강의</button>
+      </div>
+      <div class="search" id="searchBox">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>
+        <label class="sr-only" for="matSearch">자료 검색</label>
+        <input type="search" id="matSearch" placeholder="자료 이름, 프롬프트 내용으로 검색" autocomplete="off">
+        <button class="clear" id="searchClear" type="button" aria-label="검색어 지우기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+      </div>
+    </div>
+    <div class="type-tabs" id="typeTabs" role="group" aria-label="자료 종류"></div>
+    <div class="sheet-body">
+      <section class="lib-list" aria-label="자료 목록">
+        <p class="list-count" id="listCount" aria-live="polite"></p>
+        <div id="listWrap"></div>
+      </section>
+      <section class="lib-preview" id="preview" aria-label="자료 미리보기">
+        <button class="pv-back" id="pvBack" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+          자료 목록
+        </button>
+        <div id="pvContent"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(s, r){ return (r || document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var store = {
+    get: function(k, d){ try { var v = localStorage.getItem(k); return v === null ? d : v; } catch(e){ return d; } },
+    set: function(k, v){ try { localStorage.setItem(k, v); return true; } catch(e){ return false; } }
+  };
+  var TOTAL = 2270; // 37:50
+  function pad(n){ return String(n).padStart(2, '0'); }
+  function fmt(s){ s = Math.max(0, Math.round(s)); return pad(Math.floor(s / 60)) + ':' + pad(s % 60); }
+  function fmtKo(s){ s = Math.round(s); return Math.floor(s / 60) + '분 ' + (s % 60) + '초'; }
+
+  /* ── Toast ── */
+  var toastEl = $('#toast'), toastT;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(function(){ toastEl.classList.remove('show'); }, 2200);
+  }
+
+  /* ── Data ── */
+  var CH = [
+    { t:'왜 알아야 하나', s:0,    sum:'AI 이미지가 싸 보이는 가장 큰 이유는 빛에 방향과 의도가 없기 때문. 관객은 빛을 보지 않고 감정을 느낀다.' },
+    { t:'핵심 개념',     s:250,  sum:'키·필·백라이트, 하이키와 로우키, 색온도(K). 따뜻한 빛과 차가운 빛은 같은 얼굴을 다른 사람으로 만든다.' },
+    { t:'명작·AI 예시',  s:750,  sum:'명작의 단일 광원·실내 실용광 장면과, 같은 구도의 평평한 AI 결과물을 나란히 놓고 차이를 읽는다.' },
+    { t:'AI에 이렇게 시킨다', s:1455, sum:'광원의 위치·개수·색온도를 숫자로 지시한다. ‘cinematic lighting’ 대신 ‘warm 2700K key from camera left’.' },
+    { t:'과제',          s:2020, sum:'같은 장면을 2700K와 6500K 두 가지 온도로 만들고, 감정이 어떻게 달라졌는지 세 문장으로 적는다.' }
+  ];
+  var LESSONS = [
+    { no:'1강', t:'오퍼레이터에서 비전 디렉터로', d:'28:40', st:'done' },
+    { no:'2강', t:'감정을 먼저 설계한다', d:'34:15', st:'done' },
+    { no:'3강', t:'렌즈와 샷, 시선의 권력', d:'41:05', st:'done' },
+    { no:'4강', t:'빛과 색, 감정의 온도', d:'37:50', st:'current' },
+    { no:'5강', t:'미장센, 공간을 지배하기', d:'39:20', st:'todo' },
+    { no:'6강', t:'움직임과 시간', d:'36:45', st:'todo' },
+    { no:'7강', t:'소리와 침묵, 보이지 않는 것', d:'32:10', st:'todo' },
+    { no:'8강', t:'몽타주와 편집', d:'44:30', st:'todo' },
+    { no:'9강', t:'작가가 되는 법', d:'30:55', st:'todo' },
+    { no:'특강', t:'돈이 되는 기획', d:'52:00', st:'todo' }
+  ];
+
+  /* ── Player state ── */
+  var player = $('#player');
+  var t = parseInt(store.get('ainspire.b.pos', '862'), 10);
+  if (!(t >= 0 && t <= TOTAL)) t = 862;
+  var playing = false, tickTimer = null, speedIdx = 0;
+  var SPEEDS = [1, 1.25, 1.5, 0.75];
+
+  function curChapter(){ var i = 0; CH.forEach(function(c, k){ if (t >= c.s) i = k; }); return i; }
+
+  // chapter ticks
+  var rail = $('#rail');
+  CH.slice(1).forEach(function(c){
+    var d = document.createElement('span'); d.className = 'tick'; d.style.left = (c.s / TOTAL * 100) + '%'; rail.appendChild(d);
+  });
+
+  // chapters list
+  var chapEl = $('#chapters');
+  chapEl.innerHTML = CH.map(function(c, i){
+    var end = i < CH.length - 1 ? CH[i + 1].s : TOTAL;
+    var mins = Math.round((end - c.s) / 60);
+    return '<li><button class="ch" type="button" data-i="' + i + '">' +
+      '<span class="ch-top"><span class="ch-no" aria-hidden="true">' + pad(i + 1) + '</span><span class="ch-time">' + fmt(c.s) + '</span></span>' +
+      '<span class="ch-title">' + c.t + '</span>' +
+      '<span class="ch-time ch-time-m" style="display:none">' + fmt(c.s) + ' · ' + mins + '분</span>' +
+      '<span class="ch-bar" aria-hidden="true"><span></span></span>' +
+      '<span class="sr-only ch-sr"></span></button></li>';
+  }).join('');
+  chapEl.addEventListener('click', function(e){
+    var b = e.target.closest('.ch'); if (!b) return;
+    var c = CH[+b.dataset.i]; setTime(c.s); toast((+b.dataset.i + 1) + '. ' + c.t + ' 챕터로 이동');
+  });
+
+  // summary list
+  var sumEl = $('#sumList');
+  sumEl.innerHTML = CH.map(function(c, i){
+    return '<li class="sum-item" data-i="' + i + '"><button class="sum-time" type="button" data-s="' + c.s + '" aria-label="' + fmtKo(c.s) + '로 이동">' + fmt(c.s) + '</button>' +
+      '<h3>' + (i + 1) + '. ' + c.t + '</h3><p>' + c.sum + '</p></li>';
+  }).join('');
+  sumEl.addEventListener('click', function(e){ var b = e.target.closest('.sum-time'); if (b) setTime(+b.dataset.s); });
+
+  // toc
+  var tocEl = $('#toc');
+  var CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  function renderToc(){
+    var pct = Math.round(t / TOTAL * 100);
+    tocEl.innerHTML = LESSONS.map(function(l, i){
+      var stTxt = l.st === 'done' ? '완료' : l.st === 'current' ? pct + '% 시청' : '';
+      var srTxt = l.st === 'done' ? '완료' : l.st === 'current' ? '수강 중, ' + pct + '퍼센트' : '시작 전';
+      return (i === 9 ? '<li class="toc-divider" aria-hidden="true"></li>' : '') +
+        '<li><button class="toc-btn is-' + l.st + '" type="button" data-i="' + i + '"' + (l.st === 'current' ? ' aria-current="page" style="--p:' + pct + '"' : '') + '>' +
+        '<span class="toc-state" aria-hidden="true">' + (l.st === 'done' ? CHECK : '') + '</span>' +
+        '<span class="toc-name"><span class="toc-no">' + l.no + '</span><span class="toc-title">' + l.t + '</span></span>' +
+        '<span class="toc-meta">' + (stTxt ? '<b>' + stTxt + '</b>' : '') + l.d + '</span>' +
+        '<span class="sr-only">, ' + srTxt + '</span></button></li>';
+    }).join('');
+  }
+  tocEl.addEventListener('click', function(e){
+    var b = e.target.closest('.toc-btn'); if (!b) return;
+    var l = LESSONS[+b.dataset.i];
+    if (l.st === 'current') { toast('지금 보고 있는 강의입니다'); return; }
+    toast(l.no + ' ' + l.t + '(으)로 이동합니다 · 시안');
+  });
+
+  var trackFill = $('#trackFill'), thumb = $('#trackThumb'), track = $('#track');
+  var lastCh = -1, lastPctToc = -1;
+  function render(){
+    var pct = t / TOTAL * 100;
+    trackFill.style.width = pct + '%';
+    thumb.style.left = pct + '%';
+    $('#tNow').textContent = fmt(t);
+    $('#stampChip').textContent = fmt(t);
+    $('#resumeLabel').textContent = t > 0 ? fmt(t) + '부터 이어보기' : '처음부터 재생';
+    $('#savedPos').textContent = '시청 위치 자동 저장 · ' + fmt(t);
+    track.setAttribute('aria-valuenow', String(Math.round(t)));
+    track.setAttribute('aria-valuetext', fmtKo(t) + ' / 37분 50초, ' + CH[curChapter()].t);
+    var ci = curChapter();
+    $$('.ch', chapEl).forEach(function(b, i){
+      var start = CH[i].s, end = i < CH.length - 1 ? CH[i + 1].s : TOTAL;
+      var p = i < ci ? 100 : i === ci ? Math.round((t - start) / (end - start) * 100) : 0;
+      b.querySelector('.ch-bar span').style.width = p + '%';
+      if (ci !== lastCh) {
+        b.classList.toggle('is-done', i < ci);
+        b.classList.toggle('is-current', i === ci);
+        if (i === ci) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+        b.querySelector('.ch-no').innerHTML = i < ci ? CHECK : pad(i + 1);
+        b.querySelector('.ch-sr').textContent = i < ci ? ', 시청 완료' : i === ci ? ', 지금 시청 중' : '';
+      }
+    });
+    if (ci !== lastCh) {
+      $('#ctrlChapter').innerHTML = '· <b>' + CH[ci].t + '</b>';
+      $('#chStatus').textContent = '5개 중 ' + (ci + 1) + '번째 시청 중';
+      $$('.sum-item', sumEl).forEach(function(li, i){
+        li.classList.toggle('is-current', i === ci);
+        var h = li.querySelector('h3'), now = h.querySelector('.now');
+        if (i === ci && !now) h.insertAdjacentHTML('beforeend', '<span class="now">지금 여기</span>');
+        if (i !== ci && now) now.remove();
+      });
+      lastCh = ci;
+    }
+    var pt = Math.round(pct);
+    if (pt !== lastPctToc) { renderToc(); lastPctToc = pt; }
+  }
+  var saveT;
+  function setTime(v){
+    t = Math.max(0, Math.min(TOTAL, v));
+    render();
+    clearTimeout(saveT);
+    saveT = setTimeout(function(){ store.set('ainspire.b.pos', String(Math.round(t))); }, 300);
+  }
+  function setPlaying(p){
+    playing = p;
+    player.classList.toggle('is-playing', p);
+    $('#playBtn').setAttribute('aria-label', p ? '일시정지' : '재생');
+    $('#bigPlay').setAttribute('aria-label', p ? '일시정지' : '재생');
+    clearInterval(tickTimer);
+    if (p) tickTimer = setInterval(function(){
+      if (t >= TOTAL) { setPlaying(false); return; }
+      setTime(t + SPEEDS[speedIdx]);
+    }, 1000);
+  }
+  function toggle(){ setPlaying(!playing); }
+  $('#playBtn').addEventListener('click', toggle);
+  $('#bigPlay').addEventListener('click', toggle);
+  $('#back10').addEventListener('click', function(){ setTime(t - 10); flash('l', '−10초'); });
+  $('#speedBtn').addEventListener('click', function(){
+    speedIdx = (speedIdx + 1) % SPEEDS.length;
+    var s = SPEEDS[speedIdx], label = (s % 1 === 0 ? s.toFixed(1) : String(s)) + '×';
+    this.textContent = label; this.setAttribute('aria-label', '재생 속도 ' + label.replace('×', '배'));
+  });
+  $('#ccBtn').addEventListener('click', function(){
+    var on = this.getAttribute('aria-pressed') !== 'true';
+    this.setAttribute('aria-pressed', String(on)); player.classList.toggle('cc-on', on);
+  });
+  $('#fsBtn').addEventListener('click', function(){
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (player.requestFullscreen) player.requestFullscreen().catch(function(){ toast('전체 화면을 열 수 없습니다'); });
+    } catch(e){ toast('전체 화면을 열 수 없습니다'); }
+  });
+
+  var flashT = {};
+  function flash(side, txt){
+    var el = side === 'l' ? $('#flashL') : $('#flashR');
+    el.textContent = txt; el.classList.add('show');
+    clearTimeout(flashT[side]); flashT[side] = setTimeout(function(){ el.classList.remove('show'); }, 500);
+  }
+
+  // track interaction
+  function seekFromEvent(e){
+    var r = track.getBoundingClientRect();
+    var x = Math.max(0, Math.min(r.width, e.clientX - r.left));
+    setTime(x / r.width * TOTAL);
+  }
+  var dragging = false;
+  track.addEventListener('pointerdown', function(e){ dragging = true; try { track.setPointerCapture(e.pointerId); } catch(_){} seekFromEvent(e); });
+  track.addEventListener('pointermove', function(e){ if (dragging) seekFromEvent(e); });
+  track.addEventListener('pointerup', function(){ dragging = false; });
+  track.addEventListener('pointercancel', function(){ dragging = false; });
+  track.addEventListener('keydown', function(e){
+    var k = e.key;
+    if (k === 'ArrowLeft' || k === 'ArrowDown') { setTime(t - 5); flash('l', '−5초'); }
+    else if (k === 'ArrowRight' || k === 'ArrowUp') { setTime(t + 5); flash('r', '+5초'); }
+    else if (k === 'PageDown') setTime(t - 60);
+    else if (k === 'PageUp') setTime(t + 60);
+    else if (k === 'Home') setTime(0);
+    else if (k === 'End') setTime(TOTAL);
+    else return;
+    e.preventDefault();
+  });
+
+  /* ── Lesson nav ── */
+  function goNext(){ toast('다음 강의: 5강 미장센, 공간을 지배하기 · 시안에서는 이동하지 않습니다'); }
+  $('#nextLesson').addEventListener('click', goNext);
+  $('#prevLesson').addEventListener('click', function(){ toast('이전 강의: 3강 렌즈와 샷, 시선의 권력 · 시안'); });
+
+  /* ── Tabs ── */
+  var tabs = $$('.tab');
+  function selectTab(id, focus){
+    tabs.forEach(function(tb){
+      var on = tb.id === id;
+      tb.setAttribute('aria-selected', String(on));
+      tb.tabIndex = on ? 0 : -1;
+      $('#' + tb.getAttribute('aria-controls')).hidden = !on;
+      if (on && focus) tb.focus();
+    });
+    store.set('ainspire.b.tab', id);
+  }
+  tabs.forEach(function(tb, i){
+    tb.addEventListener('click', function(){ selectTab(tb.id); });
+    tb.addEventListener('keydown', function(e){
+      var n = null;
+      if (e.key === 'ArrowRight') n = (i + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') n = (i - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') n = 0;
+      else if (e.key === 'End') n = tabs.length - 1;
+      if (n !== null) { e.preventDefault(); selectTab(tabs[n].id, true); }
+    });
+  });
+  var savedTab = store.get('ainspire.b.tab', 'tab-notes');
+  if ($('#' + savedTab)) selectTab(savedTab);
+  $('#toTocBtn').addEventListener('click', function(){
+    selectTab('tab-toc');
+    var st = $('#study');
+    if (window.matchMedia('(max-width:1023px)').matches) st.scrollIntoView({ behavior:'smooth', block:'start' });
+    $('#tab-toc').focus({ preventScroll:true });
+  });
+
+  /* ── Notes ── */
+  var notes = $('#notes'), NOTE_KEY = 'ainspire.b.notes.l4';
+  var DEFAULT_NOTE = '[04:10] 색온도 = 감정의 온도. 따뜻하다고 행복한 게 아니다 — 맥락이 정한다.\n[12:30] 명작은 광원이 하나. AI 결과물은 사방에서 빛이 와서 평평하고 싸 보인다.\n\n할 일: 지난 작업 3컷 다시 보고 광원 방향 적어 보기';
+  notes.value = store.get(NOTE_KEY, DEFAULT_NOTE);
+  var saveState = $('#saveState'), saveText = $('#saveText'), noteT;
+  function setSave(state, txt){ saveState.className = 'save-state' + (state ? ' is-' + state : ''); saveText.textContent = txt; }
+  function saveNotes(){
+    var ok = store.set(NOTE_KEY, notes.value);
+    if (ok) { var d = new Date(); setSave('', '저장됨 · ' + pad(d.getHours()) + ':' + pad(d.getMinutes())); }
+    else setSave('error', '이 브라우저에서는 저장할 수 없어요');
+  }
+  notes.addEventListener('input', function(){
+    setSave('saving', '저장 중…');
+    clearTimeout(noteT); noteT = setTimeout(saveNotes, 500);
+    renderStamps();
+  });
+  $('#stampBtn').addEventListener('click', function(){
+    var v = notes.value, pos = typeof notes.selectionStart === 'number' ? notes.selectionStart : v.length;
+    if (document.activeElement !== notes && pos === 0 && v.length) pos = v.length;
+    var before = v.slice(0, pos), after = v.slice(pos);
+    var prefix = before.length && !/\n$/.test(before) ? '\n' : '';
+    var ins = prefix + '[' + fmt(t) + '] ';
+    notes.value = before + ins + after;
+    var caret = before.length + ins.length;
+    notes.focus();
+    try { notes.setSelectionRange(caret, caret); } catch(e){}
+    notes.dispatchEvent(new Event('input'));
+  });
+  var stampList = $('#stampList');
+  function renderStamps(){
+    var re = /\[(\d{1,2}):(\d{2})\]\s*([^\n\[]*)/g, m, seen = {}, arr = [];
+    while ((m = re.exec(notes.value))) {
+      var s = (+m[1]) * 60 + (+m[2]);
+      if (s > TOTAL || seen[s]) continue; seen[s] = 1;
+      arr.push({ s:s, txt:m[3].trim() });
+    }
+    arr.sort(function(a, b){ return a.s - b.s; });
+    if (!arr.length) { stampList.innerHTML = '<p class="empty">아직 시각 메모가 없어요.</p>'; return; }
+    stampList.innerHTML = arr.map(function(a){
+      var esc = a.txt.replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; });
+      return '<button class="stamp" type="button" data-s="' + a.s + '" aria-label="' + fmtKo(a.s) + '로 이동' + (esc ? ': ' + esc : '') + '">' + fmt(a.s) + (esc ? '<em aria-hidden="true">' + esc + '</em>' : '') + '</button>';
+    }).join('');
+  }
+  stampList.addEventListener('click', function(e){
+    var b = e.target.closest('.stamp'); if (!b) return;
+    setTime(+b.dataset.s); toast(fmt(+b.dataset.s) + ' 장면으로 이동');
+  });
+  renderStamps();
+
+  /* ── Materials ── */
+  var TYPES = {
+    pdf:{ label:'교안 PDF', icon:'<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>' },
+    slide:{ label:'슬라이드', icon:'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/>' },
+    prompt:{ label:'프롬프트', icon:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9.5l3 2.5-3 2.5M12.5 15H17"/>' },
+    assignment:{ label:'과제', icon:'<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8 12.5l2.8 2.8L16 9.5"/>' },
+    ref:{ label:'레퍼런스', icon:'<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>' }
+  };
+  function ticon(type, size){
+    return '<span class="ticon t-' + type + '" aria-hidden="true"><svg width="' + (size || 20) + '" height="' + (size || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + TYPES[type].icon + '</svg></span>';
+  }
+  var I_OPEN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+  var I_DOWN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
+  var I_COPY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>';
+  var I_CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+  var ITEMS = [
+    { id:'l4-pdf', lesson:4, type:'pdf', title:'4강 교안 — 빛과 색, 감정의 온도', meta:'PDF · 24p · 3.2MB', pages:24 },
+    { id:'l4-slide', lesson:4, type:'slide', title:'4강 슬라이드', meta:'HTML · 42장', pages:42 },
+    { id:'l4-prompt', lesson:4, type:'prompt', title:'조명 프롬프트 12선', meta:'프롬프트 · 12개',
+      prompts:[
+        { name:'01 · 로우키 단일 실용광', text:'cinematic portrait, low-key lighting, single practical lamp, warm 2700K key, cool fill, film grain, 35mm --ar 16:9' },
+        { name:'02 · 창가 자연광 + 텅스텐', text:'moody interior, single window light from camera right, cool 5600K daylight, warm tungsten practical in background, deep shadows, light haze, 35mm --ar 16:9' },
+        { name:'03 · 골든아워 역광', text:'golden hour backlight, rim light on hair, warm 3200K, subtle lens flare, soft bounce fill, shallow depth of field, 50mm --ar 16:9' },
+        { name:'04 · 밤거리 네온 대비', text:'night street, neon practicals, teal and orange contrast, wet asphalt reflections, low-key, high contrast, anamorphic --ar 2.39:1' }
+      ] },
+    { id:'l4-cheat', lesson:4, type:'pdf', title:'색 온도 치트시트', meta:'PDF · 2p · 480KB', pages:2, cheat:true },
+    { id:'l4-hw', lesson:4, type:'assignment', title:'과제: 같은 장면 두 가지 온도로 만들기', meta:'과제 · 마감 11월 4일' },
+    { id:'l4-ref', lesson:4, type:'ref', title:'레퍼런스: 명작 조명 장면 모음', meta:'링크 · 18장면' },
+    { id:'l4-prompt2', lesson:4, type:'prompt', title:'색 대비 프롬프트 — 틸 & 오렌지', meta:'프롬프트 · 1개',
+      prompts:[{ name:'틸 & 오렌지 기본형', text:'two characters at a diner booth, teal ambient night through window, warm orange practical over table, skin tones protected, soft contrast, 40mm --ar 16:9' }] },
+    { id:'l3-pdf', lesson:3, type:'pdf', title:'3강 교안 — 렌즈와 샷, 시선의 권력', meta:'PDF · 28p · 3.8MB', pages:28 },
+    { id:'l3-prompt', lesson:3, type:'prompt', title:'렌즈별 프롬프트 템플릿', meta:'프롬프트 · 6개',
+      prompts:[{ name:'85mm 클로즈업', text:'medium close-up, 85mm lens, shallow depth of field, eye-level, subject looking off-frame left, soft background bokeh --ar 16:9' },
+               { name:'로우앵글 광각', text:'low angle wide shot, 24mm lens, subject towering over camera, strong perspective lines, overcast sky --ar 2.39:1' }] },
+    { id:'l3-ref', lesson:3, type:'ref', title:'레퍼런스: 시선의 권력 — 앵글 장면 모음', meta:'링크 · 14장면' },
+    { id:'l5-pdf', lesson:5, type:'pdf', title:'5강 교안 — 미장센, 공간을 지배하기', meta:'PDF · 26p · 3.5MB', pages:26 },
+    { id:'l5-slide', lesson:5, type:'slide', title:'5강 슬라이드', meta:'HTML · 38장', pages:38 },
+    { id:'l5-hw', lesson:5, type:'assignment', title:'과제: 한 공간, 세 가지 미장센', meta:'과제 · 공개 예정' }
+  ];
+  var LESSON_NAMES = { 3:'3강 렌즈와 샷, 시선의 권력', 4:'4강 빛과 색, 감정의 온도', 5:'5강 미장센, 공간을 지배하기' };
+  $('#matCount').textContent = ITEMS.filter(function(i){ return i.lesson === 4; }).length;
+
+  var mState = { scope:'lesson', type:'all', q:'', sel:'l4-pdf', page:1 };
+  var modal = $('#matModal'), sheet = $('#sheet'), opener = null, app = $('#app');
+  var mobileMQ = window.matchMedia('(max-width:639px)');
+
+  function matches(it){
+    if (mState.scope === 'lesson' && it.lesson !== 4) return false;
+    if (mState.type !== 'all' && it.type !== mState.type) return false;
+    if (mState.q) {
+      var hay = (it.title + ' ' + it.meta + ' ' + TYPES[it.type].label + ' ' + it.lesson + '강 ' + (it.prompts ? it.prompts.map(function(p){ return p.name + ' ' + p.text; }).join(' ') : '')).toLowerCase();
+      var terms = mState.q.toLowerCase().split(/\s+/).filter(Boolean);
+      for (var i = 0; i < terms.length; i++) if (hay.indexOf(terms[i]) === -1) return false;
+    }
+    return true;
+  }
+  function renderTypeTabs(){
+    var base = ITEMS.filter(function(it){ return mState.scope === 'all' || it.lesson === 4; });
+    var keys = ['all', 'pdf', 'slide', 'prompt', 'assignment', 'ref'];
+    $('#typeTabs').innerHTML = keys.map(function(k){
+      var n = k === 'all' ? base.length : base.filter(function(it){ return it.type === k; }).length;
+      return '<button class="type-tab" type="button" data-type="' + k + '" aria-pressed="' + (mState.type === k) + '">' + (k === 'all' ? '전체' : TYPES[k].label) + ' <span class="n">' + n + '</span></button>';
+    }).join('');
+  }
+  function itemRow(it){
+    var acts = '<button class="act" type="button" data-act="open" data-id="' + it.id + '" aria-label="' + it.title + ' 열기">' + I_OPEN + '<span class="lbl">열기</span></button>';
+    if (it.type === 'prompt') acts += '<button class="act" type="button" data-act="copy" data-id="' + it.id + '" aria-label="' + it.title + ' 프롬프트 복사">' + I_COPY + '<span class="lbl">복사</span></button>';
+    else if (it.type !== 'ref') acts += '<button class="act" type="button" data-act="download" data-id="' + it.id + '" aria-label="' + it.title + ' 다운로드">' + I_DOWN + '<span class="lbl">다운로드</span></button>';
+    return '<li class="item' + (it.id === mState.sel ? ' is-selected' : '') + '" data-id="' + it.id + '">' +
+      '<button class="item-main" type="button" data-act="select" data-id="' + it.id + '"' + (it.id === mState.sel ? ' aria-current="true"' : '') + '>' + ticon(it.type) +
+      '<span class="item-text"><span class="item-title">' + it.title + '</span>' +
+      '<span class="item-meta"><span>' + it.meta + '</span><span class="ltag' + (it.lesson === 4 ? ' cur' : '') + '">' + it.lesson + '강</span></span></span></button>' +
+      '<span class="item-actions">' + acts + '</span></li>';
+  }
+  function renderList(){
+    var list = ITEMS.filter(matches);
+    $('#listCount').textContent = (mState.q ? '‘' + mState.q + '’ 검색 결과 ' : '') + list.length + '개 자료';
+    var wrap = $('#listWrap');
+    if (!list.length) {
+      wrap.innerHTML = '<div class="no-result"><strong>찾는 자료가 없어요</strong>다른 검색어를 쓰거나 ‘전체 강의’로 범위를 넓혀 보세요.</div>';
+    } else if (mState.scope === 'all') {
+      var html = '';
+      [4, 3, 5].forEach(function(l){
+        var g = list.filter(function(it){ return it.lesson === l; });
+        if (g.length) html += '<p class="list-group">' + LESSON_NAMES[l] + (l === 4 ? ' · 지금 강의' : '') + '</p><ul class="items">' + g.map(itemRow).join('') + '</ul>';
+      });
+      wrap.innerHTML = html;
+    } else {
+      wrap.innerHTML = '<ul class="items">' + list.map(itemRow).join('') + '</ul>';
+    }
+    if (!mobileMQ.matches && list.length && !list.some(function(it){ return it.id === mState.sel; })) {
+      mState.sel = list[0].id; mState.page = 1; renderList(); return;
+    }
+    renderPreview();
+  }
+  function lines(ws){ return ws.map(function(w){ return '<div class="pl" style="width:' + w + '%"></div>'; }).join(''); }
+  function escapeHtml(s){ return s.replace(/[&<>]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;' }[c]; }); }
+  function promptHtml(text){ return escapeHtml(text).replace(/(--\w+\s[\d.:]+)/g, '<span class="flag">$1</span>'); }
+  function renderPreview(){
+    var it = ITEMS.filter(function(i){ return i.id === mState.sel; })[0];
+    var box = $('#pvContent');
+    if (!it || !matches(it)) {
+      if (!mobileMQ.matches) { box.innerHTML = '<div class="no-result"><strong>미리볼 자료를 고르세요</strong>왼쪽 목록에서 자료를 누르면 여기에 보여요.</div>'; }
+      return;
+    }
+    var primary = it.type === 'prompt'
+      ? '<button class="btn btn-primary" type="button" data-act="copy" data-id="' + it.id + '">' + I_COPY + '전체 복사</button>'
+      : '<button class="btn btn-primary" type="button" data-act="open" data-id="' + it.id + '">' + I_OPEN + (it.type === 'ref' ? '새 탭에서 열기' : '열기') + '</button>';
+    var secondary = it.type === 'ref' ? '' : '<button class="btn btn-line" type="button" data-act="download" data-id="' + it.id + '">' + I_DOWN + '다운로드</button>';
+    var head = '<div class="pv-head"><div class="pv-id">' + ticon(it.type, 22) + '<div><p class="pv-kind">' + TYPES[it.type].label + ' · ' + LESSON_NAMES[it.lesson] + '</p>' +
+      '<h3 class="pv-title" id="pvTitle" tabindex="-1">' + it.title + '</h3><p class="pv-meta">' + it.meta + '</p></div></div>' +
+      '<div class="pv-actions">' + primary + secondary + '</div></div>';
+    var body = '';
+    if (it.type === 'pdf') {
+      var p = mState.page;
+      var inner;
+      if (it.cheat) {
+        inner = '<div class="pg-top"><span>AInspire · 4강</span><span>CHEAT SHEET</span></div><p class="pg-h">색 온도 치트시트</p>' +
+          '<div class="fig"><span>1800K 촛불</span><span>6500K 흐린 낮</span></div><div style="height:12px"></div>' + lines([92, 80, 86]) +
+          '<div class="k-row"><div style="background:#f2a65a"></div><div style="background:#f6d2a0"></div><div style="background:#eef0f2"></div><div style="background:#9fbbe0"></div></div>' + lines([70, 88, 60]);
+      } else {
+        inner = '<div class="pg-top"><span>AInspire · ' + it.lesson + '강 교안</span><span>' + p + '</span></div>' +
+          (p === 1 ? '<p class="pg-q">Q. AI 이미지는 왜 싸 보이나?</p><p class="pg-h">' + it.title.replace(/^\d강 교안 — /, '') + '</p>' : '<p class="pg-h">' + (p === 2 ? '왜 알아야 하나' : '핵심 개념 ' + (p - 2)) + '</p>') +
+          lines([96, 90, 94, 72]) + '<div class="fig" style="height:20%"></div><div style="height:6px"></div>' + lines([88, 94, 60, 92, 80]);
+      }
+      body = '<div class="page" role="img" aria-label="' + it.title + ' ' + p + '페이지 미리보기">' + inner + '</div>' +
+        '<div class="pg-nav"><button type="button" data-act="pg" data-d="-1" aria-label="이전 페이지"' + (p <= 1 ? ' disabled' : '') + '><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>' +
+        '<span aria-live="polite">' + p + ' / ' + it.pages + '쪽</span>' +
+        '<button type="button" data-act="pg" data-d="1" aria-label="다음 페이지"' + (p >= it.pages ? ' disabled' : '') + '><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>';
+    } else if (it.type === 'slide') {
+      body = '<div class="slide-mock" role="img" aria-label="슬라이드 표지 미리보기"><small>AINSPIRE · LESSON 0' + it.lesson + '</small><strong>' + LESSON_NAMES[it.lesson].replace(/^\d강 /, '') + '</strong></div>' +
+        '<div class="thumbs" aria-hidden="true"><div style="background:linear-gradient(135deg,#f6d6a8,#f2a65a)"></div><div style="background:linear-gradient(135deg,#dfe7f3,#7aa2d6)"></div><div style="background:linear-gradient(135deg,#2b1a10,#c27a3a)"></div><div style="background:linear-gradient(135deg,#efeafd,#b9a5ff)"></div></div>' +
+        '<p class="more-note">전체 ' + it.pages + '장 · 브라우저에서 바로 넘겨 볼 수 있어요</p>';
+    } else if (it.type === 'prompt') {
+      body = it.prompts.map(function(pr, i){
+        return '<div class="prompt"><div class="prompt-head"><span>' + pr.name + '</span><button class="act" type="button" data-act="copy-one" data-id="' + it.id + '" data-i="' + i + '" aria-label="' + pr.name + ' 프롬프트 복사">' + I_COPY + '<span class="lbl">복사</span></button></div>' +
+          '<pre>' + promptHtml(pr.text) + '</pre></div>';
+      }).join('') + (it.id === 'l4-prompt' ? '<p class="more-note">12개 중 4개 미리보기 · 나머지는 ‘열기’에서</p>' : '');
+    } else if (it.type === 'assignment') {
+      body = it.lesson === 4
+        ? '<div class="task"><span class="due">마감 11월 4일 (화) 23:59</span><h4>같은 장면, 두 가지 온도</h4><ol><li>일상적인 장면 하나를 정한다 (예: 식탁에 혼자 앉은 사람).</li><li>2700K 따뜻한 키라이트 버전과 6500K 차가운 키라이트 버전을 만든다.</li><li>나머지 조건(구도·인물·소품)은 똑같이 유지한다.</li><li>두 장면의 감정 차이를 세 문장으로 적는다.</li></ol><p class="fmt">제출 형식: 이미지 2장 + 사용한 프롬프트 + 세 문장 메모</p></div>'
+        : '<div class="task"><span class="due">5강 공개 후 열림</span><h4>한 공간, 세 가지 미장센</h4><ol><li>같은 방을 세 가지 배치로 연출한다.</li><li>인물의 위치와 소품만 바꾸고 조명은 고정한다.</li></ol><p class="fmt">5강 수강 후 자세한 안내가 열립니다.</p></div>';
+    } else if (it.type === 'ref') {
+      var sw = [['#2b1a10', '#c27a3a', '로우키 · 단일 실용광'], ['#0d1420', '#4f78a8', '푸른 새벽 · 차가운 앰비언트'], ['#3a2412', '#f2a65a', '골든아워 역광'], ['#101a1a', '#2f8a86', '틸 & 오렌지 야경'], ['#1c1410', '#8a5a3a', '촛불 한 개, 1800K'], ['#e9e4d8', '#9fbbe0', '하이키 · 흐린 낮']];
+      body = '<div class="refs">' + sw.map(function(s, i){
+        return '<div class="ref-card"><div class="sw" style="background:linear-gradient(110deg,' + s[0] + ',' + s[1] + ')"></div><p><b>장면 ' + pad(i + 1) + '</b>' + s[2] + '</p></div>';
+      }).join('') + '</div><p class="more-note">18장면 중 6개 미리보기</p>';
+    }
+    box.innerHTML = head + '<div class="pv-body">' + body + '</div>';
+  }
+
+  function copyText(text, btn){
+    function done(ok){
+      if (!btn) { toast(ok ? '프롬프트를 복사했어요' : '복사하지 못했어요. 직접 선택해 복사해 주세요'); return; }
+      if (!ok) { toast('복사하지 못했어요. 직접 선택해 복사해 주세요'); return; }
+      var lbl = btn.querySelector('.lbl'), old = btn.innerHTML;
+      btn.classList.add('is-done');
+      btn.innerHTML = I_CHECK + (lbl ? '<span class="lbl">복사됨</span>' : '복사됨');
+      setTimeout(function(){ btn.classList.remove('is-done'); btn.innerHTML = old; }, 1600);
+      toast('프롬프트를 복사했어요');
+    }
+    function fallback(){
+      try {
+        var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.opacity = '0'; sheet.appendChild(ta); ta.select();
+        var ok = document.execCommand('copy'); sheet.removeChild(ta); done(ok);
+      } catch(e){ done(false); }
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ done(true); }, fallback);
+      else fallback();
+    } catch(e){ fallback(); }
+  }
+
+  function selectItem(id, fromKeyboard){
+    mState.sel = id; mState.page = 1;
+    renderList();
+    if (mobileMQ.matches) {
+      sheet.classList.add('show-preview');
+      $('#preview').scrollTop = 0;
+      var h = $('#pvBack'); if (h) h.focus();
+    } else if (fromKeyboard) {
+      var b = $('.item-main[data-id="' + id + '"]'); if (b) b.focus();
+    }
+  }
+
+  sheet.addEventListener('click', function(e){
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var act = b.dataset.act, it = ITEMS.filter(function(i){ return i.id === b.dataset.id; })[0];
+    if (act === 'select') selectItem(it.id, true);
+    else if (act === 'open') toast('‘' + it.title + '’ 열기 · 시안');
+    else if (act === 'download') toast('‘' + it.title + '’ 다운로드를 시작합니다 · 시안');
+    else if (act === 'copy') copyText(it.prompts.map(function(p){ return p.text; }).join('\n\n'), b.classList.contains('act') ? b : null);
+    else if (act === 'copy-one') copyText(it.prompts[+b.dataset.i].text, b);
+    else if (act === 'pg') {
+      var cur = ITEMS.filter(function(i){ return i.id === mState.sel; })[0];
+      mState.page = Math.max(1, Math.min(cur.pages, mState.page + (+b.dataset.d)));
+      renderPreview();
+      var nb = $('.pg-nav [data-d="' + b.dataset.d + '"]'); if (nb && !nb.disabled) nb.focus(); else { var ob = $('.pg-nav button:not([disabled])'); if (ob) ob.focus(); }
+    }
+  });
+  $('#typeTabs').addEventListener('click', function(e){
+    var b = e.target.closest('.type-tab'); if (!b) return;
+    mState.type = b.dataset.type; renderTypeTabs(); renderList();
+    var nb = $('.type-tab[data-type="' + mState.type + '"]'); if (nb) nb.focus();
+  });
+  $$('.seg button').forEach(function(b){
+    b.addEventListener('click', function(){
+      mState.scope = b.dataset.scope;
+      $$('.seg button').forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); });
+      $('#matSub').textContent = mState.scope === 'lesson' ? '4강 · 빛과 색, 감정의 온도' : '5기 기획 강의 · 공개된 모든 강의';
+      renderTypeTabs(); renderList();
+    });
+  });
+  var searchInput = $('#matSearch'), searchBox = $('#searchBox');
+  searchInput.addEventListener('input', function(){
+    mState.q = searchInput.value.trim();
+    searchBox.classList.toggle('has-value', !!searchInput.value);
+    renderList();
+  });
+  $('#searchClear').addEventListener('click', function(){
+    searchInput.value = ''; mState.q = ''; searchBox.classList.remove('has-value'); renderList(); searchInput.focus();
+  });
+  $('#pvBack').addEventListener('click', function(){
+    sheet.classList.remove('show-preview');
+    var b = $('.item-main[data-id="' + mState.sel + '"]'); if (b) b.focus();
+  });
+  mobileMQ.addEventListener && mobileMQ.addEventListener('change', function(){ sheet.classList.remove('show-preview'); renderList(); });
+
+  function openModal(){
+    opener = document.activeElement;
+    modal.classList.add('is-open');
+    renderTypeTabs(); renderList();
+    app.setAttribute('aria-hidden', 'true');
+    if ('inert' in app) app.inert = true;
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(function(){
+      modal.classList.add('is-visible');
+      if (mobileMQ.matches) sheet.focus(); else searchInput.focus();
+    });
+    if (playing) setPlaying(false);
+  }
+  function closeModal(){
+    modal.classList.remove('is-visible');
+    sheet.classList.remove('show-preview');
+    app.removeAttribute('aria-hidden');
+    if ('inert' in app) app.inert = false;
+    document.body.style.overflow = '';
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(function(){ modal.classList.remove('is-open'); }, reduced ? 0 : 240);
+    if (opener && opener.focus) opener.focus();
+  }
+  $('#openMaterials').addEventListener('click', openModal);
+  $('#matClose').addEventListener('click', closeModal);
+  $('#matBackdrop').addEventListener('click', closeModal);
+  modal.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') { e.preventDefault(); closeModal(); return; }
+    if (e.key !== 'Tab') return;
+    var f = $$('button,input,textarea,[href],[tabindex]:not([tabindex="-1"])', sheet).filter(function(el){ return !el.disabled && el.offsetParent !== null; });
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === sheet)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+
+  /* ── Global shortcuts ── */
+  document.addEventListener('keydown', function(e){
+    if (modal.classList.contains('is-open')) return;
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    var tg = e.target;
+    if (tg && (/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName) || tg.isContentEditable)) return;
+    var interactive = tg && tg.closest && tg.closest('button,a,[role="tab"],[role="slider"]');
+    if (e.key === ' ' || e.code === 'Space') {
+      if (interactive) return;
+      e.preventDefault(); toggle();
+    } else if (e.code === 'KeyK') { e.preventDefault(); toggle(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      if (tg && tg.closest && tg.closest('[role="tab"],[role="slider"]')) return;
+      e.preventDefault();
+      if (e.key === 'ArrowLeft') { setTime(t - 5); flash('l', '−5초'); } else { setTime(t + 5); flash('r', '+5초'); }
+    } else if (e.code === 'KeyN') { e.preventDefault(); goNext(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
