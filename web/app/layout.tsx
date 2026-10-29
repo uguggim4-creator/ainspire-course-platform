@@ -1,8 +1,24 @@
 import type { Metadata } from 'next';
+import localFont from 'next/font/local';
 import Link from 'next/link';
 import { getSession } from '@/lib/session';
 import { logout } from './login/actions';
 import './globals.css';
+
+// Preloaded from <head> and served from /_next/static with immutable caching.
+// display: 'block' hides text for the brief load instead of flashing a
+// fallback font, so pages open already in Paperlogy.
+const paperlogy = localFont({
+  src: [
+    { path: './fonts/Paperlogy-4Regular.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/Paperlogy-7Bold.woff2', weight: '700', style: 'normal' },
+    { path: './fonts/Paperlogy-8ExtraBold.woff2', weight: '800', style: 'normal' },
+  ],
+  display: 'block',
+  preload: true,
+  variable: '--font-paperlogy',
+  fallback: ['Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'sans-serif'],
+});
 
 export const metadata: Metadata = {
   title: { default: 'AInspire 강의', template: '%s · AInspire' },
@@ -12,7 +28,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const session = await getSession();
   return (
-    <html lang="ko">
+    <html lang="ko" className={paperlogy.variable}>
       <body>
         <header className="site-header">
           <div className="wrap">

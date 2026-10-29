@@ -1,6 +1,4 @@
-@font-face { font-family: 'Paperlogy'; src: url('/fonts/Paperlogy-4Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'Paperlogy'; src: url('/fonts/Paperlogy-7Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
-@font-face { font-family: 'Paperlogy'; src: url('/fonts/Paperlogy-8ExtraBold.woff2') format('woff2'); font-weight: 800; font-display: swap; }
+/* Paperlogy is loaded and preloaded by next/font in app/layout.tsx (--font-paperlogy). */
 
 /* A안 Focus Theater palette (design-variations-20261028, data-theme="a"). */
 :root {
@@ -35,7 +33,7 @@ html, body { margin: 0; padding: 0; }
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: 'Paperlogy', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-family: var(--font-paperlogy), 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   line-height: 1.7;
   word-break: keep-all;
   min-height: 100vh;
