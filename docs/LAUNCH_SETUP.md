@@ -2,9 +2,11 @@
 
 값은 모두 `web/.env.local`에만 넣는다(GitHub에 올라가지 않음). 채팅에는 붙여 넣지 않는다.
 
-## 1. 5기 전용 Supabase 프로젝트 — 사용자
+## 1. Supabase — 완료 (2026-10-29)
 
-4기 자료실·주문메일이 쓰는 프로젝트와 **다른 새 프로젝트**를 만든다.
+추가 비용을 피하려고 사용자 결정으로 **기존 ainspire 조직의 `imweb-order-mail` 프로젝트(서울)를 같이 쓴다.** 5기 표는 모두 `gen5_` 접두어로 분리(기존 표 변경 없음). `schema.sql` 실행 완료, `web/.env.local`에 URL·키 반영 완료.
+
+(아래는 원래 안내, 참고용)
 
 1. https://supabase.com/dashboard → New project. 이름 예: `ainspire-5gi`, 지역 **Seoul (ap-northeast-2)**.
 2. 왼쪽 **SQL Editor** → `supabase/schema.sql` 내용을 붙여 넣고 Run.
@@ -12,7 +14,11 @@
    - `SUPABASE_URL` = Project URL
    - `SUPABASE_SERVICE_ROLE_KEY` = `service_role` 키(공개용 anon 키 아님)
 
-## 2. 아임웹 개발자센터 앱 — 사용자
+## 2. 아임웹 개발자센터 앱 — 앱 생성·주소·권한 완료 (2026-10-29)
+
+앱 "AInspire 5기 강의실" 생성, 서비스 URL·Redirect URI 저장, 권한(사이트 정보 읽기·쓰기, 회원 읽기, 주문 읽기) 저장, `IMWEB_CLIENT_ID` 반영 완료. 남은 것: **클라이언트 시크릿**을 사용자가 앱 정보 → 클라이언트 시크릿 "보기"에서 복사해 `IMWEB_CLIENT_SECRET`에 넣기. 사이트 코드는 4단계 첫 테스트 연동 때 화면에 표시된다.
+
+(아래는 원래 안내, 참고용)
 
 1. https://developers.imweb.me 에 사이트 소유자 계정으로 로그인 → 앱 만들기.
 2. 권한(Scope): **회원 정보 읽기**, **사이트 정보 읽기·쓰기**, **주문 읽기**.

@@ -6,7 +6,7 @@ import { rest } from './supabase';
  * OAuth 2.0 guide: authorize → code → token, refresh with refreshToken, and the
  * site must be marked "연동완료" before any other API works.
  *
- * Tokens live only in the 5기 Supabase project (table imweb_tokens), keyed by
+ * Tokens live only in the 5기 Supabase project (table gen5_imweb_tokens), keyed by
  * IMWEB_SITE_CODE. Nothing token-like is logged.
  */
 
@@ -82,7 +82,7 @@ export async function completeConnection(code: string): Promise<void> {
   if (info?.data?.siteCode !== env('IMWEB_SITE_CODE')) throw new Error('imweb_site_mismatch');
   const unitCode = process.env.IMWEB_UNIT_CODE?.trim() || info.data.unitList?.[0]?.unitCode || null;
 
-  await rest('imweb_tokens?on_conflict=site_code', {
+  await rest('gen5_imweb_tokens?on_conflict=site_code', {
     method: 'POST',
     prefer: 'resolution=merge-duplicates',
     body: { site_code: env('IMWEB_SITE_CODE'), access_token: tokens.accessToken, refresh_token: tokens.refreshToken, unit_code: unitCode, updated_at: new Date().toISOString() },
@@ -90,7 +90,7 @@ export async function completeConnection(code: string): Promise<void> {
 }
 
 async function loadTokens(): Promise<TokenRow> {
-  const rows = await rest<TokenRow[]>(`imweb_tokens?site_code=eq.${encodeURIComponent(env('IMWEB_SITE_CODE'))}&select=access_token,refresh_token,unit_code`);
+  const rows = await rest<TokenRow[]>(`gen5_imweb_tokens?site_code=eq.${encodeURIComponent(env('IMWEB_SITE_CODE'))}&select=access_token,refresh_token,unit_code`);
   if (!rows[0]) throw new Error('imweb_not_connected');
   return rows[0];
 }
@@ -101,7 +101,7 @@ async function refresh(current: TokenRow): Promise<TokenRow> {
     grantType: 'refresh_token', clientId: env('IMWEB_CLIENT_ID'), clientSecret: env('IMWEB_CLIENT_SECRET'), refreshToken: current.refresh_token,
   });
   const updated = await rest<TokenRow[]>(
-    `imweb_tokens?site_code=eq.${encodeURIComponent(env('IMWEB_SITE_CODE'))}&refresh_token=eq.${encodeURIComponent(current.refresh_token)}`,
+    `gen5_imweb_tokens?site_code=eq.${encodeURIComponent(env('IMWEB_SITE_CODE'))}&refresh_token=eq.${encodeURIComponent(current.refresh_token)}`,
     { method: 'PATCH', prefer: 'return=representation', body: { access_token: tokens.accessToken, refresh_token: tokens.refreshToken, updated_at: new Date().toISOString() } },
   );
   return updated[0] ?? loadTokens();

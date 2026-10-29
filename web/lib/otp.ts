@@ -36,30 +36,30 @@ type ChallengeRow = { phone: string; code_hash: string; expires_at: string; atte
 /** Shared store in the 5기 Supabase project; used whenever it is configured. */
 const supabaseStore: OtpStore = {
   async getChallenge(id) {
-    const rows = await rest<ChallengeRow[]>(`otp_challenges?id=eq.${encodeURIComponent(id)}&select=phone,code_hash,expires_at,attempts`);
+    const rows = await rest<ChallengeRow[]>(`gen5_otp_challenges?id=eq.${encodeURIComponent(id)}&select=phone,code_hash,expires_at,attempts`);
     const row = rows[0];
     return row && { phone: row.phone, codeHash: row.code_hash, expiresAt: Date.parse(row.expires_at), attempts: row.attempts };
   },
   async setChallenge(id, challenge) {
-    await rest('otp_challenges?on_conflict=id', {
+    await rest('gen5_otp_challenges?on_conflict=id', {
       method: 'POST',
       prefer: 'resolution=merge-duplicates',
       body: { id, phone: challenge.phone, code_hash: challenge.codeHash, expires_at: new Date(challenge.expiresAt).toISOString(), attempts: challenge.attempts },
     });
   },
   async deleteChallenge(id) {
-    await rest(`otp_challenges?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
+    await rest(`gen5_otp_challenges?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
   },
   async recentSends(phone, now) {
     const since = new Date(now - 60 * 60 * 1000).toISOString();
-    const rows = await rest<{ sent_at: string }[]>(`otp_sends?phone=eq.${phone}&sent_at=gte.${encodeURIComponent(since)}&select=sent_at&order=sent_at.asc`);
+    const rows = await rest<{ sent_at: string }[]>(`gen5_otp_sends?phone=eq.${phone}&sent_at=gte.${encodeURIComponent(since)}&select=sent_at&order=sent_at.asc`);
     return rows.map((row) => Date.parse(row.sent_at));
   },
   async recordSend(phone, now) {
-    await rest('otp_sends', { method: 'POST', body: { phone, sent_at: new Date(now).toISOString() } });
+    await rest('gen5_otp_sends', { method: 'POST', body: { phone, sent_at: new Date(now).toISOString() } });
     // Housekeeping: drop expired challenges and old send rows.
-    await rest(`otp_challenges?expires_at=lt.${encodeURIComponent(new Date(now).toISOString())}`, { method: 'DELETE' });
-    await rest(`otp_sends?sent_at=lt.${encodeURIComponent(new Date(now - 24 * 60 * 60 * 1000).toISOString())}`, { method: 'DELETE' });
+    await rest(`gen5_otp_challenges?expires_at=lt.${encodeURIComponent(new Date(now).toISOString())}`, { method: 'DELETE' });
+    await rest(`gen5_otp_sends?sent_at=lt.${encodeURIComponent(new Date(now - 24 * 60 * 60 * 1000).toISOString())}`, { method: 'DELETE' });
   },
 };
 
