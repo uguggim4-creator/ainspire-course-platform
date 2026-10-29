@@ -60,3 +60,18 @@ alter table public.gen5_notices enable row level security;
 revoke all on public.gen5_access_starts, public.gen5_notices from anon, authenticated;
 grant select, insert, update, delete on public.gen5_access_starts, public.gen5_notices to service_role;
 grant usage, select on sequence public.gen5_notices_id_seq to service_role;
+
+-- 2026-10-29: 이어서 보기 — last playback position per member and lesson.
+create table if not exists public.gen5_watch_progress (
+  user_id text not null,
+  lesson_id text not null,
+  position_seconds numeric not null check (position_seconds >= 0),
+  duration_seconds numeric not null check (duration_seconds > 0),
+  updated_at timestamptz not null default now(),
+  primary key (user_id, lesson_id)
+);
+create index if not exists gen5_watch_progress_recent_idx on public.gen5_watch_progress (user_id, updated_at desc);
+
+alter table public.gen5_watch_progress enable row level security;
+revoke all on public.gen5_watch_progress from anon, authenticated;
+grant select, insert, update, delete on public.gen5_watch_progress to service_role;

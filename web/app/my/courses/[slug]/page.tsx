@@ -4,6 +4,7 @@ import { Classroom } from '@/components/classroom/Classroom';
 import { partStatuses } from '@/lib/access';
 import { findCourse, SITE_LINKS } from '@/lib/catalog';
 import { getLessonContent } from '@/lib/lesson-content';
+import { lessonProgress, resumeAt } from '@/lib/progress';
 import { getSession } from '@/lib/session';
 import { vimeoEmbedUrl } from '@/lib/video';
 import styles from '@/components/dashboard/dashboard.module.css';
@@ -45,6 +46,8 @@ export default async function ClassroomPage({ params, searchParams }: Props) {
   // Only lessons of open parts can be shown; anything else falls back to the first open lesson.
   const { lesson: lessonId, tab } = await searchParams;
   const current = openLessons.find((lesson) => lesson.id === lessonId) ?? openLessons[0];
+  const videoEmbed = vimeoEmbedUrl(current.video);
+  const resume = videoEmbed ? resumeAt(await lessonProgress(session.userId, current.id)) : null;
 
   return (
     <Classroom
@@ -54,9 +57,10 @@ export default async function ClassroomPage({ params, searchParams }: Props) {
       parts={parts}
       currentId={current.id}
       content={getLessonContent(course.courseId, current.id)}
-      videoEmbed={vimeoEmbedUrl(current.video)}
+      videoEmbed={videoEmbed}
       tab={tab === 'materials' ? 'materials' : 'lecture'}
       imwebHref={SITE_LINKS.imweb}
+      resumeAt={resume}
     />
   );
 }

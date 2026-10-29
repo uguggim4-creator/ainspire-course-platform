@@ -4,9 +4,11 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { Lesson } from '@/lib/catalog';
 import type { LessonContent } from '@/lib/lesson-content';
+import { clock } from '@/lib/video';
 import { Icon } from '@/components/frame/Icon';
 import { MaterialDialog } from './MaterialDialog';
 import { ScenePlaceholder } from './ScenePlaceholder';
+import { VimeoPlayer } from './VimeoPlayer';
 import styles from './classroom.module.css';
 
 type Tab = 'lecture' | 'materials';
@@ -23,6 +25,8 @@ type Props = {
   videoEmbed: string | null;
   tab: Tab;
   imwebHref: string;
+  /** 이어서 보기: seconds to start from, or null to start at the beginning. */
+  resumeAt: number | null;
 };
 
 const short = (title: string) => title.replace(/^\S+\.\s*/, '');
@@ -30,7 +34,7 @@ const num = (lesson: Lesson, position: number) => (lesson.id === 'sp' ? 'SP' : S
 const label = (lesson: Lesson, position: number) => (lesson.id === 'sp' ? '특강' : `${position + 1}강`);
 
 /** 2안 classroom: lesson card, 강의/강의 자료 tabs, prev/next across open parts, lesson list by part. */
-export function Classroom({ courseSlug, cohort, parts, currentId, content, videoEmbed, tab, imwebHref }: Props) {
+export function Classroom({ courseSlug, cohort, parts, currentId, content, videoEmbed, tab, imwebHref, resumeAt }: Props) {
   const href = (id: string, to: Tab = 'lecture') => `/my/courses/${courseSlug}?lesson=${id}${to === 'materials' ? '&tab=materials' : ''}`;
   const sequence = parts.filter((part) => part.open).flatMap((part) => part.lessons.map((lesson, position) => ({ part, lesson, position })));
   const at = sequence.findIndex((entry) => entry.lesson.id === currentId);
@@ -67,11 +71,11 @@ export function Classroom({ courseSlug, cohort, parts, currentId, content, video
           </Link>
         </nav>
 
-        {tab === 'lecture' ? (
+        {tab === 'lecture' ? (<>
+          {videoEmbed && resumeAt && <p className={styles.resume}>지난번 {clock(resumeAt)}까지 봤어요. 그 자리부터 이어서 재생해요.</p>}
           <section className={styles.player} aria-label="강의 영상">
             {videoEmbed ? (
-              <iframe src={videoEmbed} title={lesson.title} allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
-                referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
+              <VimeoPlayer src={videoEmbed} title={lesson.title} lessonId={lesson.id} resumeAt={resumeAt} />
             ) : (
               <>
                 <ScenePlaceholder className={styles.scene} />
@@ -83,7 +87,7 @@ export function Classroom({ courseSlug, cohort, parts, currentId, content, video
               </>
             )}
           </section>
-        ) : (
+        </>) : (
           <section className={styles.card} aria-label="강의 자료">
             {materials.length ? materials.map((material, index) => (
               <div key={material.id} className={styles.mat}>

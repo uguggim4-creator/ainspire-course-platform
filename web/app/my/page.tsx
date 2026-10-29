@@ -2,8 +2,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { partStatuses } from '@/lib/access';
-import { CLASSROOM_PATH, LIBRARY_PATH, SITE_LINKS, VIEW_DAYS } from '@/lib/catalog';
+import { CLASSROOM_PATH, course, LIBRARY_PATH, SITE_LINKS, VIEW_DAYS } from '@/lib/catalog';
 import { latestNotices } from '@/lib/notices';
+import { latestResumable } from '@/lib/progress';
+import { clock } from '@/lib/video';
 import { getSession } from '@/lib/session';
 import styles from '@/components/dashboard/dashboard.module.css';
 
@@ -17,6 +19,9 @@ export default async function DashboardPage() {
   if (!session) redirect('/login?next=/my');
   const [statuses, notices] = await Promise.all([partStatuses(session.userId), latestNotices()]);
   const open = statuses.filter((status) => status.open);
+  const recent = await latestResumable(session.userId, open.flatMap((status) => status.part.lessonIds));
+  const recentLesson = recent && course.lessons.find((lesson) => lesson.id === recent.lesson_id);
+  const recentPart = recent && open.find((status) => status.part.lessonIds.includes(recent.lesson_id))?.part;
   const shortcuts = [
     open.length > 0 && { href: LIBRARY_PATH, label: '강의 자료' },
     SITE_LINKS.faq && { href: SITE_LINKS.faq, label: 'FAQ', external: true },
@@ -31,6 +36,18 @@ export default async function DashboardPage() {
         <h1 id="hello" className={styles.title}>{session.displayName}님, 반가워요</h1>
         <p className={styles.muted}>{open.length ? '오늘도 한 강씩 함께 가요.' : '아직 열린 편이 없어요. 아임웹에서 결제하면 바로 열려요.'}</p>
       </section>
+
+      {recent && recentLesson && (
+        <section className={`${styles.card} ${styles.span2} ${styles.resume}`} aria-labelledby="resume-title">
+          <div className={styles.resumeBody}>
+            <span className={styles.eyebrow}>이어서 보기</span>
+            <h2 id="resume-title" className={styles.resumeTitle}>{recentPart?.name} · {recentLesson.title}</h2>
+            <p className={styles.muted}>{clock(recent.position_seconds)} / {clock(recent.duration_seconds)} 지점부터 이어서 볼 수 있어요.</p>
+            <div className={styles.bar} aria-hidden="true"><span style={{ width: `${Math.min(100, (recent.position_seconds / recent.duration_seconds) * 100)}%` }} /></div>
+          </div>
+          <Link className={`${styles.pill} ${styles.primary}`} href={`${CLASSROOM_PATH}?lesson=${recentLesson.id}`}>이어서 보기 →</Link>
+        </section>
+      )}
 
       <section className={`${styles.card} ${styles.span2}`} aria-labelledby="parts-title">
         <h2 id="parts-title">내 편 현황</h2>
