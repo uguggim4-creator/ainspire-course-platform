@@ -66,3 +66,5 @@
   3. `node "K:\AInspire 5기 강의\tools\textbook\sync.mjs"` — 바뀐 파일만 Supabase 비공개 보관함(`gen5-materials/textbook/`)에 올리고, 지운 파일은 지운다. 목차(`contents.json`)도 원고에서 다시 만든다. `--dry-run`으로 미리 볼 수 있다.
   4. 배포는 필요 없다. 사이트는 보관함에서 바로 읽는다(브라우저 캐시 최대 5분).
 - 사이트: `/my/textbook/…`이 로그인 + 기획편 수강 확인 후 보관함 파일을 내려준다. 보관함은 공개 주소가 없다. "강의 자료" 메뉴에 교재 카드와 12장 목록(새 창).
+
+  4. `node "K:\AInspire 5기 강의	ools	extbook\sync-data.mjs"` — 원고 데이터(K 정본 `기획강의기_학습자료\course-content`의 course·media·chapter JSON)를 `gen5-materials/book/`에 올린다. 사이트 안 교재 읽기(`/my/library/book/N`)가 이 데이터를 쓴다(5분 캐시). 이미지·영상은 3번이 올린 교재 폴더의 것을 쓴다.
