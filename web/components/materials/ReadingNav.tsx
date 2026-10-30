@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import styles from './materials.module.css';
 
@@ -9,13 +11,27 @@ import styles from './materials.module.css';
  * thin progress bar as the page scrolls. Reads the TOC links from the DOM so the
  * server-rendered pages stay as they are.
  */
-export function ReadingNav({ tocLabel }: { tocLabel: string }) {
+type Props = {
+  tocLabel: string;
+  back: { href: string; label: string };
+  /** What the counter counts, e.g. '절' (links marked data-step). */
+  unit: string;
+  /** Book chapters: remember the place on this device for 이어 읽기. */
+  resumeLabel?: string;
+};
+
+export const LAST_READ_KEY = 'gen5:last-read';
+
+export function ReadingNav({ tocLabel, back, unit, resumeLabel }: Props) {
   const bar = useRef<HTMLDivElement>(null);
   const [count, setCount] = useState('');
+  // Client-side moves between chapters keep this component mounted: start over per page.
+  const pathname = usePathname();
 
   useEffect(() => {
     const toc = document.querySelector<HTMLElement>(`nav[aria-label="${tocLabel}"]`);
     const links = toc ? [...toc.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')] : [];
+    const steps = links.filter((link) => link.dataset.step !== undefined);
     const targets = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1)))).filter((el): el is HTMLElement => Boolean(el));
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let current: HTMLAnchorElement | null = null;
@@ -27,15 +43,21 @@ export function ReadingNav({ tocLabel }: { tocLabel: string }) {
       current = link;
       if (!link || !toc) return;
       link.setAttribute('aria-current', 'location');
-      setCount(`${links.indexOf(link) + 1}/${links.length}`);
+      const index = links.indexOf(link);
+      const step = steps.filter((item) => links.indexOf(item) <= index).length;
+      setCount(step ? `${step}/${steps.length}${unit}` : '');
+      if (resumeLabel && link.dataset.step !== undefined) {
+        try { localStorage.setItem(LAST_READ_KEY, JSON.stringify({ href: `${pathname}#${id}`, label: `${resumeLabel} · ${link.textContent ?? ''}` })); } catch { /* not saved */ }
+      }
       // Phone chip row scrolls sideways; on wide screens the column scrolls vertically.
       const row = toc.scrollWidth > toc.clientWidth;
       const box = toc.getBoundingClientRect();
-      const at = link.getBoundingClientRect();
-      if (row && (at.left < box.left || at.right > box.right)) {
-        toc.scrollTo({ left: toc.scrollLeft + at.left - box.left - 16, behavior: reduce ? 'auto' : 'smooth' });
-      } else if (!row && (at.top < box.top || at.bottom > box.bottom)) {
-        toc.scrollTo({ top: toc.scrollTop + at.top - box.top - box.height / 3, behavior: reduce ? 'auto' : 'smooth' });
+      const place = link.getBoundingClientRect();
+      const lead = toc.querySelector<HTMLElement>('[data-lead]')?.getBoundingClientRect().width ?? 0;
+      if (row && (place.left < box.left + lead || place.right > box.right)) {
+        toc.scrollTo({ left: toc.scrollLeft + place.left - box.left - lead - 8, behavior: reduce ? 'auto' : 'smooth' });
+      } else if (!row && (place.top < box.top || place.bottom > box.bottom)) {
+        toc.scrollTo({ top: toc.scrollTop + place.top - box.top - box.height / 3, behavior: reduce ? 'auto' : 'smooth' });
       }
     };
 
@@ -87,12 +109,15 @@ export function ReadingNav({ tocLabel }: { tocLabel: string }) {
       window.removeEventListener('beforeprint', openAll);
       cancelAnimationFrame(frame);
     };
-  }, [tocLabel]);
+  }, [tocLabel, pathname, unit, resumeLabel]);
 
   return (
     <>
+      <div className={styles.navLead} data-lead>
+        <Link className={styles.back} href={back.href}>{back.label}</Link>
+        {count && <span className={styles.count} aria-hidden="true">{count}</span>}
+      </div>
       <div className={styles.progress} aria-hidden="true"><div ref={bar} /></div>
-      {count && <span className={styles.count} aria-hidden="true">{count}</span>}
     </>
   );
 }

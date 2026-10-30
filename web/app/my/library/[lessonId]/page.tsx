@@ -50,12 +50,11 @@ export default async function MaterialPage({ params }: Props) {
     <div className={`${styles.read} ${readingFont.variable}`} data-reading suppressHydrationWarning>
       <script dangerouslySetInnerHTML={{ __html: SIZE_SCRIPT }} />
       <nav className={styles.toc} aria-label="자료 목차">
-        <Link className={styles.back} href={`${CLASSROOM_PATH}?lesson=${lessonId}`}>← 영상으로</Link>
-        <ReadingNav tocLabel="자료 목차" />
+        <ReadingNav tocLabel="자료 목차" back={{ href: `${CLASSROOM_PATH}?lesson=${lessonId}`, label: '← 영상으로' }} unit="자료" />
         {materials.map((material) => (
           <div key={material.id} className={styles.tocGroup}>
             <span className={styles.tocLabel}>{material.kind}</span>
-            <a href={`#${material.id}`}>{material.title}</a>
+            <a href={`#${material.id}`} data-step>{material.title}</a>
             {!isPractice(material) && <a href={`#${material.id}-observe`}>{material.observe.heading}</a>}
             {isPractice(material) && <a href={`#${material.id}-check`}>확인할 것</a>}
           </div>
@@ -90,7 +89,10 @@ function MaterialSection({ material, where, first, lessonId }: { material: Mater
         <p className={styles.lead}>{material.blurb}</p>
       </header>
 
-      <Sub className={styles.subhead}>{practice ? '순서' : material.read.heading}</Sub>
+      {/* Skip a heading that only repeats the title (example materials do). */}
+      {(practice || material.read.heading !== material.title.replace(/\s*\(예시\)$/, '')) && (
+        <Sub className={styles.subhead}>{practice ? '순서' : material.read.heading}</Sub>
+      )}
       {practice ? (
         <ol className={styles.steps}>{material.read.body.map((text, index) => <li key={index}>{text}</li>)}</ol>
       ) : (

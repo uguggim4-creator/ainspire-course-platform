@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { LAST_READ_KEY } from '@/components/materials/ReadingNav';
 import { Icon } from '@/components/frame/Icon';
 import styles from './library.module.css';
 
@@ -20,6 +21,14 @@ export function LibraryView({ parts, imwebHref }: Props) {
   const shown = parts.filter((part) => part.book || part.chapters.length || part.lessons.length);
   const [filter, setFilter] = useState<string>('all');
   const [locked, setLocked] = useState<string | null>(null);
+  // 이어 읽기: the last textbook place read on this device (saved by ReadingNav).
+  const [lastRead, setLastRead] = useState<{ href: string; label: string } | null>(null);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(LAST_READ_KEY) ?? 'null');
+      if (saved && typeof saved.href === 'string' && saved.href.startsWith('/my/library/book/')) setLastRead(saved);
+    } catch { /* storage blocked or bad value */ }
+  }, []);
   const visible = filter === 'all' ? shown : shown.filter((part) => part.id === filter);
 
   const card = (item: LibraryCard, part: LibraryPart) => {
@@ -65,7 +74,15 @@ export function LibraryView({ parts, imwebHref }: Props) {
                 {part.book.subtitle && <span className={styles.blurb}>{part.book.subtitle}</span>}
               </div>
               {part.open && part.book.href
-                ? <Link className={styles.primary} href={part.book.href}>처음부터 읽기 →</Link>
+                ? <div className={styles.bookActions}>
+                    {lastRead && (
+                      <Link className={`${styles.primary} ${styles.resume}`} href={lastRead.href}>
+                        <span>이어 읽기 · {lastRead.label.split(' · ')[0]} →</span>
+                        <small>{lastRead.label.split(' · ').slice(1).join(' · ')}</small>
+                      </Link>
+                    )}
+                    <Link className={lastRead ? styles.ghost : styles.primary} href={part.book.href}>처음부터 읽기{lastRead ? '' : ' →'}</Link>
+                  </div>
                 : <button type="button" className={styles.primary} onClick={() => setLocked(part.name)}>🔒 잠겨 있어요</button>}
             </div>
           )}

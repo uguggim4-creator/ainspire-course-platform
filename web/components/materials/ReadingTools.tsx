@@ -17,7 +17,11 @@ export const SIZE_SCRIPT = `try{var s=localStorage.getItem('${SIZE_KEY}');if(s==
 export function TextSize() {
   const [size, setSize] = useState('m');
   useEffect(() => {
+    // The inline script only runs on a full page load; client-side moves apply it here.
     const host = document.querySelector<HTMLElement>('[data-reading]');
+    let saved = 'm';
+    try { saved = localStorage.getItem(SIZE_KEY) ?? 'm'; } catch { /* storage blocked */ }
+    if (host && (saved === 's' || saved === 'l')) host.dataset.size = saved;
     setSize(host?.dataset.size ?? 'm');
   }, []);
   const choose = (id: string) => {
@@ -28,6 +32,7 @@ export function TextSize() {
   };
   return (
     <div className={styles.size} role="group" aria-label="글자 크기">
+      <span className={styles.sizeLabel} aria-hidden="true">글자</span>
       {SIZES.map((item) => (
         <button key={item.id} type="button" aria-pressed={size === item.id} aria-label={`글자 ${item.label}`} title={`글자 ${item.label}`} onClick={() => choose(item.id)}>가</button>
       ))}

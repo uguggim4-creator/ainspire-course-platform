@@ -52,11 +52,10 @@ export default async function BookChapterPage({ params }: Props) {
     <div className={`${styles.read} ${readingFont.variable}`} data-reading suppressHydrationWarning>
       <script dangerouslySetInnerHTML={{ __html: SIZE_SCRIPT }} />
       <nav className={styles.toc} aria-label="교재 목차">
-        <Link className={styles.back} href={LIBRARY_PATH}>← 강의 자료</Link>
-        <ReadingNav tocLabel="교재 목차" />
+        <ReadingNav tocLabel="교재 목차" back={{ href: LIBRARY_PATH, label: '← 강의 자료' }} unit="절" resumeLabel={`${pad(number)}장`} />
         <div className={styles.tocGroup}>
           <span className={styles.tocLabel}>{pad(number)}장 · 이 장의 절</span>
-          {chapter.sections.map((section) => <a key={section.id} href={`#${section.id}`}>{section.title}</a>)}
+          {chapter.sections.map((section) => <a key={section.id} href={`#${section.id}`} data-step>{section.title}</a>)}
           {chapter.exercise && <a href="#exercise">실습 · {chapter.exercise.title}</a>}
         </div>
         <details className={`${styles.tocGroup} ${styles.others} ${styles.wideOnly}`}>
@@ -155,6 +154,7 @@ function Section({ section, media, terms, hidden, extras }: { section: BookSecti
       <p className={styles.sectionLead}>{section.lead}</p>
       {section.paragraphs.map((text, index) => <p key={index}>{text}</p>)}
       {section.key && <div className={styles.key}>{section.key}</div>}
+      {extras.map((extra) => <ExtraFigure key={extra.title} extra={extra} />)}
       {section.example && (
         <div className={styles.example}>
           <span className={styles.eyebrow}>예시</span>
@@ -171,7 +171,6 @@ function Section({ section, media, terms, hidden, extras }: { section: BookSecti
           <figcaption><b>{item.title}</b>{item.caption && ` ${item.caption}`}{item.source && <small>{item.source}</small>}</figcaption>
         </figure>
       ))}
-      {extras.map((extra) => <ExtraFigure key={extra.title} extra={extra} />)}
       {(section.rows?.length ?? 0) > 0 && (
         <dl className={styles.rows}>
           {section.rows!.map(([label, text]) => <div key={label}><dt>{label}</dt><dd>{text}</dd></div>)}
