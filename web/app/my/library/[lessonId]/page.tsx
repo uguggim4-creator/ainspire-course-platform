@@ -82,11 +82,13 @@ function MaterialSection({ material, where, first, lessonId }: { material: Mater
     <section className={first ? styles.section : `${styles.section} ${styles.next}`} aria-labelledby={material.id}>
       <header className={styles.head}>
         <span className={styles.eyebrow}>{where} · {material.kind}</span>
-        <h1 id={material.id} className={first ? styles.title : styles.titleSmall}>{material.title}</h1>
+        {first
+          ? <h1 id={material.id} className={styles.title}>{material.title}</h1>
+          : <h2 id={material.id} className={styles.titleSmall}>{material.title}</h2>}
         <p className={styles.lead}>{material.blurb}</p>
       </header>
 
-      <h2>{practice ? '순서' : material.read.heading}</h2>
+      <h3 className={styles.subhead}>{practice ? '순서' : material.read.heading}</h3>
       {practice ? (
         <ol className={styles.steps}>{material.read.body.map((text) => <li key={text}>{text}</li>)}</ol>
       ) : (
@@ -95,10 +97,10 @@ function MaterialSection({ material, where, first, lessonId }: { material: Mater
       {material.read.quote && <div className={styles.key}>{material.read.quote}</div>}
 
       {practice ? (<>
-        <h2 id={`${material.id}-check`}>확인할 것</h2>
+        <h3 id={`${material.id}-check`} className={styles.subhead}>확인할 것</h3>
         <Checks storageKey={`gen5:check:${lessonId}:${material.id}`} items={material.observe.pair.map((item) => `${item.label} — ${item.detail}`)} />
       </>) : (<>
-        <h2 id={`${material.id}-observe`}>{material.observe.heading}</h2>
+        <h3 id={`${material.id}-observe`} className={styles.subhead}>{material.observe.heading}</h3>
         <div className={styles.cmp}>
           {material.observe.pair.map((item) => <div key={item.label}><b>{item.label}</b>{item.detail}</div>)}
         </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import styles from './materials.module.css';
 
 /** Readability round 3. Key of the saved text size; read before paint by SIZE_SCRIPT. */
@@ -40,19 +40,18 @@ export type TermInfo = { id: string; term: string; definition: string; caution?:
 /** 용어 칩: the meaning opens right below the chips instead of jumping to the glossary. */
 export function TermChips({ terms }: { terms: TermInfo[] }) {
   const [open, setOpen] = useState<string | null>(null);
+  const panelId = useId();
   const current = terms.find((term) => term.id === open);
   return (
     <div className={styles.termBox}>
       <p className={styles.terms}>
         용어 {terms.map((term) => (
-          <button key={term.id} type="button" aria-expanded={open === term.id} onClick={() => setOpen(open === term.id ? null : term.id)}>{term.term}</button>
+          <button key={term.id} type="button" aria-expanded={open === term.id} aria-controls={panelId} onClick={() => setOpen(open === term.id ? null : term.id)}>{term.term}</button>
         ))}
       </p>
-      {current && (
-        <p className={styles.termOpen} role="note">
-          <b>{current.term}</b> {current.definition}{current.caution && <small>주의: {current.caution}</small>}
-        </p>
-      )}
+      <p id={panelId} className={styles.termOpen} role="note" hidden={!current}>
+        {current && <><b>{current.term}</b> {current.definition}{current.caution && <small>주의: {current.caution}</small>}</>}
+      </p>
     </div>
   );
 }
