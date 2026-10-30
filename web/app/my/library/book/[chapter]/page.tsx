@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { Checks } from '@/components/materials/Checks';
+import { ReadingNav } from '@/components/materials/ReadingNav';
 import { readingFont } from '@/components/materials/readingFont';
 import { partStatuses } from '@/lib/access';
 import { bookChapterPath, loadBook, loadChapter, loadMedia, type BookMedia, type BookSection, type BookTerm } from '@/lib/book';
@@ -41,24 +42,28 @@ export default async function BookChapterPage({ params }: Props) {
   const prev = chapters.find((item) => item.number === number - 1);
   const next = chapters.find((item) => item.number === number + 1);
   const terms = new Map((chapter.glossary ?? []).map((term) => [term.id, term]));
+  // About 500 Korean characters a minute (readability round 2).
+  const text = chapter.sections.flatMap((section) => [section.lead, ...section.paragraphs, section.key ?? '', section.example?.text ?? '', ...(section.details?.paragraphs ?? [])]);
+  const minutes = Math.max(1, Math.round(text.join('').replace(/\s/g, '').length / 500));
 
   return (
     <div className={`${styles.read} ${readingFont.variable}`}>
       <nav className={styles.toc} aria-label="교재 목차">
         <Link className={styles.back} href={LIBRARY_PATH}>← 강의 자료</Link>
+        <ReadingNav tocLabel="교재 목차" />
         <div className={styles.tocGroup}>
           <span className={styles.tocLabel}>{pad(number)}장 · 이 장의 절</span>
           {chapter.sections.map((section) => <a key={section.id} href={`#${section.id}`}>{section.title}</a>)}
           {chapter.exercise && <a href="#exercise">실습 · {chapter.exercise.title}</a>}
         </div>
-        <div className={`${styles.tocGroup} ${styles.wideOnly}`}>
-          <span className={styles.tocLabel}>다른 장</span>
+        <details className={`${styles.tocGroup} ${styles.others} ${styles.wideOnly}`}>
+          <summary className={styles.tocLabel}>다른 장 보기</summary>
           {chapters.map((item) => (
             <Link key={item.number} href={bookChapterPath(item.number)} aria-current={item.number === number ? 'page' : undefined}>
               {pad(item.number)} {item.title}
             </Link>
           ))}
-        </div>
+        </details>
       </nav>
 
       <article className={styles.article}>
@@ -66,6 +71,7 @@ export default async function BookChapterPage({ params }: Props) {
           <span className={styles.eyebrow}>1강 기획편 · 교재 {pad(number)}장{part ? ` · ${part}` : ''}</span>
           <h1 className={styles.title}>{chapter.title}</h1>
           <p className={styles.lead}>{chapter.intro}</p>
+          <p className={styles.meta}>약 {minutes}분 · 절 {chapter.sections.length}개{chapter.exercise ? ' · 실습 1개' : ''}</p>
           {chapter.outcome && <p className={styles.outcome}><b>이 장을 마치면</b>{chapter.outcome}</p>}
         </header>
 

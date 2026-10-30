@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { Checks } from '@/components/materials/Checks';
+import { ReadingNav } from '@/components/materials/ReadingNav';
 import { readingFont } from '@/components/materials/readingFont';
 import { partStatuses } from '@/lib/access';
 import { CLASSROOM_PATH, course, lessonLabel, lessonName, materialPath } from '@/lib/catalog';
@@ -48,6 +49,7 @@ export default async function MaterialPage({ params }: Props) {
     <div className={`${styles.read} ${readingFont.variable}`}>
       <nav className={styles.toc} aria-label="자료 목차">
         <Link className={styles.back} href={`${CLASSROOM_PATH}?lesson=${lessonId}`}>← 영상으로</Link>
+        <ReadingNav tocLabel="자료 목차" />
         {materials.map((material) => (
           <div key={material.id} className={styles.tocGroup}>
             <span className={styles.tocLabel}>{material.kind}</span>
