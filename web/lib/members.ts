@@ -106,7 +106,18 @@ export const mockDirectory: MemberDirectory = {
     return record ? { userId: record.userId, displayName: record.displayName } : null;
   },
   async grantsFor(userId) {
-    return [...MOCK_MEMBERS, ...testMembers()].find((member) => member.userId === userId)?.grants ?? [];
+    const grants = [...MOCK_MEMBERS, ...testMembers()].find((member) => member.userId === userId)?.grants ?? [];
+    // As in live mode, one 5기 group opens every part that shares it (기획편 + 영상 기본편).
+    return grants.flatMap((grant) => {
+      const groups = parts.find((part) => part.id === grant.courseId)?.imwebGroups ?? [];
+      return parts
+        .filter((part) => part.id === grant.courseId || part.imwebGroups.some((code) => groups.includes(code)))
+        .map((part) => ({
+          ...grant, courseId: part.id,
+          ...(grant.lineItemId && { lineItemId: `${grant.lineItemId}:${part.id}` }),
+          ...(grant.manualGrantId && { manualGrantId: `${grant.manualGrantId}:${part.id}` }),
+        }));
+    });
   },
 };
 
