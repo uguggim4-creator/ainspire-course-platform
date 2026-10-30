@@ -56,7 +56,7 @@
   .navLead { position: sticky; left: -16px; z-index: 1; display: flex; align-items: center; gap: 8px; flex-shrink: 0; margin-left: -16px; padding: 0 6px 0 16px; background: var(--bg); box-shadow: 10px 0 10px var(--bg); }
   .tocGroup { display: contents; }
   .tocLabel { display: none; }
-  .tocGroup a { flex-shrink: 0; white-space: nowrap; border: 1px solid var(--line); border-radius: 999px; display: inline-flex; align-items: center; }
+  .tocGroup a { flex-shrink: 0; max-width: 62vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 1px solid var(--line); border-radius: 999px; display: block; line-height: 1.4; }
   .article { line-height: 1.8; }
   .title { font-size: 25px; }
   .titleSmall { font-size: 22px; }
@@ -92,6 +92,17 @@
 .figHead b { color: var(--ink); }
 .figHead .look { margin: 0; }
 .shot { position: relative; }
+.zoom { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.zoomed { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #000; cursor: zoom-out; }
+.zoomed::backdrop { background: #000; }
+.zoomed[open] { display: grid; place-items: center; }
+.zoomed img { max-width: 100%; max-height: 100%; width: auto !important; height: auto; border: 0 !important; border-radius: 0 !important; }
+@media (max-width: 640px) {
+  /* A sideways picture on an upright phone: open it larger and let the student pan. */
+  .zoomed[open] { display: block; overflow: auto; }
+  .zoomed img { width: 230vw; max-width: none !important; max-height: none; margin-top: 30dvh; }
+}
+.zoomHint { position: fixed; bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); padding: 4px 12px; border-radius: 999px; background: #0c0913cc; color: #f4f0fa; font-size: 13px; }
 .tag { position: absolute; left: 8px; top: 8px; padding: 2px 10px; border-radius: 999px; background: #0c0913d9; color: #f4f0fa; font-size: .8em; font-weight: 700; }
 .look { display: block; margin: 2px 0 4px; color: #e4dbff; font-weight: 700; }
 .result { margin: 16px 0; padding: 16px 18px; border-radius: 14px; border: 1px solid #4a3f5c; background: #191322; font-size: .9em; }
@@ -129,7 +140,7 @@
 .fields > li:first-child { border-top: 0; }
 .fields > li::before { content: counter(field); position: absolute; left: 0; top: 15px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent-bg); color: var(--accent); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
 .fields span { color: var(--muted); }
-.fields em { font-style: normal; font-size: .93em; color: #cbb8ff; }
+.fields em { font-style: normal; font-size: .93em; color: #ddd0ff; }
 .glossary { margin: 10px 0 0; display: grid; gap: 10px; }
 .glossary dt { font-weight: 700; }
 .glossary dd { margin: 0; color: var(--muted); }

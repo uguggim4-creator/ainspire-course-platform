@@ -8,6 +8,7 @@ import { CopyNotes, Note, TermChips, TextSize } from '@/components/materials/Rea
 import { partStatuses } from '@/lib/access';
 import { BOOK_IMAGES_PATH, bookChapterPath, loadBook, loadChapter, loadExtras, loadMedia, type BookExtra, type BookMedia, type BookSection, type BookTerm } from '@/lib/book';
 import { Diagram } from '@/components/materials/Diagrams';
+import { ZoomImage } from '@/components/materials/ZoomImage';
 import { course, LIBRARY_PATH } from '@/lib/catalog';
 import { getSession } from '@/lib/session';
 import { TEXTBOOK_PATH, textbookContents } from '@/lib/textbook';
@@ -163,11 +164,11 @@ function Section({ section, media, terms, hidden, extras }: { section: BookSecti
       )}
       {items.map((item) => (
         <figure key={item.id} className={styles.figure}>
+          <div className={styles.figHead}><b>{item.title}</b></div>
           {item.videoSrc
             ? <video src={`${TEXTBOOK_PATH}/${item.videoSrc}`} poster={`${TEXTBOOK_PATH}/${item.src}`} controls muted playsInline preload="none" />
-            // eslint-disable-next-line @next/next/no-img-element -- served by the access-checked textbook route
-            : <img src={`${TEXTBOOK_PATH}/${item.src}`} alt={item.alt ?? item.title} loading="lazy" />}
-          <figcaption><b>{item.title}</b>{item.caption && ` ${item.caption}`}{item.source && <small>{item.source}</small>}</figcaption>
+            : <ZoomImage src={`${TEXTBOOK_PATH}/${item.src}`} alt={item.alt ?? item.title} />}
+          <figcaption>{item.caption}{item.source && <small>{item.source}</small>}</figcaption>
         </figure>
       ))}
       {(section.rows?.length ?? 0) > 0 && (
@@ -198,8 +199,7 @@ function ExtraFigure({ extra }: { extra: BookExtra }) {
         <div className={styles.stack}>
           {extra.images?.map((image) => (
             <div key={image.src} className={styles.shot}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- served by the access-checked book image route */}
-              <img src={`${BOOK_IMAGES_PATH}/${image.src}`} alt={image.alt} loading="lazy" />
+              <ZoomImage src={`${BOOK_IMAGES_PATH}/${image.src}`} alt={image.alt} />
               {image.label && <span className={styles.tag}>{image.label}</span>}
             </div>
           ))}

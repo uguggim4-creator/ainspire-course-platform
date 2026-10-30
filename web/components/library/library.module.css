@@ -15,7 +15,7 @@
 .book > div { display: grid; gap: 2px; min-width: 0; }
 .bookTitle { font-size: 18px; font-weight: 700; }
 .primary { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; min-height: 38px; padding: 0 16px; border-radius: 999px; border: 0; background: var(--accent); color: #1a1029; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
-.bookActions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; min-width: 0; }
+.book > .bookActions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; min-width: 0; }
 .bookActions a { max-width: 100%; }
 .resume { flex-direction: column; gap: 0; min-height: 48px; padding: 6px 18px; line-height: 1.3; }
 .resume small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 400; opacity: .85; }

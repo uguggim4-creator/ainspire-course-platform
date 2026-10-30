@@ -61,14 +61,14 @@ export function ReadingNav({ tocLabel, back, unit, resumeLabel }: Props) {
       }
     };
 
-    // The last heading above the upper third of the screen is the one being read.
+    // The last heading above the middle of the screen is the one being read (students found 1/3 too late).
     const pick = () => {
-      const line = window.innerHeight / 3;
+      const line = window.innerHeight * 0.5;
       let id = targets[0]?.id;
       for (const target of targets) if (target.getBoundingClientRect().top <= line) id = target.id;
       if (id) mark(id);
     };
-    const observer = new IntersectionObserver(pick, { rootMargin: '0px 0px -66% 0px' });
+    const observer = new IntersectionObserver(pick, { rootMargin: '0px 0px -50% 0px' });
     targets.forEach((target) => observer.observe(target));
 
 
