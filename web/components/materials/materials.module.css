@@ -81,7 +81,7 @@
 .figure { margin: 20px 0; }
 .figure img, .figure video { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
 .figure figcaption { margin-top: 8px; font-size: .9em; line-height: 1.65; color: #c8c0d1; }
-.figure figcaption b { color: var(--ink); font-weight: 700; }
+.figure figcaption b { display: block; margin-bottom: 4px; color: var(--ink); font-weight: 700; }
 .figure small, .glossary small { display: block; font-size: .85em; color: var(--muted); }
 .rows { margin: 16px 0; display: grid; border-top: 1px solid var(--line); font-size: .88em; }
 .rows > div { display: grid; grid-template-columns: 9em 1fr; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); }
@@ -89,13 +89,16 @@
 .rows dd { margin: 0; color: var(--read-ink); line-height: 1.7; }
 .more { margin: 16px 0; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: .9em; }
 .more summary { cursor: pointer; font-weight: 700; }
-.more p { margin: 10px 0 0 !important; }
+.more p { margin: 0 0 1em !important; }
+.more summary + p { margin-top: 12px !important; }
+.more p:last-child { margin-bottom: 4px !important; }
 .terms { font-size: .82em; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .terms button { min-height: 36px; padding: 6px 12px; border: 0; border-radius: 999px; background: var(--accent-bg); color: var(--accent); font: inherit; cursor: pointer; }
 .terms button[aria-expanded='true'] { background: var(--accent); color: #1a1029; }
 .termBox { margin: 8px 0 0; }
 .termBox .terms { margin: 0 !important; }
 .termOpen { margin: 8px 0 0 !important; padding: 10px 14px; border-radius: 10px; background: var(--surface); font-size: .88em; line-height: 1.7; }
+.termOpen b { display: inline-block; margin-right: 8px; color: var(--accent); }
 .termOpen small { display: block; margin-top: 4px; font-size: .87em; color: var(--muted); }
 .fields { margin: 14px 0; padding: 4px 18px; list-style: none; counter-reset: field; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); }
 .fields > li { counter-increment: field; position: relative; display: grid; gap: 8px; padding: 14px 0 14px 34px; border-top: 1px solid var(--line); font-size: .9em; }
