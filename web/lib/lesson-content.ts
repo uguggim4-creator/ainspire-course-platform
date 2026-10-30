@@ -6,6 +6,7 @@
  * empty state for the rest instead of placeholder copy.
  */
 
+import { BASIC_CONTENT } from './basic-content';
 import { EXAMPLE_CONTENT } from './lesson-examples';
 
 export type Concept = { label: string; detail: string };
@@ -119,6 +120,7 @@ const gen5Lesson4: LessonContent = {
 const CONTENT: Record<string, LessonContent> = {
   ...EXAMPLE_CONTENT, // 예시 — remove with lib/lesson-examples.ts
   'gen5-planning/l4': gen5Lesson4,
+  ...BASIC_CONTENT, // 2강 영상 기본편
 };
 
 export function getLessonContent(courseId: string, lessonId: string): LessonContent | null {

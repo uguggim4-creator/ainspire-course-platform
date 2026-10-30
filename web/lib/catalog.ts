@@ -39,6 +39,17 @@ export const course: Course = {
     { id: 'l8', title: '8강. 몽타주와 편집', question: '컷과 컷 사이에서 의미는 어떻게 생기나?' },
     { id: 'l9', title: '9강. 작가가 되는 법', question: '100장 중 1장을 고르는 기준은 무엇인가?' },
     { id: 'sp', title: '특강. 돈이 되는 기획', question: '이 기획력을 어떻게 일로 바꾸나?' },
+    // 2강 영상 기본편 (골자: 영상기본편/5기_영상기본편_골자.md, 2026-10-30 확정).
+    { id: 'b1', title: '01회. 작업 흐름 한눈에 보기', question: '기획한 장면은 어떤 순서로 영상이 되나?' },
+    { id: 'b2', title: '02회. 이미지 프롬프트의 기본', question: '원하는 장면을 한 장으로 어떻게 정확히 시키나?' },
+    { id: 'b3', title: '03회. 같은 인물, 같은 장소 유지하기', question: '컷마다 얼굴과 공간이 바뀌지 않게 하려면?' },
+    { id: 'b4', title: '04회. 컷 리스트와 스토리보드', question: '장면을 몇 컷으로, 어떤 순서로 만들까?' },
+    { id: 'b5', title: '05회. 이미지를 영상으로 (I2V)', question: '정지 화면에 어떤 움직임을 줄까?' },
+    { id: 'b6', title: '06회. 영상 모델 고르기와 크레딧 관리', question: '어떤 장면에 어떤 모델을 써야 하나?' },
+    { id: 'b7', title: '07회. 고르고 다시 뽑기', question: '실패한 컷은 어디서 무너지고 어떻게 고치나?' },
+    { id: 'b8', title: '08회. 편집의 기본', question: '컷을 이어 리듬을 어떻게 만드나?' },
+    { id: 'b9', title: '09회. 소리 입히기', question: '음악·효과음·목소리를 어떻게 얹나?' },
+    { id: 'bx', title: '과제. 15초 영상 한 편 완성', question: '배운 흐름 전체를 한 번에 돌려 보기' },
   ],
 };
 
@@ -55,9 +66,9 @@ export type Part = { id: string; name: string; imwebGroups: string[]; lessonIds:
 
 export const parts: Part[] = [
   // 아임웹 그룹 "5기 강의 수강생" (2026-10-29 생성).
-  { id: course.courseId, name: '1강 기획편', imwebGroups: ['g20261029d88221d84b922'], lessonIds: course.lessons.map((lesson) => lesson.id) },
-  // 원본 자료와 아임웹 그룹이 오면 채운다.
-  { id: 'gen5-basic', name: '2강 영상 기본편', imwebGroups: [], lessonIds: [] },
+  { id: course.courseId, name: '1강 기획편', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'sp'] },
+  // 아임웹 그룹이 생기면 imwebGroups에 넣는다. 그 전에는 허용 번호만 열람.
+  { id: 'gen5-basic', name: '2강 영상 기본편', imwebGroups: [], lessonIds: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8', 'b9', 'bx'] },
   ...[3, 4, 5, 6, 7, 8, 9].map((n) => ({ id: `gen5-part${n}`, name: `${n}강`, imwebGroups: [], lessonIds: [] })),
   { id: 'gen5-secret', name: '시크릿강의', imwebGroups: [], lessonIds: [] },
 ];

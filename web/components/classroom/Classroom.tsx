@@ -30,8 +30,13 @@ type Props = {
 };
 
 const short = (title: string) => title.replace(/^\S+\.\s*/, '');
-const num = (lesson: Lesson, position: number) => (lesson.id === 'sp' ? 'SP' : String(position + 1).padStart(2, '0'));
-const label = (lesson: Lesson, position: number) => (lesson.id === 'sp' ? '특강' : `${position + 1}강`);
+// The title prefix ("1강", "01회", "특강", "과제") is the lesson's own label.
+const label = (lesson: Lesson) => lesson.title.match(/^(\S+)\./)?.[1] ?? '';
+const num = (lesson: Lesson, position: number) => {
+  const prefix = label(lesson);
+  if (/^\d/.test(prefix)) return prefix.replace(/\D.*$/, '').padStart(2, '0');
+  return prefix === '특강' ? 'SP' : prefix === '과제' ? 'EX' : String(position + 1).padStart(2, '0');
+};
 
 /** 2안 classroom: lesson card, 강의/강의 자료 tabs, prev/next across open parts, lesson list by part. */
 export function Classroom({ courseSlug, cohort, parts, currentId, content, videoEmbed, tab, imwebHref, resumeAt }: Props) {
@@ -52,14 +57,14 @@ export function Classroom({ courseSlug, cohort, parts, currentId, content, video
 
   const materials = content?.materials ?? [];
   const step = (entry: typeof prev, word: 'prev' | 'next') => entry
-    ? <Link className={styles.pill} href={href(entry.lesson.id)}><span>{word === 'prev' && '← '}{entry.part.name} {label(entry.lesson, entry.position)} · {short(entry.lesson.title)}{word === 'next' && ' →'}</span></Link>
+    ? <Link className={styles.pill} href={href(entry.lesson.id)}><span>{word === 'prev' && '← '}{entry.part.name} {label(entry.lesson)} · {short(entry.lesson.title)}{word === 'next' && ' →'}</span></Link>
     : <span className={`${styles.pill} ${styles.disabled}`}><span>{word === 'prev' ? '← 이전 강의 없음' : '다음 강의 없음 →'}</span></span>;
 
   return (
     <div className={`${styles.root} ${listOpen ? styles.listOpen : ''}`}>
       <section className={styles.center}>
         <div className={styles.card}>
-          <span className={styles.eyebrow}>{part.name} · {label(lesson, position)} · {cohort}</span>
+          <span className={styles.eyebrow}>{part.name} · {label(lesson)} · {cohort}</span>
           <h1>{short(lesson.title)}</h1>
           {lesson.question && <p className={styles.q}>{lesson.question}</p>}
         </div>
