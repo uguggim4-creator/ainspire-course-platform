@@ -32,7 +32,7 @@
 .iconButton:hover { color: var(--ink); background: #ffffff0a; }
 
 /* The page sits on its own inset panel. */
-.panel { min-width: 0; margin: 8px 8px 8px 0; background: var(--bg); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.panel { min-width: 0; margin: 8px 8px 8px 0; background: var(--bg); border: 1px solid var(--line); border-radius: 18px; overflow: clip; }
 .crumb { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 24px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 .here { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); }
 .here svg { width: 15px; height: 15px; }

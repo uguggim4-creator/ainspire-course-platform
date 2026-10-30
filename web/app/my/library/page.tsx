@@ -5,7 +5,8 @@ import { partStatuses } from '@/lib/access';
 import { course, materialPath, SITE_LINKS } from '@/lib/catalog';
 import { getLessonContent } from '@/lib/lesson-content';
 import { getSession } from '@/lib/session';
-import { TEXTBOOK_PATH, textbookContents } from '@/lib/textbook';
+import { bookChapterPath } from '@/lib/book';
+import { textbookContents } from '@/lib/textbook';
 import styles from '@/components/dashboard/dashboard.module.css';
 
 export const metadata: Metadata = { title: '강의 자료' };
@@ -24,8 +25,8 @@ export default async function LibraryPage() {
     const hasBook = part.id === course.courseId && book;
     const chapters: LibraryCard[] = hasBook ? book.chapters.map((chapter) => ({
       key: `ch-${chapter.number}`, kind: '교재', title: chapter.title, blurb: chapter.intro,
-      label: `${String(chapter.number).padStart(2, '0')}장`, external: true,
-      href: open ? `${TEXTBOOK_PATH}/${chapter.file}` : undefined,
+      label: `${String(chapter.number).padStart(2, '0')}장`,
+      href: open ? bookChapterPath(chapter.number) : undefined,
     })) : [];
     const lessons: LibraryCard[] = part.lessonIds.flatMap((lessonId) => {
       const lesson = course.lessons.find((item) => item.id === lessonId);
@@ -37,7 +38,7 @@ export default async function LibraryPage() {
     });
     return {
       id: part.id, name: part.name, open, chapters, lessons,
-      book: hasBook ? { title: book.title, subtitle: book.subtitle, chapterCount: book.chapters.length, href: open ? `${TEXTBOOK_PATH}/index.html` : undefined } : null,
+      book: hasBook ? { title: book.title, subtitle: book.subtitle, chapterCount: book.chapters.length, href: open ? bookChapterPath(1) : undefined } : null,
     };
   });
 

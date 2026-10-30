@@ -65,7 +65,7 @@ export function LibraryView({ parts, imwebHref }: Props) {
                 {part.book.subtitle && <span className={styles.blurb}>{part.book.subtitle}</span>}
               </div>
               {part.open && part.book.href
-                ? <a className={styles.primary} href={part.book.href} target="_blank" rel="noopener">처음부터 읽기 ↗<span className={styles.sr}> (새 창)</span></a>
+                ? <Link className={styles.primary} href={part.book.href}>처음부터 읽기 →</Link>
                 : <button type="button" className={styles.primary} onClick={() => setLocked(part.name)}>🔒 잠겨 있어요</button>}
             </div>
           )}
