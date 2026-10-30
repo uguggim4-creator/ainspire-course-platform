@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
+import { SIZE_SCRIPT } from '@/lib/read-size';
 import './globals.css';
 
 // Preloaded from <head> and served from /_next/static with immutable caching.
@@ -25,7 +26,9 @@ export const metadata: Metadata = {
 // Pages after login draw the 2안 app frame (app/my/layout.tsx); login and 404 show only the logo.
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko" className={paperlogy.variable}>
+    <html lang="ko" className={paperlogy.variable} suppressHydrationWarning>
+      {/* Reading text size (reading pages), applied before paint. */}
+      <head><script dangerouslySetInnerHTML={{ __html: SIZE_SCRIPT }} /></head>
       <body>{children}</body>
     </html>
   );

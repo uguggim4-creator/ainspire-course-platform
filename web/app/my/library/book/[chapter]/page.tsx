@@ -4,7 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import { Checks } from '@/components/materials/Checks';
 import { ReadingNav } from '@/components/materials/ReadingNav';
 import { readingFont } from '@/components/materials/readingFont';
-import { CopyNotes, Note, SIZE_SCRIPT, TermChips, TextSize } from '@/components/materials/ReadingTools';
+import { CopyNotes, Note, TermChips, TextSize } from '@/components/materials/ReadingTools';
 import { partStatuses } from '@/lib/access';
 import { BOOK_IMAGES_PATH, bookChapterPath, loadBook, loadChapter, loadExtras, loadMedia, type BookExtra, type BookMedia, type BookSection, type BookTerm } from '@/lib/book';
 import { Diagram } from '@/components/materials/Diagrams';
@@ -49,8 +49,7 @@ export default async function BookChapterPage({ params }: Props) {
   const minutes = Math.max(1, Math.round(text.join('').replace(/\s/g, '').length / 500));
 
   return (
-    <div className={`${styles.read} ${readingFont.variable}`} data-reading suppressHydrationWarning>
-      <script dangerouslySetInnerHTML={{ __html: SIZE_SCRIPT }} />
+    <div className={`${styles.read} ${readingFont.variable}`}>
       <nav className={styles.toc} aria-label="교재 목차">
         <ReadingNav tocLabel="교재 목차" back={{ href: LIBRARY_PATH, label: '← 강의 자료' }} unit="절" resumeLabel={`${pad(number)}장`} />
         <div className={styles.tocGroup}>
@@ -99,7 +98,7 @@ export default async function BookChapterPage({ params }: Props) {
                 <small>교재 예제로 채운 모습이에요. 아래 칸에 내 기획으로 적어 보세요.</small>
               </section>
             )}
-            <p className={styles.note}>항목마다 아래 칸에 바로 적을 수 있어요. 적은 내용은 이 기기에만 저장돼요.</p>
+            <p className={styles.note}>항목마다 ✎ 적어 보기를 누르면 바로 적을 수 있어요. 적은 내용은 이 기기에만 저장돼요. 지금 적기 어렵다면 읽기만 하고 넘어가도 돼요.</p>
             <ol className={styles.fields}>
               {chapter.exercise.fields.map((field) => (
                 <li key={field.id ?? field.label}>
@@ -190,15 +189,23 @@ function Section({ section, media, terms, hidden, extras }: { section: BookSecti
 function ExtraFigure({ extra }: { extra: BookExtra }) {
   return (
     <figure className={styles.figure}>
+      {/* Student test round 2: know what to look at before the pictures. */}
+      <div className={styles.figHead}>
+        <b>{extra.title}</b>
+        <span className={styles.look}>볼 곳: {extra.look}</span>
+      </div>
       {extra.diagram ? <Diagram id={extra.diagram} /> : (
         <div className={styles.stack}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- served by the access-checked book image route */}
-          {extra.images?.map((image) => <img key={image.src} src={`${BOOK_IMAGES_PATH}/${image.src}`} alt={image.alt} loading="lazy" />)}
+          {extra.images?.map((image) => (
+            <div key={image.src} className={styles.shot}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- served by the access-checked book image route */}
+              <img src={`${BOOK_IMAGES_PATH}/${image.src}`} alt={image.alt} loading="lazy" />
+              {image.label && <span className={styles.tag}>{image.label}</span>}
+            </div>
+          ))}
         </div>
       )}
       <figcaption>
-        <b>{extra.title}</b>
-        <span className={styles.look}>볼 곳: {extra.look}</span>
         {extra.why}
         {extra.ai && <small>AI 생성 이미지</small>}
       </figcaption>

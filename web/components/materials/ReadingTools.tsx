@@ -1,33 +1,21 @@
 'use client';
 
 import { useEffect, useId, useState } from 'react';
+import { SIZE_KEY } from '@/lib/read-size';
 import styles from './materials.module.css';
 
-/** Readability round 3. Key of the saved text size; read before paint by SIZE_SCRIPT. */
-const SIZE_KEY = 'gen5:read-size';
 const SIZES = [{ id: 's', label: '작게' }, { id: 'm', label: '보통' }, { id: 'l', label: '크게' }] as const;
-
-/**
- * Runs inside the reading container before React hydrates, so the saved size is
- * there on first paint (no jump). The container needs suppressHydrationWarning.
- */
-export const SIZE_SCRIPT = `try{var s=localStorage.getItem('${SIZE_KEY}');if(s==='s'||s==='l')document.currentScript.parentElement.dataset.size=s}catch(e){}`;
 
 /** 글자 크기 3단계, remembered on this device only. */
 export function TextSize() {
   const [size, setSize] = useState('m');
   useEffect(() => {
-    // The inline script only runs on a full page load; client-side moves apply it here.
-    const host = document.querySelector<HTMLElement>('[data-reading]');
-    let saved = 'm';
-    try { saved = localStorage.getItem(SIZE_KEY) ?? 'm'; } catch { /* storage blocked */ }
-    if (host && (saved === 's' || saved === 'l')) host.dataset.size = saved;
-    setSize(host?.dataset.size ?? 'm');
+    setSize(document.documentElement.dataset.readSize ?? 'm');
   }, []);
   const choose = (id: string) => {
     setSize(id);
-    const host = document.querySelector<HTMLElement>('[data-reading]');
-    if (host) { if (id === 'm') delete host.dataset.size; else host.dataset.size = id; }
+    const root = document.documentElement;
+    if (id === 'm') delete root.dataset.readSize; else root.dataset.readSize = id;
     try { localStorage.setItem(SIZE_KEY, id); } catch { /* not saved */ }
   };
   return (
@@ -65,16 +53,24 @@ export function TermChips({ terms }: { terms: TermInfo[] }) {
 export function Note({ storageKey, label }: { storageKey: string; label: string }) {
   const [text, setText] = useState('');
   const [state, setState] = useState('');
+  // Closed until asked for (typing on a phone in transit is a burden); open if something is saved.
+  const [open, setOpen] = useState(false);
+  const [asked, setAsked] = useState(false);
   useEffect(() => {
-    try { setText(localStorage.getItem(storageKey) ?? ''); } catch { /* storage blocked */ }
+    try {
+      const saved = localStorage.getItem(storageKey) ?? '';
+      setText(saved);
+      if (saved) setOpen(true);
+    } catch { /* storage blocked */ }
   }, [storageKey]);
   const change = (value: string) => {
     setText(value);
     try { localStorage.setItem(storageKey, value); setState('저장됨 · 이 기기'); } catch { setState('저장 안 됨'); }
   };
+  if (!open) return <button type="button" className={styles.noteOpen} onClick={() => { setOpen(true); setAsked(true); }}>✎ 적어 보기</button>;
   return (
     <>
-      <textarea className={styles.noteBox} data-note={label} aria-label={label} placeholder="여기에 적기" rows={2} value={text} onChange={(event) => change(event.target.value)} />
+      <textarea autoFocus={asked} className={styles.noteBox} data-note={label} aria-label={label} placeholder="여기에 적기" rows={2} value={text} onChange={(event) => change(event.target.value)} />
       <span className={styles.saved} aria-live="polite">{state}</span>
     </>
   );

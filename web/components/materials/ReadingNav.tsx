@@ -47,7 +47,7 @@ export function ReadingNav({ tocLabel, back, unit, resumeLabel }: Props) {
       const step = steps.filter((item) => links.indexOf(item) <= index).length;
       setCount(step ? `${step}/${steps.length}${unit}` : '');
       if (resumeLabel && link.dataset.step !== undefined) {
-        try { localStorage.setItem(LAST_READ_KEY, JSON.stringify({ href: `${pathname}#${id}`, label: `${resumeLabel} · ${link.textContent ?? ''}` })); } catch { /* not saved */ }
+        try { localStorage.setItem(LAST_READ_KEY, JSON.stringify({ href: `${pathname}#${id}`, label: `${resumeLabel} ${step}${unit} · ${link.textContent ?? ''}` })); } catch { /* not saved */ }
       }
       // Phone chip row scrolls sideways; on wide screens the column scrolls vertically.
       const row = toc.scrollWidth > toc.clientWidth;
@@ -71,22 +71,13 @@ export function ReadingNav({ tocLabel, back, unit, resumeLabel }: Props) {
     const observer = new IntersectionObserver(pick, { rootMargin: '0px 0px -66% 0px' });
     targets.forEach((target) => observer.observe(target));
 
-    // Phone: the sticky chip row hides while reading down and comes back on the way up.
-    let lastY = window.scrollY;
-    const headroom = () => {
-      if (!toc) return;
-      const y = window.scrollY;
-      const row = toc.scrollWidth > toc.clientWidth || getComputedStyle(toc).display === 'flex';
-      if (!row || Math.abs(y - lastY) < 8) return;
-      toc.toggleAttribute('data-hidden', y > lastY && y > 120);
-      lastY = y;
-    };
 
     let frame = 0;
+    // Students saw the row stay on an old section after jumps, so it is re-checked on every scroll frame.
     const progress = () => {
-      headroom();
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
+        pick();
         const article = toc?.parentElement?.querySelector('article');
         if (!article || !bar.current) return;
         const rect = article.getBoundingClientRect();

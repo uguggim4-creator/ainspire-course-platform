@@ -4,7 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import { Checks } from '@/components/materials/Checks';
 import { ReadingNav } from '@/components/materials/ReadingNav';
 import { readingFont } from '@/components/materials/readingFont';
-import { SIZE_SCRIPT, TextSize } from '@/components/materials/ReadingTools';
+import { TextSize } from '@/components/materials/ReadingTools';
 import { partStatuses } from '@/lib/access';
 import { CLASSROOM_PATH, course, lessonLabel, lessonName, materialPath } from '@/lib/catalog';
 import { getLessonContent, isPractice, type Material } from '@/lib/lesson-content';
@@ -47,8 +47,7 @@ export default async function MaterialPage({ params }: Props) {
   const where = `${part.part.name} · ${lessonLabel(lesson)}`;
 
   return (
-    <div className={`${styles.read} ${readingFont.variable}`} data-reading suppressHydrationWarning>
-      <script dangerouslySetInnerHTML={{ __html: SIZE_SCRIPT }} />
+    <div className={`${styles.read} ${readingFont.variable}`}>
       <nav className={styles.toc} aria-label="자료 목차">
         <ReadingNav tocLabel="자료 목차" back={{ href: `${CLASSROOM_PATH}?lesson=${lessonId}`, label: '← 영상으로' }} unit="자료" />
         {materials.map((material) => (
