@@ -67,8 +67,8 @@ export type Part = { id: string; name: string; imwebGroups: string[]; lessonIds:
 export const parts: Part[] = [
   // 아임웹 그룹 "5기 강의 수강생" (2026-10-29 생성).
   { id: course.courseId, name: '1강 기획편', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'sp'] },
-  // 아임웹 그룹이 생기면 imwebGroups에 넣는다. 그 전에는 허용 번호만 열람.
-  { id: 'gen5-basic', name: '2강 영상 기본편', imwebGroups: [], lessonIds: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8', 'b9', 'bx'] },
+  // 당분간 기획편과 같은 그룹으로 연다(사용자 결정 2026-10-30 "일단 다 열어봐"). 전용 그룹이 생기면 바꾼다.
+  { id: 'gen5-basic', name: '2강 영상 기본편', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8', 'b9', 'bx'] },
   ...[3, 4, 5, 6, 7, 8, 9].map((n) => ({ id: `gen5-part${n}`, name: `${n}강`, imwebGroups: [], lessonIds: [] })),
   { id: 'gen5-secret', name: '시크릿강의', imwebGroups: [], lessonIds: [] },
 ];
