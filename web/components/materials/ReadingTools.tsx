@@ -1,0 +1,58 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import styles from './materials.module.css';
+
+/** Readability round 3. Key of the saved text size; read before paint by SIZE_SCRIPT. */
+const SIZE_KEY = 'gen5:read-size';
+const SIZES = [{ id: 's', label: '작게' }, { id: 'm', label: '보통' }, { id: 'l', label: '크게' }] as const;
+
+/**
+ * Runs inside the reading container before React hydrates, so the saved size is
+ * there on first paint (no jump). The container needs suppressHydrationWarning.
+ */
+export const SIZE_SCRIPT = `try{var s=localStorage.getItem('${SIZE_KEY}');if(s==='s'||s==='l')document.currentScript.parentElement.dataset.size=s}catch(e){}`;
+
+/** 글자 크기 3단계, remembered on this device only. */
+export function TextSize() {
+  const [size, setSize] = useState('m');
+  useEffect(() => {
+    const host = document.querySelector<HTMLElement>('[data-reading]');
+    setSize(host?.dataset.size ?? 'm');
+  }, []);
+  const choose = (id: string) => {
+    setSize(id);
+    const host = document.querySelector<HTMLElement>('[data-reading]');
+    if (host) { if (id === 'm') delete host.dataset.size; else host.dataset.size = id; }
+    try { localStorage.setItem(SIZE_KEY, id); } catch { /* not saved */ }
+  };
+  return (
+    <div className={styles.size} role="group" aria-label="글자 크기">
+      {SIZES.map((item) => (
+        <button key={item.id} type="button" aria-pressed={size === item.id} aria-label={`글자 ${item.label}`} title={`글자 ${item.label}`} onClick={() => choose(item.id)}>가</button>
+      ))}
+    </div>
+  );
+}
+
+export type TermInfo = { id: string; term: string; definition: string; caution?: string };
+
+/** 용어 칩: the meaning opens right below the chips instead of jumping to the glossary. */
+export function TermChips({ terms }: { terms: TermInfo[] }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const current = terms.find((term) => term.id === open);
+  return (
+    <div className={styles.termBox}>
+      <p className={styles.terms}>
+        용어 {terms.map((term) => (
+          <button key={term.id} type="button" aria-expanded={open === term.id} onClick={() => setOpen(open === term.id ? null : term.id)}>{term.term}</button>
+        ))}
+      </p>
+      {current && (
+        <p className={styles.termOpen} role="note">
+          <b>{current.term}</b> {current.definition}{current.caution && <small>주의: {current.caution}</small>}
+        </p>
+      )}
+    </div>
+  );
+}

@@ -4,6 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import { Checks } from '@/components/materials/Checks';
 import { ReadingNav } from '@/components/materials/ReadingNav';
 import { readingFont } from '@/components/materials/readingFont';
+import { SIZE_SCRIPT, TermChips, TextSize } from '@/components/materials/ReadingTools';
 import { partStatuses } from '@/lib/access';
 import { bookChapterPath, loadBook, loadChapter, loadMedia, type BookMedia, type BookSection, type BookTerm } from '@/lib/book';
 import { course, LIBRARY_PATH } from '@/lib/catalog';
@@ -47,7 +48,8 @@ export default async function BookChapterPage({ params }: Props) {
   const minutes = Math.max(1, Math.round(text.join('').replace(/\s/g, '').length / 500));
 
   return (
-    <div className={`${styles.read} ${readingFont.variable}`}>
+    <div className={`${styles.read} ${readingFont.variable}`} data-reading suppressHydrationWarning>
+      <script dangerouslySetInnerHTML={{ __html: SIZE_SCRIPT }} />
       <nav className={styles.toc} aria-label="교재 목차">
         <Link className={styles.back} href={LIBRARY_PATH}>← 강의 자료</Link>
         <ReadingNav tocLabel="교재 목차" />
@@ -67,6 +69,7 @@ export default async function BookChapterPage({ params }: Props) {
       </nav>
 
       <article className={styles.article}>
+        <div className={styles.tools}><TextSize /></div>
         <header className={styles.head}>
           <span className={styles.eyebrow}>1강 기획편 · 교재 {pad(number)}장{part ? ` · ${part}` : ''}</span>
           <h1 className={styles.title}>{chapter.title}</h1>
@@ -82,15 +85,15 @@ export default async function BookChapterPage({ params }: Props) {
             <span className={styles.eyebrow}>실습</span>
             <h2 id="exercise" className={styles.h2Tight}>{chapter.exercise.title}</h2>
             <p>{chapter.exercise.intro}</p>
-            <div className={styles.fields}>
+            <ol className={styles.fields}>
               {chapter.exercise.fields.map((field) => (
-                <div key={field.id ?? field.label}>
+                <li key={field.id ?? field.label}>
                   <b>{field.label}</b>
                   {field.help && <span>{field.help}</span>}
                   {field.example && <em>예: {field.example}</em>}
-                </div>
+                </li>
               ))}
-            </div>
+            </ol>
             <h3 className={styles.h3}>확인할 것</h3>
             <Checks storageKey={`gen5:book:${chapter.id}`} items={chapter.exercise.checklist.map((item) => (typeof item === 'string' ? item : item.text))} />
           </section>
@@ -160,9 +163,7 @@ function Section({ section, media, terms }: { section: BookSection; media: Recor
           {section.details.paragraphs.map((text) => <p key={text}>{text}</p>)}
         </details>
       )}
-      {sectionTerms.length > 0 && (
-        <p className={styles.terms}>용어 {sectionTerms.map((term) => <a key={term.id} href={`#term-${term.id}`} title={term.definition}>{term.term}</a>)}</p>
-      )}
+      {sectionTerms.length > 0 && <TermChips terms={sectionTerms.map(({ id, term, definition, caution }) => ({ id, term, definition, caution }))} />}
     </section>
   );
 }

@@ -4,6 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import { Checks } from '@/components/materials/Checks';
 import { ReadingNav } from '@/components/materials/ReadingNav';
 import { readingFont } from '@/components/materials/readingFont';
+import { SIZE_SCRIPT, TextSize } from '@/components/materials/ReadingTools';
 import { partStatuses } from '@/lib/access';
 import { CLASSROOM_PATH, course, lessonLabel, lessonName, materialPath } from '@/lib/catalog';
 import { getLessonContent, isPractice, type Material } from '@/lib/lesson-content';
@@ -46,7 +47,8 @@ export default async function MaterialPage({ params }: Props) {
   const where = `${part.part.name} · ${lessonLabel(lesson)}`;
 
   return (
-    <div className={`${styles.read} ${readingFont.variable}`}>
+    <div className={`${styles.read} ${readingFont.variable}`} data-reading suppressHydrationWarning>
+      <script dangerouslySetInnerHTML={{ __html: SIZE_SCRIPT }} />
       <nav className={styles.toc} aria-label="자료 목차">
         <Link className={styles.back} href={`${CLASSROOM_PATH}?lesson=${lessonId}`}>← 영상으로</Link>
         <ReadingNav tocLabel="자료 목차" />
@@ -61,6 +63,7 @@ export default async function MaterialPage({ params }: Props) {
       </nav>
 
       <article className={styles.article}>
+        <div className={styles.tools}><TextSize /></div>
         {materials.map((material, index) => (
           <MaterialSection key={material.id} material={material} where={where} first={index === 0} lessonId={lessonId} />
         ))}
