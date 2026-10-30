@@ -43,7 +43,7 @@ export const course: Course = {
     { id: 'b1', title: '01회. 프리미어 첫 화면', question: '프로젝트 · 패널 네 개 · 작업 영역' },
     { id: 'b2', title: '02회. 소스 정리', question: '가져오기 · 빈 · 이름 규칙 · 프록시' },
     { id: 'b3', title: '03회. 시퀀스 설정', question: '9:16과 16:9 · 프레임 레이트 · 클립 크기 맞추기' },
-    { id: 'b4', title: '04회. 컷 편집 기초', question: '자르기 · 리플 삭제 · 트림 · 단축키' },
+    { id: 'b4', title: '04회. 컷 편집 기초', question: '자르기 · 잔물결 삭제 · 트림 · 단축키' },
     { id: 'b5', title: '05회. 리듬과 J컷·L컷', question: '컷 길이 · 마커 · 음악 비트 · 소리 먼저/나중' },
     { id: 'b6', title: '06회. 속도와 키프레임', question: '속도/지속 시간 · 광학 흐름 · 스피드 램프 · 줌과 패닝' },
     { id: 'b7', title: '07회. Lumetri 색 보정', question: '기본 보정 · 색 일치 · 클립 사이 톤 통일' },
