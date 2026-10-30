@@ -2,11 +2,9 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import type { Lesson } from '@/lib/catalog';
-import type { LessonContent } from '@/lib/lesson-content';
+import { lessonLabel, lessonName, materialPath, type Lesson } from '@/lib/catalog';
+import { summaryLines, type LessonContent } from '@/lib/lesson-content';
 import { clock } from '@/lib/video';
-import { Icon } from '@/components/frame/Icon';
-import { MaterialDialog } from './MaterialDialog';
 import { ScenePlaceholder } from './ScenePlaceholder';
 import { VimeoPlayer } from './VimeoPlayer';
 import styles from './classroom.module.css';
@@ -29,18 +27,17 @@ type Props = {
   resumeAt: number | null;
 };
 
-const short = (title: string) => title.replace(/^\S+\.\s*/, '');
-// The title prefix ("1강", "01회", "특강", "과제") is the lesson's own label.
-const label = (lesson: Lesson) => lesson.title.match(/^(\S+)\./)?.[1] ?? '';
+const short = (title: string) => lessonName({ title } as Lesson);
+const label = lessonLabel;
 const num = (lesson: Lesson, position: number) => {
   const prefix = label(lesson);
   if (/^\d/.test(prefix)) return prefix.replace(/\D.*$/, '').padStart(2, '0');
   return prefix === '특강' ? 'SP' : prefix === '과제' ? 'EX' : String(position + 1).padStart(2, '0');
 };
 
-/** 2안 classroom: lesson card, 강의/강의 자료 tabs, prev/next across open parts, lesson list by part. */
+/** 2안 classroom: lesson card, video with this lesson's materials beside it, prev/next across open parts, lesson list by part. */
 export function Classroom({ courseSlug, cohort, parts, currentId, content, videoEmbed, tab, imwebHref, resumeAt }: Props) {
-  const href = (id: string, to: Tab = 'lecture') => `/my/courses/${courseSlug}?lesson=${id}${to === 'materials' ? '&tab=materials' : ''}`;
+  const href = (id: string) => `/my/courses/${courseSlug}?lesson=${id}`;
   const sequence = parts.filter((part) => part.open).flatMap((part) => part.lessons.map((lesson, position) => ({ part, lesson, position })));
   const at = sequence.findIndex((entry) => entry.lesson.id === currentId);
   const { part, lesson, position } = sequence[at];
@@ -48,7 +45,6 @@ export function Classroom({ courseSlug, cohort, parts, currentId, content, video
   const next = sequence[at + 1];
 
   const [listOpen, setListOpen] = useState(false);
-  const [openMaterial, setOpenMaterial] = useState<number | null>(null);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setListOpen(false); };
     window.addEventListener('keydown', onKey);
@@ -69,43 +65,40 @@ export function Classroom({ courseSlug, cohort, parts, currentId, content, video
           {lesson.question && <p className={styles.q}>{lesson.question}</p>}
         </div>
 
-        <nav className={styles.pills} aria-label="강의와 강의 자료">
-          <Link href={href(currentId)} scroll={false} aria-current={tab === 'lecture' ? 'page' : undefined}>강의</Link>
-          <Link href={href(currentId, 'materials')} scroll={false} aria-current={tab === 'materials' ? 'page' : undefined}>
-            강의 자료 <span className={styles.count}>{materials.length}</span>
-          </Link>
-        </nav>
+        <div className={styles.stage}>
+          <div className={styles.watch}>
+            {videoEmbed && resumeAt && <p className={styles.resume}>지난번 {clock(resumeAt)}까지 봤어요. 그 자리부터 이어서 재생해요.</p>}
+            <section className={styles.player} aria-label="강의 영상">
+              {videoEmbed ? (
+                <VimeoPlayer src={videoEmbed} title={lesson.title} lessonId={lesson.id} resumeAt={resumeAt} />
+              ) : (
+                <>
+                  <ScenePlaceholder className={styles.scene} />
+                  <div className={styles.sceneLabel}>
+                    <span>{num(lesson, position)} · {cohort}</span>
+                    <strong>{short(lesson.title)}</strong>
+                  </div>
+                  <span className={styles.sampleLabel}>영상 준비 중</span>
+                </>
+              )}
+            </section>
+          </div>
 
-        {tab === 'lecture' ? (<>
-          {videoEmbed && resumeAt && <p className={styles.resume}>지난번 {clock(resumeAt)}까지 봤어요. 그 자리부터 이어서 재생해요.</p>}
-          <section className={styles.player} aria-label="강의 영상">
-            {videoEmbed ? (
-              <VimeoPlayer src={videoEmbed} title={lesson.title} lessonId={lesson.id} resumeAt={resumeAt} />
-            ) : (
-              <>
-                <ScenePlaceholder className={styles.scene} />
-                <div className={styles.sceneLabel}>
-                  <span>{num(lesson, position)} · {cohort}</span>
-                  <strong>{short(lesson.title)}</strong>
-                </div>
-                <span className={styles.sampleLabel}>영상 준비 중</span>
-              </>
-            )}
-          </section>
-        </>) : (
-          <section className={styles.card} aria-label="강의 자료">
+          {/* 영상 보면서: each material as three summary lines; 크게 보기 opens the reading page. */}
+          <aside id="materials" className={styles.mats} aria-label="이 강의 자료">
+            <header>
+              <span className={styles.eyebrow}>이 강의 자료 {materials.length}</span>
+              {materials.length > 0 && <Link className={styles.big} href={materialPath(lesson.id)}>크게 보기 ↗</Link>}
+            </header>
             {materials.length ? materials.map((material, index) => (
-              <div key={material.id} className={styles.mat}>
-                <span className={styles.ic}><Icon name="read" /></span>
-                <span className={styles.body}>
-                  <strong><span className={styles.tag}>{material.kind}</span>{material.title}</strong>
-                  <span className={styles.desc}>{material.blurb}</span>
-                </span>
-                <button type="button" className={styles.go} aria-label={`${material.title} 열기`} onClick={() => setOpenMaterial(index)}><Icon name="arrow" /></button>
-              </div>
+              <details key={material.id} className={styles.mat} open={index === 0 || tab === 'materials'}>
+                <summary><span className={styles.tag}>{material.kind}</span><b>{material.title}</b></summary>
+                <ul className={styles.sum}>{summaryLines(material).map((line) => <li key={line}>{line}</li>)}</ul>
+                <Link className={styles.more} href={materialPath(lesson.id, material.id)}>전체 읽기 →</Link>
+              </details>
             )) : <p className={styles.empty}>이 강의 자료는 아직 없어요.</p>}
-          </section>
-        )}
+          </aside>
+        </div>
 
         <nav className={styles.navRow} aria-label="강의 이동">
           {step(prev, 'prev')}
@@ -130,7 +123,7 @@ export function Classroom({ courseSlug, cohort, parts, currentId, content, video
                 {item.lessons.map((entry, index) => (
                   <li key={entry.id}>
                     {item.open ? (
-                      <Link href={href(entry.id, tab)} aria-current={entry.id === currentId ? 'true' : undefined} onClick={() => setListOpen(false)}>
+                      <Link href={href(entry.id)} aria-current={entry.id === currentId ? 'true' : undefined} onClick={() => setListOpen(false)}>
                         <span className={styles.num}>{num(entry, index)}</span><span>{short(entry.title)}</span>
                       </Link>
                     ) : (
@@ -146,9 +139,6 @@ export function Classroom({ courseSlug, cohort, parts, currentId, content, video
 
       <button type="button" className={styles.scrim} aria-label="강의 목록 닫기" tabIndex={-1} onClick={() => setListOpen(false)} />
 
-      {openMaterial !== null && materials[openMaterial] && (
-        <MaterialDialog material={materials[openMaterial]} onClose={() => setOpenMaterial(null)} />
-      )}
     </div>
   );
 }

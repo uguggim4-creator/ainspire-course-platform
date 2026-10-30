@@ -96,3 +96,9 @@ export const SITE_LINKS: { imweb: string; faq: string | null; ask: string | null
 export function findCourse(slug: string): Course | undefined {
   return slug === course.slug ? course : undefined;
 }
+
+/** The title prefix ("1강", "01회", "특강", "과제") is the lesson's own label. */
+export const lessonLabel = (lesson: Lesson) => lesson.title.match(/^(\S+)\./)?.[1] ?? '';
+/** The title without its label prefix. */
+export const lessonName = (lesson: Lesson) => lesson.title.replace(/^\S+\.\s*/, '');
+export const materialPath = (lessonId: string, materialId?: string) => `${LIBRARY_PATH}/${lessonId}${materialId ? `#${materialId}` : ''}`;

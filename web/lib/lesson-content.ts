@@ -126,3 +126,14 @@ const CONTENT: Record<string, LessonContent> = {
 export function getLessonContent(courseId: string, lessonId: string): LessonContent | null {
   return CONTENT[`${courseId}/${lessonId}`] ?? null;
 }
+
+/** 실습 자료: steps to follow and items to check, rather than text to read. */
+export const isPractice = (material: Material) => material.kind === '실습 워크시트';
+
+/** Up to three short lines for the panel next to the video. */
+export function summaryLines(material: Material): string[] {
+  const first = (text: string) => text.split(/(?<=[.!?])\s/)[0];
+  const [lead, ...rest] = material.read.body.map(first);
+  const lines = isPractice(material) || !material.read.quote ? [lead, ...rest] : [lead, material.read.quote, ...rest];
+  return lines.filter(Boolean).slice(0, 3);
+}

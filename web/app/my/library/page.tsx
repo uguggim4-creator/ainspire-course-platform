@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { LibraryView, type LibraryCard, type LibraryPart } from '@/components/library/LibraryView';
 import { partStatuses } from '@/lib/access';
-import { CLASSROOM_PATH, course, SITE_LINKS } from '@/lib/catalog';
+import { course, materialPath, SITE_LINKS } from '@/lib/catalog';
 import { getLessonContent } from '@/lib/lesson-content';
 import { getSession } from '@/lib/session';
 import { TEXTBOOK_PATH, textbookContents } from '@/lib/textbook';
@@ -32,7 +32,7 @@ export default async function LibraryPage() {
       const label = lesson?.title.replace(/\..*$/, '') ?? '';
       return (getLessonContent(course.courseId, lessonId)?.materials ?? []).map((material) => ({
         key: `${lessonId}-${material.id}`, kind: material.kind, title: material.title, blurb: material.blurb, label,
-        href: open ? `${CLASSROOM_PATH}?lesson=${lessonId}&tab=materials` : undefined,
+        href: open ? materialPath(lessonId, material.id) : undefined,
       }));
     });
     return {

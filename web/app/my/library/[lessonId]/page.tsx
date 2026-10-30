@@ -1,0 +1,103 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound, redirect } from 'next/navigation';
+import { Checks } from '@/components/materials/Checks';
+import { partStatuses } from '@/lib/access';
+import { CLASSROOM_PATH, course, lessonLabel, lessonName, materialPath } from '@/lib/catalog';
+import { getLessonContent, isPractice, type Material } from '@/lib/lesson-content';
+import { getSession } from '@/lib/session';
+import styles from '@/components/materials/materials.module.css';
+
+type Props = { params: Promise<{ lessonId: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { lessonId } = await params;
+  const lesson = course.lessons.find((item) => item.id === lessonId);
+  return { title: lesson ? `${lessonName(lesson)} · 강의 자료` : '강의 자료' };
+}
+
+/**
+ * 자료만 따로 보기 (design/materials-layouts-20261030/combined.html ②): every
+ * material of one lesson as a single reading page with a table of contents.
+ * Only for members whose part holds the lesson.
+ */
+export default async function MaterialPage({ params }: Props) {
+  const { lessonId } = await params;
+  const session = await getSession();
+  if (!session) redirect(`/login?next=${encodeURIComponent(materialPath(lessonId))}`);
+  const lesson = course.lessons.find((item) => item.id === lessonId);
+  const materials = getLessonContent(course.courseId, lessonId)?.materials ?? [];
+  if (!lesson || !materials.length) notFound();
+
+  const statuses = await partStatuses(session.userId);
+  const part = statuses.find((status) => status.part.lessonIds.includes(lessonId));
+  if (!part?.open) redirect('/my/library');
+
+  // Prev/next among lessons of open parts that have materials.
+  const withMaterials = statuses.filter((status) => status.open)
+    .flatMap((status) => status.part.lessonIds)
+    .filter((id) => getLessonContent(course.courseId, id)?.materials.length);
+  const at = withMaterials.indexOf(lessonId);
+  const step = (id: string | undefined) => id && course.lessons.find((item) => item.id === id);
+  const prev = step(withMaterials[at - 1]);
+  const next = step(withMaterials[at + 1]);
+  const where = `${part.part.name} · ${lessonLabel(lesson)}`;
+
+  return (
+    <div className={styles.read}>
+      <nav className={styles.toc} aria-label="자료 목차">
+        <Link className={styles.back} href={`${CLASSROOM_PATH}?lesson=${lessonId}`}>← 영상으로</Link>
+        {materials.map((material) => (
+          <div key={material.id} className={styles.tocGroup}>
+            <span className={styles.tocLabel}>{material.kind}</span>
+            <a href={`#${material.id}`}>{material.title}</a>
+            {!isPractice(material) && <a href={`#${material.id}-observe`}>{material.observe.heading}</a>}
+            {isPractice(material) && <a href={`#${material.id}-check`}>확인할 것</a>}
+          </div>
+        ))}
+      </nav>
+
+      <article className={styles.article}>
+        {materials.map((material, index) => (
+          <MaterialSection key={material.id} material={material} where={where} first={index === 0} lessonId={lessonId} />
+        ))}
+        <div className={styles.foot}>
+          {prev ? <Link className={styles.pill} href={materialPath(prev.id)}>← {lessonLabel(prev)} 자료</Link> : <span />}
+          {next && <Link className={`${styles.pill} ${styles.primary}`} href={materialPath(next.id)}>{lessonLabel(next)} 자료 →</Link>}
+        </div>
+      </article>
+    </div>
+  );
+}
+
+function MaterialSection({ material, where, first, lessonId }: { material: Material; where: string; first: boolean; lessonId: string }) {
+  const practice = isPractice(material);
+  return (
+    <section className={first ? styles.section : `${styles.section} ${styles.next}`} aria-labelledby={material.id}>
+      <header className={styles.head}>
+        <span className={styles.eyebrow}>{where} · {material.kind}</span>
+        <h1 id={material.id} className={first ? styles.title : styles.titleSmall}>{material.title}</h1>
+        <p className={styles.lead}>{material.blurb}</p>
+      </header>
+
+      <h2>{practice ? '순서' : material.read.heading}</h2>
+      {practice ? (
+        <ol className={styles.steps}>{material.read.body.map((text) => <li key={text}>{text}</li>)}</ol>
+      ) : (
+        material.read.body.map((text) => <p key={text}>{text}</p>)
+      )}
+      {material.read.quote && <div className={styles.key}>{material.read.quote}</div>}
+
+      {practice ? (<>
+        <h2 id={`${material.id}-check`}>확인할 것</h2>
+        <Checks storageKey={`gen5:check:${lessonId}:${material.id}`} items={material.observe.pair.map((item) => `${item.label} — ${item.detail}`)} />
+      </>) : (<>
+        <h2 id={`${material.id}-observe`}>{material.observe.heading}</h2>
+        <div className={styles.cmp}>
+          {material.observe.pair.map((item) => <div key={item.label}><b>{item.label}</b>{item.detail}</div>)}
+        </div>
+      </>)}
+      <p className={styles.note}>{material.observe.note}</p>
+    </section>
+  );
+}
