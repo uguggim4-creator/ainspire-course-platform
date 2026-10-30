@@ -71,6 +71,9 @@ export function ReadingNav({ tocLabel }: { tocLabel: string }) {
         bar.current.style.transform = `scaleX(${done})`;
       });
     };
+    // Printing: show folded explanations on paper.
+    const openAll = () => document.querySelectorAll<HTMLDetailsElement>('article details').forEach((item) => { item.open = true; });
+    window.addEventListener('beforeprint', openAll);
     window.addEventListener('scroll', progress, { passive: true });
     window.addEventListener('resize', progress);
     pick();
@@ -79,6 +82,7 @@ export function ReadingNav({ tocLabel }: { tocLabel: string }) {
       observer.disconnect();
       window.removeEventListener('scroll', progress);
       window.removeEventListener('resize', progress);
+      window.removeEventListener('beforeprint', openAll);
       cancelAnimationFrame(frame);
     };
   }, [tocLabel]);

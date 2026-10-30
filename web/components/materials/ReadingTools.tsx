@@ -49,7 +49,7 @@ export function TermChips({ terms }: { terms: TermInfo[] }) {
           <button key={term.id} type="button" aria-expanded={open === term.id} aria-controls={panelId} onClick={() => setOpen(open === term.id ? null : term.id)}>{term.term}</button>
         ))}
       </p>
-      <p id={panelId} className={styles.termOpen} role="note" hidden={!current}>
+      <p id={panelId} className={styles.termOpen} role="note" aria-live="polite" aria-atomic="true" hidden={!current}>
         {current && <><b>{current.term}</b> {current.definition}{current.caution && <small>주의: {current.caution}</small>}</>}
       </p>
     </div>

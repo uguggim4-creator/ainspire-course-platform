@@ -130,3 +130,19 @@
 .size button[aria-pressed='true'] { background: var(--accent-bg); color: var(--accent); }
 .read[data-size='s'] .article { font-size: 16px; }
 .read[data-size='l'] .article { font-size: 19px; }
+
+/* Codex review 3: small phones and print. */
+@media (max-width: 480px) {
+  .foot { flex-direction: column; }
+  .foot .pill { justify-content: center; width: 100%; }
+  .foot > span:empty { display: none; }
+}
+@media print {
+  .read { display: block; max-width: none; padding: 0; }
+  .toc, .tools, .progress, .foot { display: none !important; }
+  .article { max-width: none; color: #000; font-size: 11pt; }
+  .article h1, .article h2, .article h3, .article b, .article dt, .key, .lead, .note, .rows dd, .figure figcaption, .termOpen b { color: #000 !important; }
+  .key, .fields, .termOpen, .outcome { background: none !important; border-color: #999 !important; }
+  .article details > * { display: block; }
+  .article details::details-content { content-visibility: visible; display: block; }
+}

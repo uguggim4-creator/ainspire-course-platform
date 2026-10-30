@@ -78,6 +78,8 @@ export default async function MaterialPage({ params }: Props) {
 
 function MaterialSection({ material, where, first, lessonId }: { material: Material; where: string; first: boolean; lessonId: string }) {
   const practice = isPractice(material);
+  // One h1 per page: the first material's inner headings are h2, later materials (h2) get h3.
+  const Sub = first ? 'h2' : 'h3';
   return (
     <section className={first ? styles.section : `${styles.section} ${styles.next}`} aria-labelledby={material.id}>
       <header className={styles.head}>
@@ -88,19 +90,19 @@ function MaterialSection({ material, where, first, lessonId }: { material: Mater
         <p className={styles.lead}>{material.blurb}</p>
       </header>
 
-      <h3 className={styles.subhead}>{practice ? '순서' : material.read.heading}</h3>
+      <Sub className={styles.subhead}>{practice ? '순서' : material.read.heading}</Sub>
       {practice ? (
-        <ol className={styles.steps}>{material.read.body.map((text) => <li key={text}>{text}</li>)}</ol>
+        <ol className={styles.steps}>{material.read.body.map((text, index) => <li key={index}>{text}</li>)}</ol>
       ) : (
-        material.read.body.map((text) => <p key={text}>{text}</p>)
+        material.read.body.map((text, index) => <p key={index}>{text}</p>)
       )}
       {material.read.quote && <div className={styles.key}>{material.read.quote}</div>}
 
       {practice ? (<>
-        <h3 id={`${material.id}-check`} className={styles.subhead}>확인할 것</h3>
+        <Sub id={`${material.id}-check`} className={styles.subhead}>확인할 것</Sub>
         <Checks storageKey={`gen5:check:${lessonId}:${material.id}`} items={material.observe.pair.map((item) => `${item.label} — ${item.detail}`)} />
       </>) : (<>
-        <h3 id={`${material.id}-observe`} className={styles.subhead}>{material.observe.heading}</h3>
+        <Sub id={`${material.id}-observe`} className={styles.subhead}>{material.observe.heading}</Sub>
         <div className={styles.cmp}>
           {material.observe.pair.map((item) => <div key={item.label}><b>{item.label}</b>{item.detail}</div>)}
         </div>

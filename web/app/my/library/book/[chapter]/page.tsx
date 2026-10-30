@@ -134,7 +134,7 @@ function Section({ section, media, terms }: { section: BookSection; media: Recor
     <section className={styles.section} aria-labelledby={section.id}>
       <h2 id={section.id}>{section.title}</h2>
       <p className={styles.sectionLead}>{section.lead}</p>
-      {section.paragraphs.map((text) => <p key={text}>{text}</p>)}
+      {section.paragraphs.map((text, index) => <p key={index}>{text}</p>)}
       {section.key && <div className={styles.key}>{section.key}</div>}
       {section.example && (
         <div className={styles.example}>
@@ -160,7 +160,7 @@ function Section({ section, media, terms }: { section: BookSection; media: Recor
       {section.details && (
         <details className={styles.more}>
           <summary>{section.details.title}</summary>
-          {section.details.paragraphs.map((text) => <p key={text}>{text}</p>)}
+          {section.details.paragraphs.map((text, index) => <p key={index}>{text}</p>)}
         </details>
       )}
       {sectionTerms.length > 0 && <TermChips terms={sectionTerms.map(({ id, term, definition, caution }) => ({ id, term, definition, caution }))} />}

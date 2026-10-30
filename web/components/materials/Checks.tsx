@@ -26,7 +26,7 @@ export function Checks({ storageKey, items }: Props) {
   return (
     <div className={styles.checks}>
       {items.map((item, index) => (
-        <label key={item}>
+        <label key={index}>
           <input type="checkbox" checked={done[index] ?? false} onChange={() => toggle(index)} />
           <span>{item}</span>
         </label>
