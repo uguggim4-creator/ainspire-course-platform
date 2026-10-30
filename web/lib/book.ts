@@ -26,7 +26,14 @@ export type BookChapter = {
 export type BookMedia = { id: string; src: string; title: string; caption?: string; source?: string; alt?: string; kind?: string; videoSrc?: string };
 export type Book = { title: string; subtitle: string; parts: { id: string; title: string }[]; chapters: { id: string; file: string }[] };
 
+export type BookExtra = {
+  chapter: number; section: string; title: string; look: string; why: string; ai?: boolean;
+  images?: { src: string; alt: string }[]; diagram?: string;
+};
+export type BookExtras = { hide: Record<string, string>; add: BookExtra[]; results: Record<string, string> };
+
 export const BOOK_PATH = '/my/library/book';
+export const BOOK_IMAGES_PATH = '/my/book-images';
 export const bookChapterPath = (number: number, anchor?: string) => `${BOOK_PATH}/${number}${anchor ? `#${anchor}` : ''}`;
 
 async function load<T>(name: string): Promise<T | null> {
@@ -48,3 +55,4 @@ async function load<T>(name: string): Promise<T | null> {
 export const loadBook = cache(() => load<Book>('course.json'));
 export const loadMedia = cache(async () => (await load<{ items: Record<string, BookMedia> }>('media.json'))?.items ?? {});
 export const loadChapter = cache((number: number) => load<BookChapter>(`chapter-${String(number).padStart(2, '0')}.json`));
+export const loadExtras = cache(async () => (await load<BookExtras>('site-extras.json')) ?? { hide: {}, add: [], results: {} });

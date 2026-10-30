@@ -6,7 +6,8 @@ import { ReadingNav } from '@/components/materials/ReadingNav';
 import { readingFont } from '@/components/materials/readingFont';
 import { CopyNotes, Note, SIZE_SCRIPT, TermChips, TextSize } from '@/components/materials/ReadingTools';
 import { partStatuses } from '@/lib/access';
-import { bookChapterPath, loadBook, loadChapter, loadMedia, type BookMedia, type BookSection, type BookTerm } from '@/lib/book';
+import { BOOK_IMAGES_PATH, bookChapterPath, loadBook, loadChapter, loadExtras, loadMedia, type BookExtra, type BookMedia, type BookSection, type BookTerm } from '@/lib/book';
+import { Diagram } from '@/components/materials/Diagrams';
 import { course, LIBRARY_PATH } from '@/lib/catalog';
 import { getSession } from '@/lib/session';
 import { TEXTBOOK_PATH, textbookContents } from '@/lib/textbook';
@@ -36,7 +37,7 @@ export default async function BookChapterPage({ params }: Props) {
   const open = (await partStatuses(session.userId)).some((status) => status.open && status.part.id === course.courseId);
   if (!open) redirect(LIBRARY_PATH);
 
-  const [chapter, book, contents, media] = await Promise.all([loadChapter(number), loadBook(), textbookContents(), loadMedia()]);
+  const [chapter, book, contents, media, extras] = await Promise.all([loadChapter(number), loadBook(), textbookContents(), loadMedia(), loadExtras()]);
   if (!chapter) notFound();
   const chapters = contents?.chapters ?? [];
   const part = book?.parts.find((item) => item.id === chapter.partId)?.title;
@@ -78,13 +79,27 @@ export default async function BookChapterPage({ params }: Props) {
           {chapter.outcome && <p className={styles.outcome}><b>이 장을 마치면</b>{chapter.outcome}</p>}
         </header>
 
-        {chapter.sections.map((section) => <Section key={section.id} section={section} media={media} terms={terms} />)}
+        {chapter.sections.map((section) => (
+          <Section key={section.id} section={section} media={media} terms={terms} hidden={extras.hide}
+            extras={extras.add.filter((extra) => extra.chapter === number && extra.section === section.id)} />
+        ))}
 
         {chapter.exercise && (
           <section className={styles.section} aria-labelledby="exercise">
             <span className={styles.eyebrow}>실습</span>
             <h2 id="exercise" className={styles.h2Tight}>{chapter.exercise.title}</h2>
             <p>{chapter.exercise.intro}</p>
+            {chapter.exercise.fields.some((field) => field.example) && (
+              <section className={styles.result} aria-label="완성 예시">
+                <span className={styles.eyebrow}>완성 예시 · {extras.results[String(number)] ?? chapter.exercise.title}</span>
+                <dl>
+                  {chapter.exercise.fields.filter((field) => field.example).map((field) => (
+                    <div key={field.id ?? field.label}><dt>{field.label}</dt><dd>{field.example}</dd></div>
+                  ))}
+                </dl>
+                <small>교재 예제로 채운 모습이에요. 아래 칸에 내 기획으로 적어 보세요.</small>
+              </section>
+            )}
             <p className={styles.note}>항목마다 아래 칸에 바로 적을 수 있어요. 적은 내용은 이 기기에만 저장돼요.</p>
             <ol className={styles.fields}>
               {chapter.exercise.fields.map((field) => (
@@ -130,8 +145,8 @@ export default async function BookChapterPage({ params }: Props) {
   );
 }
 
-function Section({ section, media, terms }: { section: BookSection; media: Record<string, BookMedia>; terms: Map<string, BookTerm> }) {
-  const items = (section.media ?? []).map((item) => media[item.id]).filter(Boolean);
+function Section({ section, media, terms, hidden, extras }: { section: BookSection; media: Record<string, BookMedia>; terms: Map<string, BookTerm>; hidden: Record<string, string>; extras: BookExtra[] }) {
+  const items = (section.media ?? []).filter((item) => !hidden[item.id]).map((item) => media[item.id]).filter(Boolean);
   const sectionTerms = (section.terms ?? []).map((id) => terms.get(id)).filter((term): term is BookTerm => Boolean(term));
   return (
     <section className={styles.section} aria-labelledby={section.id}>
@@ -156,6 +171,7 @@ function Section({ section, media, terms }: { section: BookSection; media: Recor
           <figcaption><b>{item.title}</b>{item.caption && ` ${item.caption}`}{item.source && <small>{item.source}</small>}</figcaption>
         </figure>
       ))}
+      {extras.map((extra) => <ExtraFigure key={extra.title} extra={extra} />)}
       {(section.rows?.length ?? 0) > 0 && (
         <dl className={styles.rows}>
           {section.rows!.map(([label, text]) => <div key={label}><dt>{label}</dt><dd>{text}</dd></div>)}
@@ -168,5 +184,25 @@ function Section({ section, media, terms }: { section: BookSection; media: Recor
         </details>
       )}
     </section>
+  );
+}
+
+/** Site-only figure (이미지_계획.md): stacked images or a diagram, with a "볼 곳" caption. */
+function ExtraFigure({ extra }: { extra: BookExtra }) {
+  return (
+    <figure className={styles.figure}>
+      {extra.diagram ? <Diagram id={extra.diagram} /> : (
+        <div className={styles.stack}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- served by the access-checked book image route */}
+          {extra.images?.map((image) => <img key={image.src} src={`${BOOK_IMAGES_PATH}/${image.src}`} alt={image.alt} loading="lazy" />)}
+        </div>
+      )}
+      <figcaption>
+        <b>{extra.title}</b>
+        <span className={styles.look}>볼 곳: {extra.look}</span>
+        {extra.why}
+        {extra.ai && <small>AI 생성 이미지</small>}
+      </figcaption>
+    </figure>
   );
 }

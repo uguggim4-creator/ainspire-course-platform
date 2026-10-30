@@ -86,6 +86,13 @@
 .figure img, .figure video { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
 .figure figcaption { margin-top: 8px; font-size: .9em; line-height: 1.65; color: #c8c0d1; }
 .figure figcaption b { display: block; margin-bottom: 4px; color: var(--ink); font-weight: 700; }
+.stack { display: grid; gap: 8px; }
+.look { display: block; margin: 2px 0 4px; color: #e4dbff; font-weight: 700; }
+.result { margin: 16px 0; padding: 16px 18px; border-radius: 14px; border: 1px solid #4a3f5c; background: #191322; font-size: .9em; }
+.result dl { margin: 10px 0 8px; display: grid; gap: 10px; }
+.result dt { font-weight: 700; color: var(--ink); }
+.result dd { margin: 2px 0 0; color: var(--read-ink); }
+.result small { color: var(--muted); }
 .figure small, .glossary small { display: block; font-size: .85em; color: var(--muted); }
 .rows { margin: 16px 0; display: grid; border-top: 1px solid var(--line); font-size: .88em; }
 .rows > div { display: grid; grid-template-columns: 9em 1fr; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); }
