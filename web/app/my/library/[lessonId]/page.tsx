@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { Checks } from '@/components/materials/Checks';
+import { readingFont } from '@/components/materials/readingFont';
 import { partStatuses } from '@/lib/access';
 import { CLASSROOM_PATH, course, lessonLabel, lessonName, materialPath } from '@/lib/catalog';
 import { getLessonContent, isPractice, type Material } from '@/lib/lesson-content';
@@ -44,7 +45,7 @@ export default async function MaterialPage({ params }: Props) {
   const where = `${part.part.name} · ${lessonLabel(lesson)}`;
 
   return (
-    <div className={styles.read}>
+    <div className={`${styles.read} ${readingFont.variable}`}>
       <nav className={styles.toc} aria-label="자료 목차">
         <Link className={styles.back} href={`${CLASSROOM_PATH}?lesson=${lessonId}`}>← 영상으로</Link>
         {materials.map((material) => (

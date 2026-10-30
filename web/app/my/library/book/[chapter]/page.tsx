@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { Checks } from '@/components/materials/Checks';
+import { readingFont } from '@/components/materials/readingFont';
 import { partStatuses } from '@/lib/access';
 import { bookChapterPath, loadBook, loadChapter, loadMedia, type BookMedia, type BookSection, type BookTerm } from '@/lib/book';
 import { course, LIBRARY_PATH } from '@/lib/catalog';
@@ -42,7 +43,7 @@ export default async function BookChapterPage({ params }: Props) {
   const terms = new Map((chapter.glossary ?? []).map((term) => [term.id, term]));
 
   return (
-    <div className={styles.read}>
+    <div className={`${styles.read} ${readingFont.variable}`}>
       <nav className={styles.toc} aria-label="교재 목차">
         <Link className={styles.back} href={LIBRARY_PATH}>← 강의 자료</Link>
         <div className={styles.tocGroup}>
