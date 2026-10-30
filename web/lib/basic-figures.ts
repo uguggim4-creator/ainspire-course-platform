@@ -91,9 +91,13 @@ const FIGURES: Record<string, Record<string, BasicFigure[]>> = {
   },
 };
 
+/** Captures were dropped for now (user, 2026-10-30: "캡처는 빼고 도식만으로"); entries stay for later. */
+const SHOW_SHOTS = false;
+
 /** Figures for one spot of a lesson's material (`observe` for the comparison block). */
 export function basicFigures(lessonId: string, materialId: string, spot: number | 'quote' | 'observe'): BasicFigure[] {
   const lesson = FIGURES[lessonId];
   if (!lesson) return [];
-  return lesson[`${materialId}.${spot}`] ?? (spot === 'observe' ? lesson.observe ?? [] : []);
+  const figures = lesson[`${materialId}.${spot}`] ?? (spot === 'observe' ? lesson.observe ?? [] : []);
+  return figures.filter((figure) => figure.diagram || SHOW_SHOTS);
 }
