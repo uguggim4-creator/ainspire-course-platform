@@ -1,7 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { Fragment } from 'react';
+import { BasicDiagram } from '@/components/materials/BasicDiagrams';
 import { Checks } from '@/components/materials/Checks';
+import { ZoomImage } from '@/components/materials/ZoomImage';
+import { basicFigures, type BasicFigure } from '@/lib/basic-figures';
+import { BOOK_IMAGES_PATH } from '@/lib/book';
 import { ReadingNav } from '@/components/materials/ReadingNav';
 import { readingFont } from '@/components/materials/readingFont';
 import { TextSize } from '@/components/materials/ReadingTools';
@@ -78,6 +83,8 @@ function MaterialSection({ material, where, first, lessonId }: { material: Mater
   const practice = isPractice(material);
   // One h1 per page: the first material's inner headings are h2, later materials (h2) get h3.
   const Sub = first ? 'h2' : 'h3';
+  const figs = (spot: number | 'quote' | 'observe') => basicFigures(lessonId, material.id, spot)
+    .map((figure) => <Figure key={figure.diagram ?? figure.shot} figure={figure} />);
   return (
     <section className={first ? styles.section : `${styles.section} ${styles.next}`} aria-labelledby={material.id}>
       <header className={styles.head}>
@@ -93,11 +100,12 @@ function MaterialSection({ material, where, first, lessonId }: { material: Mater
         <Sub className={styles.subhead}>{practice ? '순서' : material.read.heading}</Sub>
       )}
       {practice ? (
-        <ol className={styles.steps}>{material.read.body.map((text, index) => <li key={index}>{text}</li>)}</ol>
+        <ol className={styles.steps}>{material.read.body.map((text, index) => <li key={index}>{text}{figs(index)}</li>)}</ol>
       ) : (
-        material.read.body.map((text, index) => <p key={index}>{text}</p>)
+        material.read.body.map((text, index) => <Fragment key={index}><p>{text}</p>{figs(index)}</Fragment>)
       )}
       {material.read.quote && <div className={styles.key}>{material.read.quote}</div>}
+      {figs('quote')}
 
       {practice ? (<>
         <Sub id={`${material.id}-check`} className={styles.subhead}>확인할 것</Sub>
@@ -107,8 +115,21 @@ function MaterialSection({ material, where, first, lessonId }: { material: Mater
         <div className={styles.cmp}>
           {material.observe.pair.map((item) => <div key={item.label}><b>{item.label}</b>{item.detail}</div>)}
         </div>
+        {figs('observe')}
       </>)}
       <p className={styles.note}>{material.observe.note}</p>
     </section>
+  );
+}
+
+/** 영상 기본편: a diagram or a real Premiere capture right under the line it explains. */
+function Figure({ figure }: { figure: BasicFigure }) {
+  return (
+    <figure className={styles.figure}>
+      {figure.diagram
+        ? <div role="img" aria-label={figure.alt}><BasicDiagram id={figure.diagram} /></div>
+        : <ZoomImage src={`${BOOK_IMAGES_PATH}/${figure.shot}`} alt={figure.alt} />}
+      <figcaption>{figure.caption}</figcaption>
+    </figure>
   );
 }
