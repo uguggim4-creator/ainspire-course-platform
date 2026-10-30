@@ -1,12 +1,12 @@
 /* 자료만 따로 보기: reading page (design/materials-layouts-20261030/combined.html ②). */
 .read { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 48px; max-width: 1040px; margin: 0 auto; padding: 28px 24px 80px; }
 
-.toc { position: sticky; top: 16px; align-self: start; display: grid; gap: 2px; font-size: 14px; max-height: calc(100vh - 32px); overflow-y: auto; scrollbar-width: thin; }
+.toc { position: sticky; top: 16px; align-self: start; display: grid; gap: 2px; font-size: 15px; max-height: calc(100vh - 32px); overflow-y: auto; scrollbar-width: thin; }
 .back { justify-self: start; display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; margin-bottom: 10px; border-radius: 999px; border: 1px solid var(--line); }
 .back:hover { border-color: var(--accent); }
 .tocGroup { display: grid; gap: 2px; }
-.tocLabel { margin: 12px 10px 4px; font-size: 12px; color: var(--muted); }
-.tocGroup a { min-height: 40px; display: flex; align-items: center; padding: 9px 10px; border-radius: 8px; color: #c8c0d1; line-height: 1.4; }
+.tocLabel { margin: 12px 10px 4px; font-size: 13px; color: var(--muted); }
+.tocGroup a { min-height: 40px; display: flex; align-items: center; padding: 9px 10px; border-radius: 8px; color: #ddd6e6; line-height: 1.4; }
 .tocGroup a:hover { background: var(--surface); color: var(--ink); }
 
 .article { max-width: 64ch; font-size: 17px; line-height: 1.85; color: var(--read-ink); --read-ink: #ddd6e6; word-break: keep-all; overflow-wrap: break-word; }
@@ -64,7 +64,7 @@
 
 /* 교재 장 (/my/library/book/N): extra blocks of the manuscript. */
 .count { display: none; }
-.tocGroup a[aria-current] { background: var(--accent-bg); color: var(--accent); font-weight: 600; }
+.tocGroup a[aria-current] { background: var(--accent-bg); color: #e4dbff; font-weight: 700; box-shadow: inset 3px 0 0 var(--accent); }
 
 /* Readability round 2: progress bar, folded other chapters, reading time. */
 .progress { height: 2px; margin: 0 0 8px; border-radius: 2px; background: var(--line); overflow: hidden; }
@@ -99,12 +99,15 @@
 .terms { font-size: .82em; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .terms button { min-height: 36px; padding: 6px 12px; border: 0; border-radius: 999px; background: var(--accent-bg); color: var(--accent); font: inherit; cursor: pointer; }
 .terms button[aria-expanded='true'] { background: var(--accent); color: #1a1029; }
-.termBox { margin: -4px 0 14px; }
+.termBox { margin: -4px 0 22px; }
 .terms small { font-size: .9em; opacity: .8; }
-.noteBox { width: 100%; min-height: 64px; margin-top: 6px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 1em; line-height: 1.6; resize: vertical; }
+.noteBox { width: 100%; min-height: 64px; margin-top: 6px; padding: 10px 12px; border-radius: 10px; border: 1px solid #6d6380; background: #221b2e; color: var(--ink); font: inherit; font-size: 1em; line-height: 1.6; resize: vertical; }
+.noteBox::placeholder { color: #a99fb8; }
+.saved { display: block; min-height: 1.2em; margin-top: 2px; font-size: .8em; color: var(--muted); }
+.copy { margin-top: 12px; }
 .noteBox:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .termBox .terms { margin: 0 !important; }
-.termOpen { margin: 8px 0 0 !important; padding: 10px 14px; border-radius: 10px; background: var(--surface); font-size: .88em; line-height: 1.7; }
+.termOpen { margin: 8px 0 0 !important; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: #221b2e; font-size: .88em; line-height: 1.7; }
 .termOpen b { display: inline-block; margin-right: 8px; color: var(--accent); }
 .termOpen small { display: block; margin-top: 4px; font-size: .87em; color: var(--muted); }
 .fields { margin: 14px 0; padding: 4px 18px; list-style: none; counter-reset: field; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); }
@@ -112,7 +115,7 @@
 .fields > li:first-child { border-top: 0; }
 .fields > li::before { content: counter(field); position: absolute; left: 0; top: 15px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent-bg); color: var(--accent); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
 .fields span { color: var(--muted); }
-.fields em { font-style: normal; font-size: .93em; color: var(--accent); }
+.fields em { font-style: normal; font-size: .93em; color: #cbb8ff; }
 .glossary { margin: 10px 0 0; display: grid; gap: 10px; }
 .glossary dt { font-weight: 700; }
 .glossary dd { margin: 0; color: var(--muted); }

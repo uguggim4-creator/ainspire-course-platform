@@ -59,12 +59,30 @@ export function TermChips({ terms }: { terms: TermInfo[] }) {
 /** 실습 메모: a writing box per exercise item, saved on this device only. */
 export function Note({ storageKey, label }: { storageKey: string; label: string }) {
   const [text, setText] = useState('');
+  const [state, setState] = useState('');
   useEffect(() => {
     try { setText(localStorage.getItem(storageKey) ?? ''); } catch { /* storage blocked */ }
   }, [storageKey]);
   const change = (value: string) => {
     setText(value);
-    try { localStorage.setItem(storageKey, value); } catch { /* not saved */ }
+    try { localStorage.setItem(storageKey, value); setState('저장됨 · 이 기기'); } catch { setState('저장 안 됨'); }
   };
-  return <textarea className={styles.noteBox} aria-label={label} placeholder="여기에 적기" rows={2} value={text} onChange={(event) => change(event.target.value)} />;
+  return (
+    <>
+      <textarea className={styles.noteBox} data-note={label} aria-label={label} placeholder="여기에 적기" rows={2} value={text} onChange={(event) => change(event.target.value)} />
+      <span className={styles.saved} aria-live="polite">{state}</span>
+    </>
+  );
+}
+
+/** 내 메모 복사: every note of this exercise as text, to move it to another device. */
+export function CopyNotes() {
+  const [done, setDone] = useState(false);
+  const copy = async () => {
+    const notes = [...document.querySelectorAll<HTMLTextAreaElement>('textarea[data-note]')]
+      .filter((box) => box.value.trim())
+      .map((box) => `${box.dataset.note?.replace(/ 적기$/, '')}: ${box.value.trim()}`);
+    try { await navigator.clipboard.writeText(notes.join('\n')); setDone(true); } catch { setDone(false); }
+  };
+  return <button type="button" className={`${styles.pill} ${styles.copy}`} onClick={copy}>{done ? '복사했어요' : '내 메모 복사'}</button>;
 }

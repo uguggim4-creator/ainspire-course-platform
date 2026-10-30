@@ -4,7 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import { Checks } from '@/components/materials/Checks';
 import { ReadingNav } from '@/components/materials/ReadingNav';
 import { readingFont } from '@/components/materials/readingFont';
-import { Note, SIZE_SCRIPT, TermChips, TextSize } from '@/components/materials/ReadingTools';
+import { CopyNotes, Note, SIZE_SCRIPT, TermChips, TextSize } from '@/components/materials/ReadingTools';
 import { partStatuses } from '@/lib/access';
 import { bookChapterPath, loadBook, loadChapter, loadMedia, type BookMedia, type BookSection, type BookTerm } from '@/lib/book';
 import { course, LIBRARY_PATH } from '@/lib/catalog';
@@ -96,6 +96,7 @@ export default async function BookChapterPage({ params }: Props) {
                 </li>
               ))}
             </ol>
+            <CopyNotes />
             <h3 className={styles.h3}>확인할 것</h3>
             <Checks storageKey={`gen5:book:${chapter.id}`} items={chapter.exercise.checklist.map((item) => (typeof item === 'string' ? item : item.text))} />
           </section>
