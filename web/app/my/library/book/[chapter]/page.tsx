@@ -4,7 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import { Checks } from '@/components/materials/Checks';
 import { ReadingNav } from '@/components/materials/ReadingNav';
 import { readingFont } from '@/components/materials/readingFont';
-import { SIZE_SCRIPT, TermChips, TextSize } from '@/components/materials/ReadingTools';
+import { Note, SIZE_SCRIPT, TermChips, TextSize } from '@/components/materials/ReadingTools';
 import { partStatuses } from '@/lib/access';
 import { bookChapterPath, loadBook, loadChapter, loadMedia, type BookMedia, type BookSection, type BookTerm } from '@/lib/book';
 import { course, LIBRARY_PATH } from '@/lib/catalog';
@@ -85,12 +85,14 @@ export default async function BookChapterPage({ params }: Props) {
             <span className={styles.eyebrow}>실습</span>
             <h2 id="exercise" className={styles.h2Tight}>{chapter.exercise.title}</h2>
             <p>{chapter.exercise.intro}</p>
+            <p className={styles.note}>항목마다 아래 칸에 바로 적을 수 있어요. 적은 내용은 이 기기에만 저장돼요.</p>
             <ol className={styles.fields}>
               {chapter.exercise.fields.map((field) => (
                 <li key={field.id ?? field.label}>
                   <b>{field.label}</b>
                   {field.help && <span>{field.help}</span>}
                   {field.example && <em>예: {field.example}</em>}
+                  <Note storageKey={`gen5:note:${chapter.id}:${field.id ?? field.label}`} label={`${field.label} 적기`} />
                 </li>
               ))}
             </ol>
@@ -133,6 +135,7 @@ function Section({ section, media, terms }: { section: BookSection; media: Recor
   return (
     <section className={styles.section} aria-labelledby={section.id}>
       <h2 id={section.id}>{section.title}</h2>
+      {sectionTerms.length > 0 && <TermChips terms={sectionTerms.map(({ id, term, definition, caution }) => ({ id, term, definition, caution }))} />}
       <p className={styles.sectionLead}>{section.lead}</p>
       {section.paragraphs.map((text, index) => <p key={index}>{text}</p>)}
       {section.key && <div className={styles.key}>{section.key}</div>}
@@ -163,7 +166,6 @@ function Section({ section, media, terms }: { section: BookSection; media: Recor
           {section.details.paragraphs.map((text, index) => <p key={index}>{text}</p>)}
         </details>
       )}
-      {sectionTerms.length > 0 && <TermChips terms={sectionTerms.map(({ id, term, definition, caution }) => ({ id, term, definition, caution }))} />}
     </section>
   );
 }

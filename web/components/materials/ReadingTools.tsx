@@ -45,7 +45,7 @@ export function TermChips({ terms }: { terms: TermInfo[] }) {
   return (
     <div className={styles.termBox}>
       <p className={styles.terms}>
-        용어 {terms.map((term) => (
+        <span>용어 <small>눌러서 뜻 보기</small></span> {terms.map((term) => (
           <button key={term.id} type="button" aria-expanded={open === term.id} aria-controls={panelId} onClick={() => setOpen(open === term.id ? null : term.id)}>{term.term}</button>
         ))}
       </p>
@@ -54,4 +54,17 @@ export function TermChips({ terms }: { terms: TermInfo[] }) {
       </p>
     </div>
   );
+}
+
+/** 실습 메모: a writing box per exercise item, saved on this device only. */
+export function Note({ storageKey, label }: { storageKey: string; label: string }) {
+  const [text, setText] = useState('');
+  useEffect(() => {
+    try { setText(localStorage.getItem(storageKey) ?? ''); } catch { /* storage blocked */ }
+  }, [storageKey]);
+  const change = (value: string) => {
+    setText(value);
+    try { localStorage.setItem(storageKey, value); } catch { /* not saved */ }
+  };
+  return <textarea className={styles.noteBox} aria-label={label} placeholder="여기에 적기" rows={2} value={text} onChange={(event) => change(event.target.value)} />;
 }
