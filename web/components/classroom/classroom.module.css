@@ -58,6 +58,9 @@
 .part h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; padding: 2px 4px; font-size: 14px; font-weight: 400; line-height: 1.3; }
 .n { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .badge { margin-left: auto; font-size: 12px; color: var(--accent); }
+.badge.soon { color: var(--muted); }
+.part ol:empty { display: none; }
+.part:has(ol:empty) h3 { margin: 0; }
 .part ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .part li > a, .part li > span { display: flex; align-items: baseline; gap: 10px; padding: 8px 10px; border-radius: 10px; font-size: 14px; line-height: 1.45; }
 .part li > a:hover { background: var(--bg); }

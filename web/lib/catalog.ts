@@ -47,13 +47,23 @@ export const course: Course = {
  * Imweb member group. Membership of one of `imwebGroups` (siteGroupCode, from
  * GET /member-info/groups) is the only way to open the part on this site.
  * The id doubles as the grant courseId. One group per part for now (operator decision 2026-10-29).
+ *
+ * 5기 is 1강~9강 plus 시크릿강의, one part each (user decision 2026-10-30).
+ * A part with no lessons yet is shown as 준비 중: name and lock only.
  */
 export type Part = { id: string; name: string; imwebGroups: string[]; lessonIds: string[] };
 
 export const parts: Part[] = [
   // 아임웹 그룹 "5기 강의 수강생" (2026-10-29 생성).
-  { id: course.courseId, name: '기획편', imwebGroups: ['g20261029d88221d84b922'], lessonIds: course.lessons.map((lesson) => lesson.id) },
+  { id: course.courseId, name: '1강 기획편', imwebGroups: ['g20261029d88221d84b922'], lessonIds: course.lessons.map((lesson) => lesson.id) },
+  // 원본 자료와 아임웹 그룹이 오면 채운다.
+  { id: 'gen5-basic', name: '2강 영상 기본편', imwebGroups: [], lessonIds: [] },
+  ...[3, 4, 5, 6, 7, 8, 9].map((n) => ({ id: `gen5-part${n}`, name: `${n}강`, imwebGroups: [], lessonIds: [] })),
+  { id: 'gen5-secret', name: '시크릿강의', imwebGroups: [], lessonIds: [] },
 ];
+
+/** A part whose lessons are not in yet: shown by name and lock only. */
+export const isPreparing = (part: Part) => part.lessonIds.length === 0;
 
 /** Viewing period from the Imweb payment date (user decision 2026-10-29). */
 export const VIEW_DAYS = 360;

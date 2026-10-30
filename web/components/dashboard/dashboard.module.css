@@ -18,7 +18,7 @@
 .bar { height: 4px; margin-top: 8px; max-width: 420px; border-radius: 4px; background: #ffffff1a; overflow: hidden; }
 .bar span { display: block; height: 100%; background: var(--accent); }
 .primary { background: var(--accent); color: #1a1029; border-color: transparent; font-weight: 700; flex-shrink: 0; }
-.parts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.parts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
 .part { display: grid; gap: 10px; align-content: start; padding: 6px; border-radius: 14px; background: linear-gradient(160deg, #3a2a5e, #241a38); border: 1px solid #ffffff14; }
 .part > strong, .part > .meta { padding: 0 8px; }
 .part > strong { display: flex; align-items: center; gap: 8px; padding-top: 8px; font-size: 15px; font-weight: 700; }
@@ -27,6 +27,8 @@
 .part .pill:hover { border-color: var(--accent); }
 .locked { background: var(--bg); border-color: var(--line); }
 .locked > strong { color: var(--muted); font-weight: 400; }
+.part .soon { color: var(--muted); cursor: default; }
+.part .soon:hover { border-color: transparent; }
 
 .notices { list-style: none; margin: 0; padding: 0; display: grid; }
 .notices li { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }

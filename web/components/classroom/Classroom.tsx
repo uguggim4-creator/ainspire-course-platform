@@ -114,9 +114,13 @@ export function Classroom({ courseSlug, cohort, parts, currentId, content, video
         <div className={styles.tocInner}>
           <h2 className={styles.t}>강의 목록</h2>
           {parts.map((item) => (
-            <section key={item.id} className={`${styles.part} ${item.open ? '' : styles.locked}`}>
-              <h3>{item.name} <span className={styles.n}>· {item.lessons.length}개</span>
-                {!item.open && <a className={styles.badge} href={imwebHref} target="_blank" rel="noopener">🔒 미포함 · 신청</a>}</h3>
+            <section key={item.id} className={`${styles.part} ${item.open && item.lessons.length ? '' : styles.locked}`}>
+              {item.lessons.length ? (
+                <h3>{item.name} <span className={styles.n}>· {item.lessons.length}개</span>
+                  {!item.open && <a className={styles.badge} href={imwebHref} target="_blank" rel="noopener">🔒 미포함 · 신청</a>}</h3>
+              ) : (
+                <h3>{item.name} <span className={`${styles.badge} ${styles.soon}`}>🔒 준비 중</span></h3>
+              )}
               <ol>
                 {item.lessons.map((entry, index) => (
                   <li key={entry.id}>

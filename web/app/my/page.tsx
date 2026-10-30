@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { partStatuses } from '@/lib/access';
-import { CLASSROOM_PATH, course, LIBRARY_PATH, SITE_LINKS, VIEW_DAYS } from '@/lib/catalog';
+import { CLASSROOM_PATH, course, isPreparing, LIBRARY_PATH, SITE_LINKS, VIEW_DAYS } from '@/lib/catalog';
 import { latestNotices } from '@/lib/notices';
 import { latestResumable } from '@/lib/progress';
 import { clock } from '@/lib/video';
@@ -18,7 +18,7 @@ export default async function DashboardPage() {
   const session = await getSession();
   if (!session) redirect('/login?next=/my');
   const [statuses, notices] = await Promise.all([partStatuses(session.userId), latestNotices()]);
-  const open = statuses.filter((status) => status.open);
+  const open = statuses.filter((status) => status.open && !isPreparing(status.part));
   const recent = await latestResumable(session.userId, open.flatMap((status) => status.part.lessonIds));
   const recentLesson = recent && course.lessons.find((lesson) => lesson.id === recent.lesson_id);
   const recentPart = recent && open.find((status) => status.part.lessonIds.includes(recent.lesson_id))?.part;
@@ -52,15 +52,19 @@ export default async function DashboardPage() {
       <section className={`${styles.card} ${styles.span2}`} aria-labelledby="parts-title">
         <h2 id="parts-title">내 편 현황</h2>
         <div className={styles.parts}>
-          {statuses.map(({ part, open: isOpen }) => (
-            <div key={part.id} className={`${styles.part} ${isOpen ? '' : styles.locked}`}>
-              <strong>{!isOpen && <span aria-hidden="true">🔒 </span>}{part.name}{!isOpen && <span className={styles.sr}> (잠김)</span>}</strong>
-              <span className={styles.meta}>{part.lessonIds.length}개 강의</span>
-              {isOpen
-                ? <Link className={styles.pill} href={CLASSROOM_PATH}>들어가기 →</Link>
-                : <a className={styles.pill} href={SITE_LINKS.imweb} target="_blank" rel="noopener">아임웹에서 신청</a>}
-            </div>
-          ))}
+          {statuses.map(({ part, open: isOpen }) => {
+            const preparing = isPreparing(part);
+            const shut = !isOpen || preparing;
+            return (
+              <div key={part.id} className={`${styles.part} ${shut ? styles.locked : ''}`}>
+                <strong>{shut && <span aria-hidden="true">🔒 </span>}{part.name}{shut && <span className={styles.sr}> (잠김)</span>}</strong>
+                <span className={styles.meta}>{preparing ? '준비 중' : `${part.lessonIds.length}개 강의`}</span>
+                {preparing ? <span className={`${styles.pill} ${styles.soon}`}>공개 예정</span>
+                  : isOpen ? <Link className={styles.pill} href={CLASSROOM_PATH}>들어가기 →</Link>
+                  : <a className={styles.pill} href={SITE_LINKS.imweb} target="_blank" rel="noopener">아임웹에서 신청</a>}
+              </div>
+            );
+          })}
         </div>
       </section>
 
@@ -91,7 +95,7 @@ export default async function DashboardPage() {
         <h2 id="period-title">수강 기간</h2>
         {open.length ? open.map(({ part, endsAt }) => (
           <p key={part.id} className={styles.period}>
-            {statuses.length > 1 && `${part.name} · `}
+            {`${part.name} · `}
             {endsAt ? <><strong>{kst(endsAt, { year: 'numeric', month: 'long', day: 'numeric' })}</strong>까지 수강 가능</> : '기간 제한 없이 수강 가능'}
           </p>
         )) : <p className={styles.period}>열린 편이 없어요.</p>}
