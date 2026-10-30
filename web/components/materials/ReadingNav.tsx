@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import styles from './materials.module.css';
 
 /**
@@ -11,6 +11,7 @@ import styles from './materials.module.css';
  */
 export function ReadingNav({ tocLabel }: { tocLabel: string }) {
   const bar = useRef<HTMLDivElement>(null);
+  const [count, setCount] = useState('');
 
   useEffect(() => {
     const toc = document.querySelector<HTMLElement>(`nav[aria-label="${tocLabel}"]`);
@@ -26,6 +27,7 @@ export function ReadingNav({ tocLabel }: { tocLabel: string }) {
       current = link;
       if (!link || !toc) return;
       link.setAttribute('aria-current', 'location');
+      setCount(`${links.indexOf(link) + 1}/${links.length}`);
       // Phone chip row scrolls sideways; on wide screens the column scrolls vertically.
       const row = toc.scrollWidth > toc.clientWidth;
       const box = toc.getBoundingClientRect();
@@ -87,5 +89,10 @@ export function ReadingNav({ tocLabel }: { tocLabel: string }) {
     };
   }, [tocLabel]);
 
-  return <div className={styles.progress} aria-hidden="true"><div ref={bar} /></div>;
+  return (
+    <>
+      <div className={styles.progress} aria-hidden="true"><div ref={bar} /></div>
+      {count && <span className={styles.count} aria-hidden="true">{count}</span>}
+    </>
+  );
 }

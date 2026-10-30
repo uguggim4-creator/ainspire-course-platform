@@ -88,13 +88,12 @@ export function Classroom({ courseSlug, cohort, parts, currentId, content, video
           <aside id="materials" className={styles.mats} aria-label="이 강의 자료">
             <header>
               <span className={styles.eyebrow}>이 강의 자료 {materials.length}</span>
-              {materials.length > 0 && <Link className={styles.big} href={materialPath(lesson.id)}>크게 보기 ↗</Link>}
             </header>
             {materials.length ? materials.map((material, index) => (
               <details key={material.id} className={styles.mat} open={index === 0 || tab === 'materials'}>
                 <summary><span className={styles.tag}>{material.kind}</span><b>{material.title}</b></summary>
-                <ul className={styles.sum}>{summaryLines(material).map((line) => <li key={line}>{line}</li>)}</ul>
-                <Link className={styles.more} href={materialPath(lesson.id, material.id)}>전체 읽기 →</Link>
+                <ul className={styles.sum}>{summaryLines(material).slice(0, 2).map((line, at) => <li key={at}>{line}</li>)}</ul>
+                <Link className={styles.more} href={materialPath(lesson.id, material.id)}>자료 페이지에서 읽기 →</Link>
               </details>
             )) : <p className={styles.empty}>이 강의 자료는 아직 없어요.</p>}
           </aside>
