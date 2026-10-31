@@ -64,6 +64,15 @@ function GuideBlock({ block, storageKey }: { block: Block; storageKey: string })
           <figcaption>{block.caption}</figcaption>
         </figure>
       );
+    case 'video':
+      return (
+        <figure className={styles.figure}>
+          {block.sound
+            ? <video src={`${BOOK_IMAGES_PATH}/${block.src}#t=0.5`} controls playsInline preload="metadata" aria-label={block.caption} />
+            : <video src={`${BOOK_IMAGES_PATH}/${block.src}`} autoPlay muted loop playsInline controls preload="metadata" aria-label={block.caption} />}
+          <figcaption>{block.caption}</figcaption>
+        </figure>
+      );
   }
 }
 

@@ -203,3 +203,4 @@
 .table th, .table td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .table th { color: var(--ink); font-family: var(--font-paperlogy), sans-serif; font-size: .92em; border-bottom-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.figure video { width: auto; max-width: 100%; max-height: 70vh; margin: 0 auto; }

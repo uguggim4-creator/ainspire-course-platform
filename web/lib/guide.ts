@@ -3,7 +3,9 @@
  * operator's lesson files. This reads the small part of markdown they use:
  * headings, lines, numbered/bulleted lists (one level of sub-bullets),
  * tables, checklists, ✅⚠💡 callouts, `> 도식: id | caption` diagrams and
- * `> 사진: id | caption` Premiere captures (storage book/images/basic/<id>.webp).
+ * `> 사진: id | caption` Premiere captures (storage book/images/basic/<id>.webp),
+ * `> 영상: id | caption` short silent screen clips that loop (…/<id>.mp4) and
+ * `> 영상(소리): id | caption` clips with sound, played on request.
  * `> 그림:` lines mark pictures still to be made and are not shown.
  */
 export type Item = { text: string; sub: string[] };
@@ -15,7 +17,8 @@ export type Block =
   | { t: 'checks'; items: string[] }
   | { t: 'table'; head: string[]; rows: string[][] }
   | { t: 'fig'; diagram: string; caption: string }
-  | { t: 'shot'; src: string; caption: string };
+  | { t: 'shot'; src: string; caption: string }
+  | { t: 'video'; src: string; caption: string; sound: boolean };
 
 export type Guide = { title: string; blocks: Block[] };
 
@@ -45,6 +48,8 @@ export function parseGuide(markdown: string): Guide {
       if (figure) blocks.push({ t: 'fig', diagram: figure[1], caption: figure[2] });
       const shot = line.match(/^> 사진: ([\w-]+) \| (.+)$/);
       if (shot) blocks.push({ t: 'shot', src: `basic/${shot[1]}.webp`, caption: shot[2] });
+      const video = line.match(/^> 영상(\(소리\))?: ([\w-]+) \| (.+)$/);
+      if (video) blocks.push({ t: 'video', src: `basic/${video[2]}.mp4`, caption: video[3], sound: Boolean(video[1]) });
       continue; // `> 그림:` — not made yet
     }
 

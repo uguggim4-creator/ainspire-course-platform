@@ -1,6 +1,6 @@
 /**
  * 2강 영상 기본편: copies the operator's lesson guides (영상기본편/실제교안/*.md,
- * written from the 60대 tutoring simulation, 2026-10-31) into lib/basic-guides.ts.
+ * v2: English Premiere terms, material first, 2026-10-31) into lib/basic-guides.ts.
  * Run after editing the guides: node scripts/build-basic-guides.mjs
  */
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const web = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const source = resolve(web, '../../영상기본편/실제교안');
 
-// 0회 … 7회 → b0 … b7, 부록 → bc. 00_설계원칙 is for the instructor and stays out.
+// 1회 … 6회 → b1 … b6, 부록 → bc. 00_설계원칙 is for the instructor and stays out.
 const lessonId = (name) => {
   const round = name.match(/^(\d)회_/);
   if (round) return `b${round[1]}`;

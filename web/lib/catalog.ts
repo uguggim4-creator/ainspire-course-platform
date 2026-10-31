@@ -39,16 +39,14 @@ export const course: Course = {
     { id: 'l8', title: '8강. 몽타주와 편집', question: '컷과 컷 사이에서 의미는 어떻게 생기나?' },
     { id: 'l9', title: '9강. 작가가 되는 법', question: '100장 중 1장을 고르는 기준은 무엇인가?' },
     { id: 'sp', title: '특강. 돈이 되는 기획', question: '이 기획력을 어떻게 일로 바꾸나?' },
-    // 2강 영상 기본편 — 60대 초보 과외 시뮬레이션으로 다시 짠 실제 교안(사용자 지시 2026-10-31, 영상기본편/실제교안).
-    { id: 'b0', title: '00회. 컴퓨터 준비', question: '바탕화면 폴더 · 한/영 · Fn · 우리말 이름 붙이기' },
-    { id: 'b1', title: '01회. 작업 노트와 도마', question: '새 프로젝트 · 재료 창고·도마·진열대 · 한 컷 빼기 · 다시 열기' },
-    { id: 'b2', title: '02회. 앞뒤 자르기', question: 'Q·W · ↑↓ 점프 · 15초 맞추기' },
-    { id: 'b3', title: '03회. 사진 넣기', question: '쉼표로 끼워 넣기 · 화면 꽉 채우기 · 2초로' },
-    { id: 'b4', title: '04회. 글자 넣기', question: '가게 이름 · 테두리 · 가운데 · 글자 틀' },
-    { id: 'b5', title: '05회. 다가가기와 색', question: '책갈피 두 개 · 효과 옮기기 · 온도 맞추기' },
-    { id: 'b6', title: '06회. 음악 깔기', question: '마침표로 얹기 · 꼬리 자르기 · 소리 줄이기 · 스르르' },
-    { id: 'b7', title: '07회. 완성 파일과 핸드폰', question: '내보내기 · 카톡 나와의 채팅 · 인스타 릴스' },
-    { id: 'bc', title: '부록. 냉장고 카드', question: '비상 키 · 키가 안 먹을 때 · 빵집 말 사전' },
+    // 2강 영상 기본편 — 영문 Premiere 용어·자료 중심으로 다시 짠 6회(사용자 지시 2026-10-31, 영상기본편/실제교안).
+    { id: 'b1', title: '01회. Project · Timeline · Cut', question: 'New Project · Import · Q · W · Ripple Delete' },
+    { id: 'b2', title: '02회. Image · Text', question: 'Insert · Fill frame · Duration · Type Tool · Properties' },
+    { id: 'b3', title: '03회. Keyframe · Color · Audio · Export', question: 'Scale Keyframe · Temperature · Add Edit · Level · Export' },
+    { id: 'b4', title: '04회. 좋은 편집', question: 'Hook · 컷 길이 · 박자 · 순서 · 빼기' },
+    { id: 'b5', title: '05회. 화면 디자인', question: 'Safe Margins · 위치 · 크기 · Stroke · 무료 글꼴' },
+    { id: 'b6', title: '06회. Premiere AI', question: 'Transcribe · Captions · Enhance Speech · Remix · Auto Reframe' },
+    { id: 'bc', title: '부록. 단축키', question: '키 · 메뉴 경로 · 키가 안 먹을 때' },
   ],
 };
 
@@ -67,7 +65,7 @@ export const parts: Part[] = [
   // 아임웹 그룹 "5기 강의 수강생" (2026-10-29 생성).
   { id: course.courseId, name: '1강 기획편', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'sp'] },
   // 당분간 기획편과 같은 그룹으로 연다(사용자 결정 2026-10-30 "일단 다 열어봐"). 전용 그룹이 생기면 바꾼다.
-  { id: 'gen5-basic', name: '2강 영상 기본편', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['b0', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'bc'] },
+  { id: 'gen5-basic', name: '2강 영상 기본편', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'bc'] },
   ...[3, 4, 5, 6, 7, 8, 9].map((n) => ({ id: `gen5-part${n}`, name: `${n}강`, imwebGroups: [], lessonIds: [] })),
   { id: 'gen5-secret', name: '시크릿강의', imwebGroups: [], lessonIds: [] },
 ];
