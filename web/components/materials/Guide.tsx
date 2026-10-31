@@ -1,0 +1,86 @@
+import type { ReactNode } from 'react';
+import type { Block, Guide } from '@/lib/guide';
+import { BasicDiagram } from './BasicDiagrams';
+import { Checks } from './Checks';
+import styles from './materials.module.css';
+
+/** **굵게** and `파일 이름` inside a line. */
+function inline(text: string): ReactNode[] {
+  return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/).filter(Boolean).map((part, at) => {
+    if (part.startsWith('**')) return <b key={at}>{part.slice(2, -2)}</b>;
+    if (part.startsWith('`')) return <span key={at} className={styles.chip}>{part.slice(1, -1)}</span>;
+    return part;
+  });
+}
+
+const CALL_LABEL = { ok: '이렇게 보이면 성공', warn: '주의', tip: '도움말' } as const;
+
+function GuideBlock({ block, storageKey }: { block: Block; storageKey: string }) {
+  switch (block.t) {
+    case 'h2': return <h2 id={block.id} className={styles.subhead}>{block.text}</h2>;
+    case 'h3': return <h3 id={block.id} className={styles.stepHead}>{block.text}</h3>;
+    case 'p': return <p>{inline(block.text)}</p>;
+    case 'call':
+      return <p className={`${styles.call} ${styles[block.kind]}`}><span className={styles.sr}>{CALL_LABEL[block.kind]}: </span>{inline(block.text)}</p>;
+    case 'ol':
+    case 'ul': {
+      const List = block.t === 'ol' ? 'ol' : 'ul';
+      return (
+        <List className={block.t === 'ol' ? styles.steps : styles.bullets}>
+          {block.items.map((item, at) => (
+            <li key={at}>
+              <div>
+                {inline(item.text)}
+                {item.sub.length > 0 && <ul className={styles.bullets}>{item.sub.map((text, n) => <li key={n}>{inline(text)}</li>)}</ul>}
+              </div>
+            </li>
+          ))}
+        </List>
+      );
+    }
+    case 'checks': return <Checks storageKey={storageKey} items={block.items.map((text) => text.replace(/\*\*|`/g, ''))} />;
+    case 'table':
+      return (
+        <div className={styles.tableWrap}>
+          <table className={styles.table}>
+            <thead><tr>{block.head.map((cell, at) => <th key={at}>{inline(cell)}</th>)}</tr></thead>
+            <tbody>{block.rows.map((row, at) => <tr key={at}>{row.map((cell, n) => <td key={n}>{inline(cell)}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      );
+    case 'fig':
+      return (
+        <figure className={styles.figure}>
+          <div role="img" aria-label={block.caption}><BasicDiagram id={block.diagram} /></div>
+          <figcaption>{block.caption}</figcaption>
+        </figure>
+      );
+  }
+}
+
+/** 2강 영상 기본편: one 회's guide as a single reading section. */
+export function GuideView({ guide, where, lessonId }: { guide: Guide; where: string; lessonId: string }) {
+  const [lead, ...rest] = guide.blocks;
+  return (
+    <section className={styles.section} aria-labelledby="guide">
+      <header className={styles.head}>
+        <span className={styles.eyebrow}>{where} · 교안</span>
+        <h1 id="guide" className={styles.title}>{guide.title}</h1>
+        {lead?.t === 'p' && <p className={styles.lead}>{inline(lead.text)}</p>}
+      </header>
+      {(lead?.t === 'p' ? rest : guide.blocks).map((block, at) => (
+        <GuideBlock key={at} block={block} storageKey={`gen5:check:${lessonId}:guide`} />
+      ))}
+    </section>
+  );
+}
+
+/** Table of contents: 큰 제목, and under "따라 하기" each step. */
+export function guideToc(guide: Guide) {
+  const groups: { label: string; id: string; steps: { id: string; text: string }[] }[] = [];
+  for (const block of guide.blocks) {
+    if (block.t === 'h2') groups.push({ label: block.text, id: block.id, steps: [] });
+    else if (block.t === 'h3') groups[groups.length - 1]?.steps.push({ id: block.id, text: block.text });
+  }
+  return groups;
+}

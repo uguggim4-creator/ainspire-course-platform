@@ -6,7 +6,8 @@ import s from './basicDiagrams.module.css';
  * 2강 영상 기본편 diagrams (영상기본편/이미지_계획.md, kind D). Same rules as
  * Diagrams.tsx: dark theme, words in HTML so they follow the text-size setting,
  * SVG only for lines and shapes, at most three columns, mobile first.
- * Every fact (keys, menu names, numbers) comes from lib/basic-content.ts.
+ * Drawn for the test materials; the guides (영상기본편/실제교안) reuse a few
+ * through `> 도식: id | caption` lines.
  */
 export function BasicDiagram({ id }: { id: string }) {
   switch (id) {

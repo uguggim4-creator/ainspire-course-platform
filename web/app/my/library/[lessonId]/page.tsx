@@ -1,12 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { Fragment } from 'react';
-import { BasicDiagram } from '@/components/materials/BasicDiagrams';
 import { Checks } from '@/components/materials/Checks';
-import { ZoomImage } from '@/components/materials/ZoomImage';
-import { basicFigures, type BasicFigure } from '@/lib/basic-figures';
-import { BOOK_IMAGES_PATH } from '@/lib/book';
+import { GuideView, guideToc } from '@/components/materials/Guide';
 import { ReadingNav } from '@/components/materials/ReadingNav';
 import { readingFont } from '@/components/materials/readingFont';
 import { TextSize } from '@/components/materials/ReadingTools';
@@ -34,8 +30,10 @@ export default async function MaterialPage({ params }: Props) {
   const session = await getSession();
   if (!session) redirect(`/login?next=${encodeURIComponent(materialPath(lessonId))}`);
   const lesson = course.lessons.find((item) => item.id === lessonId);
-  const materials = getLessonContent(course.courseId, lessonId)?.materials ?? [];
-  if (!lesson || !materials.length) notFound();
+  const content = getLessonContent(course.courseId, lessonId);
+  const materials = content?.materials ?? [];
+  const guide = content?.guide;
+  if (!lesson || (!materials.length && !guide)) notFound();
 
   const statuses = await partStatuses(session.userId);
   const part = statuses.find((status) => status.part.lessonIds.includes(lessonId));
@@ -44,7 +42,7 @@ export default async function MaterialPage({ params }: Props) {
   // Prev/next among lessons of open parts that have materials.
   const withMaterials = statuses.filter((status) => status.open)
     .flatMap((status) => status.part.lessonIds)
-    .filter((id) => getLessonContent(course.courseId, id)?.materials.length);
+    .filter((id) => { const other = getLessonContent(course.courseId, id); return other?.materials.length || other?.guide; });
   const at = withMaterials.indexOf(lessonId);
   const step = (id: string | undefined) => id && course.lessons.find((item) => item.id === id);
   const prev = step(withMaterials[at - 1]);
@@ -54,7 +52,13 @@ export default async function MaterialPage({ params }: Props) {
   return (
     <div className={`${styles.read} ${readingFont.variable}`}>
       <nav className={styles.toc} aria-label="자료 목차">
-        <ReadingNav tocLabel="자료 목차" back={{ href: `${CLASSROOM_PATH}?lesson=${lessonId}`, label: '← 영상으로' }} unit="자료" />
+        <ReadingNav tocLabel="자료 목차" back={{ href: `${CLASSROOM_PATH}?lesson=${lessonId}`, label: '← 영상으로' }} unit={guide ? '단계' : '자료'} />
+        {guide && guideToc(guide).map((group) => (
+          <div key={group.id} className={styles.tocGroup}>
+            {group.steps.length ? <span className={styles.tocLabel}>{group.label}</span> : <a href={`#${group.id}`} data-step>{group.label}</a>}
+            {group.steps.map((step) => <a key={step.id} href={`#${step.id}`} data-step>{step.text}</a>)}
+          </div>
+        ))}
         {materials.map((material) => (
           <div key={material.id} className={styles.tocGroup}>
             <span className={styles.tocLabel}>{material.kind}</span>
@@ -67,6 +71,7 @@ export default async function MaterialPage({ params }: Props) {
 
       <article className={styles.article}>
         <div className={styles.tools}><TextSize /></div>
+        {guide && <GuideView guide={guide} where={where} lessonId={lessonId} />}
         {materials.map((material, index) => (
           <MaterialSection key={material.id} material={material} where={where} first={index === 0} lessonId={lessonId} />
         ))}
@@ -83,8 +88,6 @@ function MaterialSection({ material, where, first, lessonId }: { material: Mater
   const practice = isPractice(material);
   // One h1 per page: the first material's inner headings are h2, later materials (h2) get h3.
   const Sub = first ? 'h2' : 'h3';
-  const figs = (spot: number | 'quote' | 'observe') => basicFigures(lessonId, material.id, spot)
-    .map((figure) => <Figure key={figure.diagram ?? figure.shot} figure={figure} />);
   return (
     <section className={first ? styles.section : `${styles.section} ${styles.next}`} aria-labelledby={material.id}>
       <header className={styles.head}>
@@ -100,12 +103,11 @@ function MaterialSection({ material, where, first, lessonId }: { material: Mater
         <Sub className={styles.subhead}>{practice ? '순서' : material.read.heading}</Sub>
       )}
       {practice ? (
-        <ol className={styles.steps}>{material.read.body.map((text, index) => <li key={index}>{text}{figs(index)}</li>)}</ol>
+        <ol className={styles.steps}>{material.read.body.map((text, index) => <li key={index}>{text}</li>)}</ol>
       ) : (
-        material.read.body.map((text, index) => <Fragment key={index}><p>{text}</p>{figs(index)}</Fragment>)
+        material.read.body.map((text, index) => <p key={index}>{text}</p>)
       )}
       {material.read.quote && <div className={styles.key}>{material.read.quote}</div>}
-      {figs('quote')}
 
       {practice ? (<>
         <Sub id={`${material.id}-check`} className={styles.subhead}>확인할 것</Sub>
@@ -115,21 +117,8 @@ function MaterialSection({ material, where, first, lessonId }: { material: Mater
         <div className={styles.cmp}>
           {material.observe.pair.map((item) => <div key={item.label}><b>{item.label}</b>{item.detail}</div>)}
         </div>
-        {figs('observe')}
       </>)}
       <p className={styles.note}>{material.observe.note}</p>
     </section>
-  );
-}
-
-/** 영상 기본편: a diagram or a real Premiere capture right under the line it explains. */
-function Figure({ figure }: { figure: BasicFigure }) {
-  return (
-    <figure className={styles.figure}>
-      {figure.diagram
-        ? <div role="img" aria-label={figure.alt}><BasicDiagram id={figure.diagram} /></div>
-        : <ZoomImage src={`${BOOK_IMAGES_PATH}/${figure.shot}`} alt={figure.alt} />}
-      <figcaption>{figure.caption}</figcaption>
-    </figure>
   );
 }

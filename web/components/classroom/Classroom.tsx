@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { lessonLabel, lessonName, materialPath, type Lesson } from '@/lib/catalog';
+import { guideSummary } from '@/lib/guide';
 import { summaryLines, type LessonContent } from '@/lib/lesson-content';
 import { clock } from '@/lib/video';
 import { ScenePlaceholder } from './ScenePlaceholder';
@@ -32,7 +33,7 @@ const label = lessonLabel;
 const num = (lesson: Lesson, position: number) => {
   const prefix = label(lesson);
   if (/^\d/.test(prefix)) return prefix.replace(/\D.*$/, '').padStart(2, '0');
-  return prefix === '특강' ? 'SP' : prefix === '과제' ? 'EX' : String(position + 1).padStart(2, '0');
+  return prefix === '특강' ? 'SP' : prefix === '과제' ? 'EX' : prefix === '부록' ? '부록' : String(position + 1).padStart(2, '0');
 };
 
 /** 2안 classroom: lesson card, video with this lesson's materials beside it, prev/next across open parts, lesson list by part. */
@@ -52,6 +53,7 @@ export function Classroom({ courseSlug, cohort, parts, currentId, content, video
   }, []);
 
   const materials = content?.materials ?? [];
+  const guide = content?.guide;
   const step = (entry: typeof prev, word: 'prev' | 'next') => entry
     ? <Link className={styles.pill} href={href(entry.lesson.id)}><span>{word === 'prev' && '← '}{entry.part.name} {label(entry.lesson)} · {short(entry.lesson.title)}{word === 'next' && ' →'}</span></Link>
     : <span className={`${styles.pill} ${styles.disabled}`}><span>{word === 'prev' ? '← 이전 강의 없음' : '다음 강의 없음 →'}</span></span>;
@@ -87,9 +89,16 @@ export function Classroom({ courseSlug, cohort, parts, currentId, content, video
           {/* 영상 보면서: each material as three summary lines; 크게 보기 opens the reading page. */}
           <aside id="materials" className={styles.mats} aria-label="이 강의 자료">
             <header>
-              <span className={styles.eyebrow}>이 강의 자료 {materials.length}</span>
+              <span className={styles.eyebrow}>이 강의 자료 {guide ? 1 : materials.length}</span>
             </header>
-            {materials.length ? materials.map((material, index) => (
+            {guide && (
+              <details className={styles.mat} open>
+                <summary><span className={styles.tag}>교안</span><b>{lessonName(lesson)}</b></summary>
+                <ul className={styles.sum}>{guideSummary(guide).map((line, at) => <li key={at}>{line}</li>)}</ul>
+                <Link className={styles.more} href={materialPath(lesson.id)}>교안 페이지에서 읽기 →</Link>
+              </details>
+            )}
+            {guide ? null : materials.length ? materials.map((material, index) => (
               <details key={material.id} className={styles.mat} open={index === 0 || tab === 'materials'}>
                 <summary><span className={styles.tag}>{material.kind}</span><b>{material.title}</b></summary>
                 <ul className={styles.sum}>{summaryLines(material).slice(0, 2).map((line, at) => <li key={at}>{line}</li>)}</ul>

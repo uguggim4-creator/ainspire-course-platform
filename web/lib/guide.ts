@@ -1,0 +1,96 @@
+/**
+ * 2강 영상 기본편 guides (lib/basic-guides.ts) are plain markdown from the
+ * operator's lesson files. This reads the small part of markdown they use:
+ * headings, lines, numbered/bulleted lists (one level of sub-bullets),
+ * tables, checklists, ✅⚠💡 callouts and `> 도식: id | caption` figures.
+ * `> 그림:` lines mark screenshots still to be made and are not shown.
+ */
+export type Item = { text: string; sub: string[] };
+export type Block =
+  | { t: 'h2' | 'h3'; text: string; id: string }
+  | { t: 'p'; text: string }
+  | { t: 'call'; kind: 'ok' | 'warn' | 'tip'; text: string }
+  | { t: 'ol' | 'ul'; items: Item[] }
+  | { t: 'checks'; items: string[] }
+  | { t: 'table'; head: string[]; rows: string[][] }
+  | { t: 'fig'; diagram: string; caption: string };
+
+export type Guide = { title: string; blocks: Block[] };
+
+const CALLS = { '✅': 'ok', '⚠': 'warn', '💡': 'tip' } as const;
+const cells = (line: string) => line.trim().replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim());
+
+export function parseGuide(markdown: string): Guide {
+  const lines = markdown.split('\n');
+  const blocks: Block[] = [];
+  let title = '';
+  let heads = 0;
+
+  for (let at = 0; at < lines.length; at++) {
+    const line = lines[at];
+    const last = blocks[blocks.length - 1];
+    if (!line.trim()) continue;
+
+    const heading = line.match(/^(#{1,3}) (.+)$/);
+    if (heading) {
+      if (heading[1] === '#') title = heading[2];
+      else blocks.push({ t: heading[1] === '##' ? 'h2' : 'h3', text: heading[2], id: `s${++heads}` });
+      continue;
+    }
+
+    if (line.startsWith('> ')) {
+      const figure = line.match(/^> 도식: ([\w-]+) \| (.+)$/);
+      if (figure) blocks.push({ t: 'fig', diagram: figure[1], caption: figure[2] });
+      continue; // `> 그림:` — capture not made yet
+    }
+
+    if (line.startsWith('|')) {
+      const rows: string[][] = [];
+      for (; at < lines.length && lines[at].startsWith('|'); at++) {
+        if (!/^\|[\s|:-]+\|?$/.test(lines[at])) rows.push(cells(lines[at]));
+      }
+      at--;
+      blocks.push({ t: 'table', head: rows[0], rows: rows.slice(1) });
+      continue;
+    }
+
+    const check = line.match(/^- \[ \] (.+)$/);
+    if (check) {
+      if (last?.t === 'checks') last.items.push(check[1]);
+      else blocks.push({ t: 'checks', items: [check[1]] });
+      continue;
+    }
+
+    const sub = line.match(/^\s{2,}- (.+)$/);
+    if (sub && (last?.t === 'ol' || last?.t === 'ul')) {
+      last.items[last.items.length - 1].sub.push(sub[1]);
+      continue;
+    }
+
+    const item = line.match(/^(\d+)\. (.+)$/) ?? line.match(/^(-) (.+)$/);
+    if (item) {
+      const kind = item[1] === '-' ? 'ul' : 'ol';
+      if (last?.t === kind) last.items.push({ text: item[2], sub: [] });
+      else blocks.push({ t: kind, items: [{ text: item[2], sub: [] }] });
+      continue;
+    }
+
+    const mark = Object.keys(CALLS).find((key) => line.startsWith(key)) as keyof typeof CALLS | undefined;
+    if (mark) {
+      blocks.push({ t: 'call', kind: CALLS[mark], text: line.slice(mark.length).trim() });
+      continue;
+    }
+
+    blocks.push({ t: 'p', text: line });
+  }
+
+  return { title, blocks };
+}
+
+/** The guide's first line, "**오늘 하는 것:** …", for the panel next to the video. */
+export function guideSummary(guide: Guide): string[] {
+  return guide.blocks
+    .filter((block): block is { t: 'p'; text: string } => block.t === 'p')
+    .slice(0, 2)
+    .map((block) => block.text.replace(/\*\*/g, ''));
+}

@@ -183,3 +183,23 @@
   .article details > * { display: block; }
   .article details::details-content { content-visibility: visible; display: block; }
 }
+
+/* 2강 영상 기본편 교안 (components/materials/Guide.tsx) */
+.stepHead { margin: 36px 0 10px; font-size: 19px; line-height: 1.45; }
+.chip { display: inline-block; padding: 0 7px; margin: 0 1px; border-radius: 6px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); font-size: .92em; line-height: 1.5; }
+.bullets { margin: 6px 0 14px; padding-left: 1.2em; }
+.bullets li { margin: 4px 0; }
+.steps .bullets li { display: list-item; counter-increment: none; }
+.steps .bullets li::before { content: none; }
+.call { margin: 10px 0 16px; padding: 12px 16px; border-radius: 12px; font-size: .94em; line-height: 1.7; border: 1px solid var(--line); background: var(--surface); }
+.call::before { margin-right: 8px; font-weight: 700; }
+.ok { border-color: color-mix(in srgb, #6fcf97 45%, var(--line)); }
+.ok::before { content: '✅'; }
+.warn { border-color: color-mix(in srgb, #f2c94c 50%, var(--line)); }
+.warn::before { content: '⚠'; color: #f2c94c; }
+.tip::before { content: '💡'; }
+.tableWrap { margin: 14px 0 20px; overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: .9em; line-height: 1.6; }
+.table th, .table td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.table th { color: var(--ink); font-family: var(--font-paperlogy), sans-serif; font-size: .92em; border-bottom-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

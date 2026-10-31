@@ -6,7 +6,8 @@
  * empty state for the rest instead of placeholder copy.
  */
 
-import { BASIC_CONTENT } from './basic-content';
+import { BASIC_GUIDES } from './basic-guides';
+import { parseGuide, type Guide } from './guide';
 import { EXAMPLE_CONTENT } from './lesson-examples';
 
 export type Concept = { label: string; detail: string };
@@ -22,7 +23,13 @@ export type Material = {
 
 export type LessonContent = {
   materials: Material[];
+  /** 2강 영상 기본편: the whole 회 as one guide (영상기본편/실제교안) instead of materials. */
+  guide?: Guide;
 };
+
+const BASIC_CONTENT: Record<string, LessonContent> = Object.fromEntries(
+  Object.entries(BASIC_GUIDES).map(([id, markdown]) => [`gen5-planning/${id}`, { materials: [], guide: parseGuide(markdown) }]),
+);
 
 const gen5Lesson4: LessonContent = {
   materials: [
