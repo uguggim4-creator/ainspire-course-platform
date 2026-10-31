@@ -69,3 +69,4 @@
 - 사용자 지시(2026-10-31, "공개해 그냥"): 2강 영상 기본편 교안(1~6회, 부록)과 그 캡처·영상을 로그인 없이 공개한다.
 - 공개 주소: `/basic`, `/basic/<b1…b6|bc>`, 파일 `/basic/files/basic/<파일>`(저장소 book/images/basic만). 검색 노출은 막는다(noindex).
 - 회원용 `/my/library/<id>`, `/my/book-images/...`, 기획편 교재·강의 영상은 그대로 수강권 확인 후에만 열린다.
+- 같은 날 Vercel Deployment Protection을 `all` → `prod_deployment_urls_and_all_previews`(Standard)로 바꿨다. 운영 주소 ainspire-course-platform.vercel.app은 Vercel 로그인 없이 열리고, 배포별 주소와 미리보기는 계속 Vercel 로그인이 필요하다. 이전에는 운영 주소 전체(/login 포함)가 Vercel 로그인을 요구했다.
