@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { LibraryView, type LibraryCard, type LibraryPart } from '@/components/library/LibraryView';
 import { partStatuses } from '@/lib/access';
 import { course, materialPath, SITE_LINKS } from '@/lib/catalog';
+import { guideSummary } from '@/lib/guide';
 import { getLessonContent } from '@/lib/lesson-content';
 import { getSession } from '@/lib/session';
 import { bookChapterPath } from '@/lib/book';
@@ -31,7 +32,16 @@ export default async function LibraryPage() {
     const lessons: LibraryCard[] = part.lessonIds.flatMap((lessonId) => {
       const lesson = course.lessons.find((item) => item.id === lessonId);
       const label = lesson?.title.replace(/\..*$/, '') ?? '';
-      return (getLessonContent(course.courseId, lessonId)?.materials ?? []).map((material) => ({
+      const content = getLessonContent(course.courseId, lessonId);
+      // 영상 기본편: one 교안 per 회 instead of separate materials.
+      if (content?.guide) {
+        return [{
+          key: `${lessonId}-guide`, kind: '교안', title: content.guide.title.replace(/^[^.]*\.\s*/, ''),
+          blurb: guideSummary(content.guide)[0]?.replace(/^오늘 하는 것:\s*/, '') ?? '', label,
+          href: open ? materialPath(lessonId) : undefined,
+        }];
+      }
+      return (content?.materials ?? []).map((material) => ({
         key: `${lessonId}-${material.id}`, kind: material.kind, title: material.title, blurb: material.blurb, label,
         href: open ? materialPath(lessonId, material.id) : undefined,
       }));
