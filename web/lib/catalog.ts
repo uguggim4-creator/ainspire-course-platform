@@ -71,6 +71,10 @@ export const parts: Part[] = [
 ];
 
 /** A part whose lessons are not in yet: shown by name and lock only. */
+/** 영상 기본편 is also open to anyone at /basic/<id> (operator's decision 2026-10-31). */
+export const BASIC_IDS = parts.find((part) => part.id === 'gen5-basic')?.lessonIds ?? [];
+export const basicPath = (lessonId: string) => `/basic/${lessonId}`;
+
 export const isPreparing = (part: Part) => part.lessonIds.length === 0;
 
 /** Viewing period from the Imweb payment date (user decision 2026-10-29). */

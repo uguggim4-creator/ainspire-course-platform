@@ -17,7 +17,7 @@ function inline(text: string): ReactNode[] {
 
 const CALL_LABEL = { ok: '이렇게 보이면 성공', warn: '주의', tip: '도움말' } as const;
 
-function GuideBlock({ block, storageKey }: { block: Block; storageKey: string }) {
+function GuideBlock({ block, storageKey, files }: { block: Block; storageKey: string; files: string }) {
   switch (block.t) {
     case 'h2': return <h2 id={block.id} className={styles.subhead}>{block.text}</h2>;
     case 'h3': return <h3 id={block.id} className={styles.stepHead}>{block.text}</h3>;
@@ -60,7 +60,7 @@ function GuideBlock({ block, storageKey }: { block: Block; storageKey: string })
     case 'shot':
       return (
         <figure className={styles.figure}>
-          <ZoomImage src={`${BOOK_IMAGES_PATH}/${block.src}`} alt={block.caption} />
+          <ZoomImage src={`${files}/${block.src}`} alt={block.caption} />
           <figcaption>{block.caption}</figcaption>
         </figure>
       );
@@ -68,8 +68,8 @@ function GuideBlock({ block, storageKey }: { block: Block; storageKey: string })
       return (
         <figure className={styles.figure}>
           {block.sound
-            ? <video src={`${BOOK_IMAGES_PATH}/${block.src}#t=0.5`} controls playsInline preload="metadata" aria-label={block.caption} />
-            : <video src={`${BOOK_IMAGES_PATH}/${block.src}`} autoPlay muted loop playsInline controls preload="metadata" aria-label={block.caption} />}
+            ? <video src={`${files}/${block.src}#t=0.5`} controls playsInline preload="metadata" aria-label={block.caption} />
+            : <video src={`${files}/${block.src}`} autoPlay muted loop playsInline controls preload="metadata" aria-label={block.caption} />}
           <figcaption>{block.caption}</figcaption>
         </figure>
       );
@@ -77,7 +77,7 @@ function GuideBlock({ block, storageKey }: { block: Block; storageKey: string })
 }
 
 /** 2강 영상 기본편: one 회's guide as a single reading section. */
-export function GuideView({ guide, where, lessonId }: { guide: Guide; where: string; lessonId: string }) {
+export function GuideView({ guide, where, lessonId, files = BOOK_IMAGES_PATH }: { guide: Guide; where: string; lessonId: string; files?: string }) {
   const [lead, ...rest] = guide.blocks;
   return (
     <section className={styles.section} aria-labelledby="guide">
@@ -87,7 +87,7 @@ export function GuideView({ guide, where, lessonId }: { guide: Guide; where: str
         {lead?.t === 'p' && <p className={styles.lead}>{inline(lead.text)}</p>}
       </header>
       {(lead?.t === 'p' ? rest : guide.blocks).map((block, at) => (
-        <GuideBlock key={at} block={block} storageKey={`gen5:check:${lessonId}:guide`} />
+        <GuideBlock key={at} block={block} storageKey={`gen5:check:${lessonId}:guide`} files={files} />
       ))}
     </section>
   );
