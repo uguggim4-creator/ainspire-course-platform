@@ -2,8 +2,9 @@
  * 2강 영상 기본편 guides (lib/basic-guides.ts) are plain markdown from the
  * operator's lesson files. This reads the small part of markdown they use:
  * headings, lines, numbered/bulleted lists (one level of sub-bullets),
- * tables, checklists, ✅⚠💡 callouts and `> 도식: id | caption` figures.
- * `> 그림:` lines mark screenshots still to be made and are not shown.
+ * tables, checklists, ✅⚠💡 callouts, `> 도식: id | caption` diagrams and
+ * `> 사진: id | caption` Premiere captures (storage book/images/basic/<id>.webp).
+ * `> 그림:` lines mark pictures still to be made and are not shown.
  */
 export type Item = { text: string; sub: string[] };
 export type Block =
@@ -13,7 +14,8 @@ export type Block =
   | { t: 'ol' | 'ul'; items: Item[] }
   | { t: 'checks'; items: string[] }
   | { t: 'table'; head: string[]; rows: string[][] }
-  | { t: 'fig'; diagram: string; caption: string };
+  | { t: 'fig'; diagram: string; caption: string }
+  | { t: 'shot'; src: string; caption: string };
 
 export type Guide = { title: string; blocks: Block[] };
 
@@ -41,7 +43,9 @@ export function parseGuide(markdown: string): Guide {
     if (line.startsWith('> ')) {
       const figure = line.match(/^> 도식: ([\w-]+) \| (.+)$/);
       if (figure) blocks.push({ t: 'fig', diagram: figure[1], caption: figure[2] });
-      continue; // `> 그림:` — capture not made yet
+      const shot = line.match(/^> 사진: ([\w-]+) \| (.+)$/);
+      if (shot) blocks.push({ t: 'shot', src: `basic/${shot[1]}.webp`, caption: shot[2] });
+      continue; // `> 그림:` — not made yet
     }
 
     if (line.startsWith('|')) {

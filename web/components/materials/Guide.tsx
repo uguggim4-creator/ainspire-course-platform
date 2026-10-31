@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
+import { BOOK_IMAGES_PATH } from '@/lib/book';
 import type { Block, Guide } from '@/lib/guide';
 import { BasicDiagram } from './BasicDiagrams';
 import { Checks } from './Checks';
+import { ZoomImage } from './ZoomImage';
 import styles from './materials.module.css';
 
 /** **굵게** and `파일 이름` inside a line. */
@@ -52,6 +54,13 @@ function GuideBlock({ block, storageKey }: { block: Block; storageKey: string })
       return (
         <figure className={styles.figure}>
           <div role="img" aria-label={block.caption}><BasicDiagram id={block.diagram} /></div>
+          <figcaption>{block.caption}</figcaption>
+        </figure>
+      );
+    case 'shot':
+      return (
+        <figure className={styles.figure}>
+          <ZoomImage src={`${BOOK_IMAGES_PATH}/${block.src}`} alt={block.caption} />
           <figcaption>{block.caption}</figcaption>
         </figure>
       );
