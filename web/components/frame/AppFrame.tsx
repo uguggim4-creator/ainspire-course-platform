@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { logout } from '@/app/login/actions';
 import { ThemeToggle } from './ThemeToggle';
+import { BrandSymbol, BrandWord } from './BrandLogo';
 import { Icon, type IconName } from './Icon';
 import styles from './frame.module.css';
 
@@ -81,7 +82,7 @@ export function AppFrame({ menu, displayName, email, upsellHref, children }: Pro
     <>
       <div className={styles.app}>
         <nav className={styles.side} aria-label="메뉴">
-          <Link href="/my" className={styles.brand}><span className={styles.mark} aria-hidden="true">A</span><span>AInspire<small>CLASS / 05</small></span></Link>
+          <Link href="/my" className={styles.brand}><BrandSymbol /><span><BrandWord /><small>CLASS / 05</small></span></Link>
           <p className={styles.group}>메뉴</p>
           <div className={styles.menu}>{inside.map(link)}</div>
           <p className={styles.group}>바로가기</p>

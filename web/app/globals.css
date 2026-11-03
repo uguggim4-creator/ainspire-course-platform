@@ -104,7 +104,8 @@ html { zoom: var(--z); }
 /* Header */
 .site-header { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(12px); background: rgba(12, 9, 19, 0.85); border-bottom: 1px solid var(--border); }
 .site-header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; max-width: 1440px; padding: 0 40px; }
-.logo { font-weight: 800; font-size: 22px; letter-spacing: -0.05em; display: inline-flex; align-items: baseline; gap: 14px; }
+.logo { font-weight: 800; font-size: 22px; letter-spacing: -0.05em; display: inline-flex; align-items: center; gap: 10px; }
+.logo small { margin-left: 4px; }
 .logo small { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: var(--muted); }
 :where(a, button, input, textarea, select):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .nav { display: flex; align-items: center; gap: 4px; }

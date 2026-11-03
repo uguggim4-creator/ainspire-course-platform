@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { DEMO_ACCOUNTS, isMockMode } from '@/lib/members';
 import { getSession } from '@/lib/session';
+import { BrandSymbol, BrandWord } from '@/components/frame/BrandLogo';
 import { LoginForm } from './LoginForm';
 
 export const metadata: Metadata = { title: '로그인' };
@@ -13,7 +14,7 @@ export default async function LoginPage({ searchParams }: Props) {
   if (await getSession()) redirect('/my');
   return (
     <main className="auth-page">
-      <div className="logo">AInspire<small>CLASS / 05</small></div>
+      <div className="logo"><BrandSymbol size={34} /><BrandWord height={22} /><small>CLASS / 05</small></div>
       <div className="auth">
         <LoginForm next={next ?? '/my'} />
       </div>
