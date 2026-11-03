@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
+import { RegisterSw } from '@/components/app/RegisterSw';
 import { SIZE_SCRIPT } from '@/lib/read-size';
 import { THEME_SCRIPT } from '@/lib/theme';
 import './globals.css';
@@ -22,6 +23,8 @@ const paperlogy = localFont({
 export const metadata: Metadata = {
   title: { default: 'AInspire 5기 강의실', template: '%s · AInspire' },
   description: 'AInspire 5기 수강생 전용 강의실',
+  // iPhone "홈 화면에 추가": app name and full-screen start (icon: app/apple-icon.png).
+  appleWebApp: { capable: true, title: 'AInspire', statusBarStyle: 'default' },
 };
 
 // Pages after login draw the 2안 app frame (app/my/layout.tsx); login and 404 show only the logo.
@@ -30,7 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="ko" className={paperlogy.variable} suppressHydrationWarning>
       {/* Reading text size and the light/dark theme, applied before paint. */}
       <head><script dangerouslySetInnerHTML={{ __html: SIZE_SCRIPT + THEME_SCRIPT }} /></head>
-      <body>{children}</body>
+      <body>{children}<RegisterSw /></body>
     </html>
   );
 }
