@@ -75,3 +75,13 @@ create index if not exists gen5_watch_progress_recent_idx on public.gen5_watch_p
 alter table public.gen5_watch_progress enable row level security;
 revoke all on public.gen5_watch_progress from anon, authenticated;
 grant select, insert, update, delete on public.gen5_watch_progress to service_role;
+-- 2026-11-03: Imweb member groups shared by every server instance for 10 minutes,
+-- and kept as the last good answer when Imweb is down or rate-limits.
+create table if not exists public.gen5_member_groups (
+  member_code text primary key,
+  groups text[] not null default '{}',
+  checked_at timestamptz not null default now()
+);
+alter table public.gen5_member_groups enable row level security;
+revoke all on public.gen5_member_groups from anon, authenticated;
+grant select, insert, update, delete on public.gen5_member_groups to service_role;

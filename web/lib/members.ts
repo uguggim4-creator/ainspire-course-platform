@@ -126,17 +126,46 @@ export const mockDirectory: MemberDirectory = {
 const DAY_MS = 24 * 60 * 60 * 1000;
 const groupCache = new Map<string, { groups: string[]; at: number }>(); // memberCode → Imweb groups
 
-/** Imweb groups, re-read every 10 minutes. An Imweb outage keeps the last answer instead of locking everyone out. */
+const GROUPS_TTL_MS = 10 * 60 * 1000;
+type GroupsRow = { groups: string[]; checked_at: string };
+
+/** Saves the answer for every server instance (gen5_member_groups). A failed save only costs a later re-check. */
+async function rememberGroups(memberCode: string, groups: string[]): Promise<void> {
+  groupCache.set(memberCode, { groups, at: Date.now() });
+  try {
+    await rest('gen5_member_groups?on_conflict=member_code', {
+      method: 'POST', prefer: 'resolution=merge-duplicates',
+      body: { member_code: memberCode, groups, checked_at: new Date().toISOString() },
+    });
+  } catch (error) {
+    console.error(JSON.stringify({ scope: 'members', event: 'groups_save_failed', error: String(error) }));
+  }
+}
+
+/**
+ * Imweb groups, re-read every 10 minutes. Every page and every 교안 picture asks,
+ * so the answer is shared through Supabase instead of each server instance asking
+ * Imweb on its own (busy hours: 2026-11-03 review). An Imweb outage or rate limit
+ * keeps the last good answer, however old, instead of locking members out.
+ */
 async function memberGroups(memberCode: string): Promise<string[]> {
   const cached = groupCache.get(memberCode);
-  if (cached && Date.now() - cached.at < 10 * 60 * 1000) return cached.groups;
+  if (cached && Date.now() - cached.at < GROUPS_TTL_MS) return cached.groups;
+  let shared: GroupsRow | undefined;
+  try {
+    [shared] = await rest<GroupsRow[]>(`gen5_member_groups?member_code=eq.${encodeURIComponent(memberCode)}&select=groups,checked_at`);
+  } catch { /* Supabase hiccup: ask Imweb below */ }
+  if (shared && Date.now() - Date.parse(shared.checked_at) < GROUPS_TTL_MS) {
+    groupCache.set(memberCode, { groups: shared.groups, at: Date.parse(shared.checked_at) });
+    return shared.groups;
+  }
   try {
     const groups = (await getMember(memberCode))?.group ?? [];
-    groupCache.set(memberCode, { groups, at: Date.now() });
+    await rememberGroups(memberCode, groups);
     return groups;
   } catch (error) {
     console.error(JSON.stringify({ scope: 'members', event: 'imweb_check_failed', error: String(error) }));
-    return cached?.groups ?? [];
+    return cached?.groups ?? shared?.groups ?? [];
   }
 }
 
@@ -215,6 +244,8 @@ const liveDirectory: MemberDirectory = {
     const members = await findMembersByPhone(phone);
     const partGroups = new Set(parts.flatMap((part) => part.imwebGroups));
     const member = members.find((candidate) => candidate.group?.some((code) => partGroups.has(code))) ?? members[0];
+    // The search already carries the groups: saving them spares the first pages an Imweb call.
+    if (member?.group) await rememberGroups(member.memberCode, member.group);
     return member ? { userId: `imweb:${member.memberCode}`, displayName: member.name?.trim() || '수강생', email: member.email?.trim() || undefined } : null;
   },
   async grantsFor(userId) {

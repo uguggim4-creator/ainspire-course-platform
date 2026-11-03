@@ -42,7 +42,9 @@ export async function serveMemberFile(request: Request, prefix: string, path: st
   });
   if (!upstream.ok || !upstream.body) return new NextResponse('Not found', { status: upstream.status === 416 ? 416 : 404 });
 
-  const headers = new Headers({ 'content-type': type, 'cache-control': 'private, max-age=300', 'x-robots-tag': 'noindex' });
+  // A day in the browser: going back to a 교안 shows its pictures at once and skips the access check.
+  // A file replaced under the same name reaches someone who already saw it within a day.
+  const headers = new Headers({ 'content-type': type, 'cache-control': 'private, max-age=86400', 'x-robots-tag': 'noindex' });
   for (const name of PASS_HEADERS) {
     const value = upstream.headers.get(name);
     if (value) headers.set(name, value);
