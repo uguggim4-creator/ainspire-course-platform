@@ -1,15 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { logout } from '@/app/login/actions';
 import { ThemeToggle } from './ThemeToggle';
 import { Icon, type IconName } from './Icon';
 import styles from './frame.module.css';
 
-/** A sub link under a menu item (강의 자료 → each part); `match` lists the path prefixes that belong to it. */
-export type SubItem = { href: string; label: string; match: string[] };
+/** A sub link under a menu item (강의 자료 → each part): shows only that part on the parent page (?part=id). */
+export type SubItem = { id: string; label: string };
 export type MenuItem = { href: string; long: string; short: string; icon: IconName; external?: boolean; sub?: SubItem[] };
 
 type Props = {
@@ -26,6 +26,7 @@ type Props = {
  */
 export function AppFrame({ menu, displayName, upsellHref, children }: Props) {
   const pathname = usePathname();
+  const part = useSearchParams().get('part');
   const [moreOpen, setMoreOpen] = useState(false);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setMoreOpen(false); };
@@ -34,10 +35,10 @@ export function AppFrame({ menu, displayName, upsellHref, children }: Props) {
   }, []);
 
   const isCurrent = (item: MenuItem) => !item.external && (item.href === '/my' ? pathname === '/my' : pathname.startsWith(item.href));
-  const subCurrent = (sub: SubItem) => sub.match.some((prefix) => pathname.startsWith(prefix));
+  const subCurrent = (sub: SubItem) => part === sub.id;
   const external = (item: MenuItem) => (item.external ? { target: '_blank', rel: 'noopener' } : {});
   const link = (item: MenuItem) => {
-    // Inside a part's pages the part's sub link is the current one, not the parent.
+    // With a part picked, the part's sub link is the current one, not the parent.
     const activeSub = isCurrent(item) ? item.sub?.find(subCurrent) : undefined;
     return (
       <div key={item.href} className={styles.item}>
@@ -49,7 +50,7 @@ export function AppFrame({ menu, displayName, upsellHref, children }: Props) {
         {isCurrent(item) && item.sub && item.sub.length > 0 && (
           <div className={styles.sub}>
             {item.sub.map((sub) => (
-              <Link key={sub.href} href={sub.href} aria-current={sub === activeSub ? 'page' : undefined}>{sub.label}</Link>
+              <Link key={sub.id} href={`${item.href}?part=${sub.id}`} aria-current={sub === activeSub ? 'page' : undefined}>{sub.label}</Link>
             ))}
           </div>
         )}

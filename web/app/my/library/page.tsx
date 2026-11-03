@@ -16,7 +16,8 @@ export const metadata: Metadata = { title: '강의 자료' };
  * 영상 기본편 교안). The card opens the first page; chapters and 회 are in the
  * reading page's left table of contents. Locked parts get no link.
  */
-export default async function LibraryPage() {
+export default async function LibraryPage({ searchParams }: { searchParams: Promise<{ part?: string }> }) {
+  const { part: only } = await searchParams;
   const session = await getSession();
   if (!session) redirect('/login?next=/my/library');
   const [statuses, book] = await Promise.all([partStatuses(session.userId), textbookContents()]);
@@ -53,7 +54,7 @@ export default async function LibraryPage() {
       </header>
       <div className={styles.span2} style={{ display: 'grid', gap: 14 }}>
         {statuses.some((status) => status.open)
-          ? <LibraryView parts={parts} imwebHref={SITE_LINKS.imweb} />
+          ? <LibraryView parts={only ? parts.filter((part) => part.id === only) : parts} imwebHref={SITE_LINKS.imweb} />
           : <p className={styles.muted}>열린 편이 없어 볼 수 있는 자료가 없어요.</p>}
       </div>
     </div>
