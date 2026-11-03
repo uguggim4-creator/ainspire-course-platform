@@ -126,7 +126,15 @@ export const mockDirectory: MemberDirectory = {
 const DAY_MS = 24 * 60 * 60 * 1000;
 const groupCache = new Map<string, { groups: string[]; at: number }>(); // memberCode → Imweb groups
 
-const GROUPS_TTL_MS = 10 * 60 * 1000;
+// How long an Imweb group answer stands (user decision 2026-11-03): a member who already has
+// every sold part open is re-checked once a day (refunds show up within a day); anyone with a
+// part still locked every minute, so a fresh payment opens it almost at once.
+const OPEN_TTL_MS = 24 * 60 * 60 * 1000;
+const LOCKED_TTL_MS = 60 * 1000;
+const fresh = (groups: string[], at: number) => {
+  const allOpen = parts.every((part) => !part.imwebGroups.length || part.imwebGroups.some((code) => groups.includes(code)));
+  return Date.now() - at < (allOpen ? OPEN_TTL_MS : LOCKED_TTL_MS);
+};
 type GroupsRow = { groups: string[]; checked_at: string };
 
 /** Saves the answer for every server instance (gen5_member_groups). A failed save only costs a later re-check. */
@@ -143,19 +151,19 @@ async function rememberGroups(memberCode: string, groups: string[]): Promise<voi
 }
 
 /**
- * Imweb groups, re-read every 10 minutes. Every page and every 교안 picture asks,
+ * Imweb groups, re-read once a day (or every minute while locked, see OPEN_TTL_MS). Every page and every 교안 picture asks,
  * so the answer is shared through Supabase instead of each server instance asking
  * Imweb on its own (busy hours: 2026-11-03 review). An Imweb outage or rate limit
  * keeps the last good answer, however old, instead of locking members out.
  */
 async function memberGroups(memberCode: string): Promise<string[]> {
   const cached = groupCache.get(memberCode);
-  if (cached && Date.now() - cached.at < GROUPS_TTL_MS) return cached.groups;
+  if (cached && fresh(cached.groups, cached.at)) return cached.groups;
   let shared: GroupsRow | undefined;
   try {
     [shared] = await rest<GroupsRow[]>(`gen5_member_groups?member_code=eq.${encodeURIComponent(memberCode)}&select=groups,checked_at`);
   } catch { /* Supabase hiccup: ask Imweb below */ }
-  if (shared && Date.now() - Date.parse(shared.checked_at) < GROUPS_TTL_MS) {
+  if (shared && fresh(shared.groups, Date.parse(shared.checked_at))) {
     groupCache.set(memberCode, { groups: shared.groups, at: Date.parse(shared.checked_at) });
     return shared.groups;
   }
