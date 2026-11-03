@@ -36,7 +36,7 @@ export default async function DashboardPage() {
           <div className={styles.resumeBody}>
             <span className={styles.eyebrow}>이어서 보기</span>
             <h2 id="resume-title" className={styles.resumeTitle}>{recentPart?.name} · {recentLesson.title}</h2>
-            <p className={styles.muted}>{clock(recent.position_seconds)} / {clock(recent.duration_seconds)} 지점부터 이어서 볼 수 있어요.</p>
+            <p className={styles.muted}>{clock(recent.position_seconds)} / {clock(recent.duration_seconds)}</p>
             <div className={styles.bar} aria-hidden="true"><span style={{ width: `${Math.min(100, (recent.position_seconds / recent.duration_seconds) * 100)}%` }} /></div>
           </div>
           <Link className={`${styles.pill} ${styles.primary}`} href={`${CLASSROOM_PATH}?lesson=${recentLesson.id}`}>이어서 보기 →</Link>
@@ -86,7 +86,7 @@ export default async function DashboardPage() {
             {endsAt ? <><strong>{kst(endsAt, { year: 'numeric', month: 'long', day: 'numeric' })}</strong>까지 수강 가능</> : '기간 제한 없이 수강 가능'}
           </p>
         )) : <p className={styles.period}>열린 편이 없어요.</p>}
-        <p className={`${styles.muted} ${styles.small}`}>아임웹 결제일부터 {VIEW_DAYS}일이에요.</p>
+        <p className={`${styles.muted} ${styles.small}`}>결제일부터 {VIEW_DAYS}일</p>
       </section>
     </div>
   );

@@ -70,7 +70,7 @@ export function Classroom({ courseSlug, cohort, parts, currentId, content, video
 
         <div className={styles.stage}>
           <div className={styles.watch}>
-            {videoEmbed && resumeAt && <p className={styles.resume}>지난번 {clock(resumeAt)}까지 봤어요. 그 자리부터 이어서 재생해요.</p>}
+            {videoEmbed && resumeAt && <p className={styles.resume}>지난 시청 : {clock(resumeAt)}</p>}
             <section className={styles.player} aria-label="강의 영상">
               {videoEmbed ? (
                 <VimeoPlayer src={videoEmbed} title={lesson.title} lessonId={lesson.id} resumeAt={resumeAt} />

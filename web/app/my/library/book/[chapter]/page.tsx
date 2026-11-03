@@ -100,10 +100,10 @@ export default async function BookChapterPage({ params }: Props) {
                     <div key={field.id ?? field.label}><dt>{field.label}</dt><dd>{field.example}</dd></div>
                   ))}
                 </dl>
-                <small>교재 예제로 채운 모습이에요. 아래 칸에 내 기획으로 적어 보세요.</small>
+                <small>교재 예제</small>
               </section>
             )}
-            <p className={styles.note}>항목마다 "적어 보기"를 누르면 바로 적을 수 있어요. 적은 내용은 이 기기에만 저장돼요. 지금 적기 어렵다면 읽기만 하고 넘어가도 돼요.</p>
+            <p className={styles.note}>적은 내용은 이 기기에만 저장</p>
             <ol className={styles.fields}>
               {chapter.exercise.fields.map((field) => (
                 <li key={field.id ?? field.label}>

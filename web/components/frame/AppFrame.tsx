@@ -86,8 +86,7 @@ export function AppFrame({ menu, displayName, upsellHref, children }: Props) {
           <div className={styles.sideFoot}>
             {upsellHref && (
               <div className={styles.upsell}>
-                <strong>다른 편도 들을 수 있어요</strong>
-                <p>아임웹에서 편을 추가로 신청하면 바로 열려요.</p>
+                <strong>다른 편 신청</strong>
                 <a className={`${styles.pill} ${styles.primary}`} href={upsellHref} target="_blank" rel="noopener">아임웹에서 신청</a>
               </div>
             )}
