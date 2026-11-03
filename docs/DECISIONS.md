@@ -83,3 +83,10 @@
 - 2강 이름을 "2강 기본 영상 편집"으로, 3강을 "3강 AI 영상 편집"(a1~a5: AI Agent · Premiere MCP · FFmpeg · ArtCraft MCP · CapCut)으로 연다. 원본 교안은 `AI영상편집/실제교안/`.
 - 3강도 5기 그룹(g20261029d88221d84b922)으로 열고, /basic처럼 공개하지는 않는다. 다만 데모 영상(a3-vertical, a4-filmcraft)은 basic/ 저장소에 있어 /basic/files 경로로도 받을 수 있다(빵집 데모 영상이라 허용).
 - 교안 문법에 ``` 코드 칸(지시문·명령)을 추가했다.
+
+## D-2026-11-03c 운영 도메인 class5.ainspire.co.kr
+
+- Vercel 팀 ainspire / 프로젝트 ainspire-course-platform에 class5.ainspire.co.kr 추가(verified, TXT 불필요).
+- DNS는 아임웹 관리자 > 설정 > 도메인·SSL > DNS 레코드 편집에서 관리: CNAME class5 → 591d142a46b0bf0e.vercel-dns-017.com. (사용자가 입력)
+- 운영 vercel.app 주소는 이미 공개 상태(2026-10-31 결정)라 보호 설정은 바꾸지 않음. 비로그인 /my 접근은 로그인으로 307, APP_MODE=live 확인.
+- IMWEB_REDIRECT_URI는 운영자 토큰 연결용이라 vercel.app 그대로 둠(수강생 로그인은 문자 인증).
