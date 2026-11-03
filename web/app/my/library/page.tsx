@@ -31,6 +31,7 @@ export default async function LibraryPage() {
         id: part.id, name: part.name, open, kind: `교재 · ${book.chapters.length}장`, title: book.title, subtitle: book.subtitle,
         // 강별 자료 sit in the reading page's left table of contents, not on the card.
         href: open ? bookChapterPath(1) : undefined, resume: true, tone: 'violet',
+        points: [book.subtitle, `교재 ${book.chapters.length}장 · 강별 자료`], total: book.chapters.length,
       }];
     }
     if (guides.length) {
@@ -39,6 +40,7 @@ export default async function LibraryPage() {
         id: part.id, name: part.name, open, kind: `교안 · ${rounds}회${guides.length > rounds ? ' + 부록' : ''}`,
         title: 'Premiere Pro 15초 세로 쇼츠', subtitle: '편집 기술 → 좋은 편집 → 화면 디자인 → AI',
         href: open ? materialPath(guides[0].id) : undefined, resume: false, tone: 'teal',
+        points: ['편집 기술 → 좋은 편집', '화면 디자인 → AI'],
       }];
     }
     return [];
@@ -47,7 +49,7 @@ export default async function LibraryPage() {
   return (
     <div className={styles.dash}>
       <header className={styles.span2} style={{ padding: '8px 4px 4px' }}>
-        <h1 style={{ margin: 0, fontSize: 30, fontWeight: 800, letterSpacing: '-0.02em' }}>강의 자료</h1>
+        <h1 style={{ margin: 0, fontSize: 30, fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.2 }}>강의 자료</h1>
       </header>
       <div className={styles.span2} style={{ display: 'grid', gap: 14 }}>
         {statuses.some((status) => status.open)

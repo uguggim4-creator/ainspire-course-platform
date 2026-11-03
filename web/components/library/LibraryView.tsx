@@ -9,14 +9,20 @@ import styles from './library.module.css';
 /**
  * 강의 자료 tab: one card per part (user request 2026-11-03: 기획편 and 영상
  * 기본편 only, no card per chapter), laid out like the reference the user gave
- * (cosmos.so 1821845841): part list on the left, cards with a tag, a title and a
- * count. The card opens the reading page, whose table of contents stays on the
- * left. Locked parts arrive without any href.
+ * (cosmos.so 1821845841 for the page, the "Fluent Dark UI" projects dashboard for
+ * the card's proportions and type sizes): part list on the left; each card has an
+ * icon, a title, two short lines, a progress bar when there is one and a footer.
+ * The card opens the reading page, whose table of contents stays on the left.
+ * Locked parts arrive without any href.
  */
 export type LibraryPart = {
   id: string; name: string; open: boolean;
   kind: string; title: string; subtitle: string; href?: string;
   resume: boolean; tone: 'violet' | 'teal';
+  /** Two short lines under the title. */
+  points: string[];
+  /** Chapters in the book, for the reading progress bar (기획편). */
+  total?: number;
 };
 
 type Props = { parts: LibraryPart[]; imwebHref: string };
@@ -50,17 +56,26 @@ export function LibraryView({ parts, imwebHref }: Props) {
           // 기획편: the card goes back to the last place read on this device, if any.
           const resume = part.open && part.resume ? lastRead : null;
           const href = resume?.href ?? part.href;
+          // Progress = the chapter last read on this device out of all chapters.
+          const chapter = resume ? Number(resume.href.match(/\/book\/(\d+)/)?.[1] ?? 0) : 0;
+          const percent = part.total && chapter ? Math.round((chapter / part.total) * 100) : null;
           const body = (
             <>
               <span className={styles.cardTop} aria-hidden="true">
-                <span className={styles.ic}><Icon name={part.open ? 'read' : 'lock'} /></span>
-                <span className={styles.arrow}>→</span>
+                <span className={`${styles.ic} ${styles[part.tone]}`}><Icon name={part.open ? 'read' : 'lock'} /></span>
+                <span className={styles.more}>···</span>
               </span>
-              <span className={`${styles.tag} ${styles[part.tone]}`}>{part.name}</span>
               <strong className={styles.title}>{part.title}</strong>
-              <span className={styles.meta}>
-                <Icon name="mats" />{part.kind}
-                {resume && <em>이어 읽기 · {resume.label.split(' · ')[0]}</em>}
+              <span className={styles.points}>{part.points.map((point) => <span key={point}>{point}</span>)}</span>
+              {percent !== null && (
+                <span className={styles.progress}>
+                  <span className={styles.percent}>{percent}%</span>
+                  <span className={styles.track}><span style={{ width: `${percent}%` }} /></span>
+                </span>
+              )}
+              <span className={styles.foot}>
+                <span className={`${styles.tag} ${styles[part.tone]}`}>{part.name}</span>
+                <span className={styles.footText}>{resume ? `이어 읽기 · ${resume.label.split(' · ')[0]}` : part.kind}</span>
               </span>
             </>
           );
