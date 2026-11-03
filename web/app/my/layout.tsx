@@ -9,7 +9,7 @@ import { getSession } from '@/lib/session';
 /** Everything after login sits in the 2안 frame: 홈 (dashboard), 강의실, 강의 자료, outside links. */
 export default async function MyLayout({ children }: { children: React.ReactNode }) {
   const session = await getSession();
-  if (!session) redirect('/login?next=/my');
+  if (!session) redirect('/login'); // /my is the default after login, so no ?next
   const statuses = await partStatuses(session.userId);
 
   // 강의 자료 opens into its parts (기획편 교재, 영상 기본편 교안); picking one filters the cards.

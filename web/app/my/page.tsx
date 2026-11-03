@@ -17,7 +17,7 @@ const kst = (iso: string, options: Intl.DateTimeFormatOptions) => new Intl.DateT
 /** 홈 tab of the 2안 frame, the first screen after login: my parts, notices, shortcuts, viewing period. */
 export default async function DashboardPage() {
   const session = await getSession();
-  if (!session) redirect('/login?next=/my');
+  if (!session) redirect('/login'); // /my is the default after login, so no ?next
   const [statuses, notices] = await Promise.all([partStatuses(session.userId), latestNotices()]);
   const open = statuses.filter((status) => status.open && !isPreparing(status.part));
   const [recent, watched] = await Promise.all([latestResumable(session.userId, open.flatMap((status) => status.part.lessonIds)), allProgress(session.userId)]);
