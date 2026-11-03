@@ -15,6 +15,13 @@
 .menu a:hover { color: var(--ink); background: var(--hover); }
 .menu a[aria-current='page'] { color: var(--ink); background: var(--raise); font-weight: 700; box-shadow: 0 1px 2px var(--shadow), inset 0 1px 0 var(--hover); }
 .menu a[aria-current='page'] svg { color: var(--accent); }
+.menu a[data-open] { color: var(--ink); }
+.menu a[data-open] svg { color: var(--accent); }
+/* 강의 자료 → parts, open while inside 강의 자료 (user request 2026-11-03). */
+.sub { display: grid; gap: 2px; margin: 2px 0 6px 20px; padding-left: 10px; border-left: 1px solid var(--line); }
+.sub a { min-height: 32px; display: flex; align-items: center; padding: 0 10px; border-radius: 8px; color: var(--muted); font-size: 13px; }
+.sub a:hover { color: var(--ink); background: var(--hover); }
+.sub a[aria-current='page'] { color: var(--ink); background: var(--raise); font-weight: 700; box-shadow: 0 1px 2px var(--shadow); }
 .ext { margin-left: auto; font-size: 12px; opacity: .6; }
 .short { display: none; }
 
@@ -52,6 +59,7 @@
 /* Labels stay visible down to tablets (user request 2026-11-03: the icon-only rail squeezed the text). */
 @media (max-width: 1279px) { .app { grid-template-columns: 200px minmax(0, 1fr); } }
 @media (max-width: 899px) {
+  .sub { display: none; }
   .app { grid-template-columns: 88px minmax(0, 1fr); }
   .side { padding: 16px 8px; align-items: stretch; }
   .brand { justify-content: center; padding: 0 0 12px; }

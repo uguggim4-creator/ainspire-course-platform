@@ -8,7 +8,9 @@ import { ThemeToggle } from './ThemeToggle';
 import { Icon, type IconName } from './Icon';
 import styles from './frame.module.css';
 
-export type MenuItem = { href: string; long: string; short: string; icon: IconName; external?: boolean };
+/** A sub link under a menu item (강의 자료 → each part); `match` lists the path prefixes that belong to it. */
+export type SubItem = { href: string; label: string; match: string[] };
+export type MenuItem = { href: string; long: string; short: string; icon: IconName; external?: boolean; sub?: SubItem[] };
 
 type Props = {
   menu: MenuItem[];
@@ -32,12 +34,33 @@ export function AppFrame({ menu, displayName, upsellHref, children }: Props) {
   }, []);
 
   const isCurrent = (item: MenuItem) => !item.external && (item.href === '/my' ? pathname === '/my' : pathname.startsWith(item.href));
+  const subCurrent = (sub: SubItem) => sub.match.some((prefix) => pathname.startsWith(prefix));
   const external = (item: MenuItem) => (item.external ? { target: '_blank', rel: 'noopener' } : {});
-  const link = (item: MenuItem) => (
-    <Link key={item.href} href={item.href} aria-current={isCurrent(item) ? 'page' : undefined} onClick={() => setMoreOpen(false)} {...external(item)}>
+  const link = (item: MenuItem) => {
+    // Inside a part's pages the part's sub link is the current one, not the parent.
+    const activeSub = isCurrent(item) ? item.sub?.find(subCurrent) : undefined;
+    return (
+      <div key={item.href} className={styles.item}>
+        <Link href={item.href} aria-current={isCurrent(item) && !activeSub ? 'page' : undefined} data-open={isCurrent(item) && item.sub?.length ? '' : undefined} onClick={() => setMoreOpen(false)} {...external(item)}>
+          <Icon name={item.icon} />
+          <span className={styles.long}>{item.long}</span><span className={styles.short}>{item.short}</span>
+          {item.external && <><span className={styles.ext} aria-hidden="true">↗</span><span className={styles.sr}> (새 창)</span></>}
+        </Link>
+        {isCurrent(item) && item.sub && item.sub.length > 0 && (
+          <div className={styles.sub}>
+            {item.sub.map((sub) => (
+              <Link key={sub.href} href={sub.href} aria-current={sub === activeSub ? 'page' : undefined}>{sub.label}</Link>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  };
+  // Phone tab bar: the plain links, no sub links.
+  const tab = (item: MenuItem) => (
+    <Link key={item.href} href={item.href} aria-current={isCurrent(item) ? 'page' : undefined} onClick={() => setMoreOpen(false)}>
       <Icon name={item.icon} />
       <span className={styles.long}>{item.long}</span><span className={styles.short}>{item.short}</span>
-      {item.external && <><span className={styles.ext} aria-hidden="true">↗</span><span className={styles.sr}> (새 창)</span></>}
     </Link>
   );
   const inside = menu.filter((item) => !item.external);
@@ -82,7 +105,7 @@ export function AppFrame({ menu, displayName, upsellHref, children }: Props) {
       </div>
 
       <nav className={styles.tabbar} aria-label="메뉴">
-        {inside.slice(0, 4).map(link)}
+        {inside.slice(0, 4).map(tab)}
         <button type="button" aria-haspopup="dialog" onClick={() => setMoreOpen(true)}><Icon name="more" /><span>더보기</span></button>
       </nav>
 

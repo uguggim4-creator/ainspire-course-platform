@@ -1,7 +1,9 @@
 import { redirect } from 'next/navigation';
 import { AppFrame, type MenuItem } from '@/components/frame/AppFrame';
 import { partStatuses } from '@/lib/access';
-import { CLASSROOM_PATH, LIBRARY_PATH, SITE_LINKS } from '@/lib/catalog';
+import { bookChapterPath } from '@/lib/book';
+import { CLASSROOM_PATH, course, LIBRARY_PATH, materialPath, SITE_LINKS } from '@/lib/catalog';
+import { getLessonContent } from '@/lib/lesson-content';
 import { getSession } from '@/lib/session';
 
 /** Everything after login sits in the 2안 frame: 홈 (dashboard), 강의실, 강의 자료, outside links. */
@@ -10,10 +12,17 @@ export default async function MyLayout({ children }: { children: React.ReactNode
   if (!session) redirect('/login?next=/my');
   const statuses = await partStatuses(session.userId);
 
+  // 강의 자료 opens into its parts in the menu (기획편 교재, 영상 기본편 교안), open parts only.
+  const librarySub = statuses.filter((status) => status.open).flatMap(({ part }) => {
+    const paths = part.lessonIds.filter((id) => { const content = getLessonContent(course.courseId, id); return content?.materials.length || content?.guide; }).map((id) => materialPath(id));
+    if (part.id === course.courseId) return [{ href: bookChapterPath(1), label: part.name, match: ['/my/library/book', ...paths] }];
+    return paths.length ? [{ href: paths[0], label: part.name, match: paths }] : [];
+  });
+
   const menu: MenuItem[] = [
     { href: '/my', long: '홈', short: '홈', icon: 'dash' },
     { href: CLASSROOM_PATH, long: '강의실', short: '강의실', icon: 'class' },
-    { href: LIBRARY_PATH, long: '강의 자료', short: '자료', icon: 'mats' },
+    { href: LIBRARY_PATH, long: '강의 자료', short: '자료', icon: 'mats', sub: librarySub },
     ...(SITE_LINKS.faq ? [{ href: SITE_LINKS.faq, long: 'FAQ', short: 'FAQ', icon: 'faq', external: true } as const] : []),
     ...(SITE_LINKS.ask ? [{ href: SITE_LINKS.ask, long: '질문하기', short: '질문', icon: 'ask', external: true } as const] : []),
     { href: SITE_LINKS.imweb, long: 'AInspire 홈', short: '아임웹', icon: 'out', external: true },

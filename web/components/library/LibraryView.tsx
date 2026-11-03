@@ -10,7 +10,8 @@ import styles from './library.module.css';
  * 강의 자료 tab: one card per part (user request 2026-11-03: 기획편 and 영상
  * 기본편 only, no card per chapter), laid out like the reference the user gave
  * (cosmos.so 1821845841 for the page, the "Fluent Dark UI" projects dashboard for
- * the card's proportions and type sizes): part list on the left; each card has an
+ * the card's proportions and type sizes). The parts are also listed under 강의 자료
+ * in the left menu (AppFrame), so there is no second list here. Each card has an
  * icon, a title, two short lines, a progress bar when there is one and a footer.
  * The card opens the reading page, whose table of contents stays on the left.
  * Locked parts arrive without any href.
@@ -28,7 +29,6 @@ export type LibraryPart = {
 type Props = { parts: LibraryPart[]; imwebHref: string };
 
 export function LibraryView({ parts, imwebHref }: Props) {
-  const [filter, setFilter] = useState('all');
   const [locked, setLocked] = useState<string | null>(null);
   // 이어 읽기: the last textbook place read on this device (saved by ReadingNav).
   const [lastRead, setLastRead] = useState<{ href: string; label: string } | null>(null);
@@ -40,19 +40,11 @@ export function LibraryView({ parts, imwebHref }: Props) {
   }, []);
 
   if (!parts.length) return <p className={styles.empty}>열린 편이 없어 볼 수 있는 자료가 없어요.</p>;
-  const visible = filter === 'all' ? parts : parts.filter((part) => part.id === filter);
 
   return (
-    <div className={styles.layout}>
-      <nav className={styles.topics} aria-label="편">
-        <span className={styles.topicsLabel}>편</span>
-        {[{ id: 'all', name: '전체' }, ...parts].map((item) => (
-          <button key={item.id} type="button" aria-pressed={filter === item.id} onClick={() => setFilter(item.id)}>{item.name}</button>
-        ))}
-      </nav>
-
+    <div>
       <div className={styles.grid}>
-        {visible.map((part) => {
+        {parts.map((part) => {
           // 기획편: the card goes back to the last place read on this device, if any.
           const resume = part.open && part.resume ? lastRead : null;
           const href = resume?.href ?? part.href;
