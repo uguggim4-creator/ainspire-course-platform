@@ -166,6 +166,17 @@ html { zoom: var(--z); }
   .otp input { font-size: 22px; }
 }
 
+/* Login in the white version: dark-only fills (black wash, #241b31 code boxes) swapped for
+   light fields, and the primary button uses the white-on-violet pair (user report 2026-11-03). */
+:root[data-theme='light'] .btn { background: var(--surface); border-color: var(--line); }
+:root[data-theme='light'] .btn:hover { border-color: var(--accent); }
+:root[data-theme='light'] .btn-primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+:root[data-theme='light'] .btn-primary:disabled, :root[data-theme='light'] .btn-primary[aria-disabled='true'] { opacity: 1; background: #d9cdfb; color: #ffffff; }
+:root[data-theme='light'] .phone-field, :root[data-theme='light'] .field input { background: var(--bg-2); border-color: var(--line); }
+:root[data-theme='light'] .otp input { background: var(--bg-2); border-color: var(--line); color: var(--ink); caret-color: var(--accent); }
+:root[data-theme='light'] .otp input:focus { background: var(--surface); border-color: var(--accent); box-shadow: 0 0 0 3px #6b3ff22e; }
+:root[data-theme='light'] .auth { border-color: transparent; box-shadow: 0 1px 2px #1018280a, 0 8px 24px #1018280f; }
+
 .empty { padding: 48px 24px; text-align: center; border-radius: var(--r-lg); border: 1px dashed var(--border); color: var(--text-2); }
 
 .site-footer { border-top: 1px solid var(--border); padding: 32px 0; color: var(--muted); font-size: 13px; margin-top: 48px; }
