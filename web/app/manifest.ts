@@ -15,7 +15,7 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: '/',
     display: 'standalone',
     lang: 'ko',
-    background_color: '#0c0913',
+    background_color: '#ffffff', // splash behind the white logo icon
     theme_color: '#0c0913',
     icons: [
       { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

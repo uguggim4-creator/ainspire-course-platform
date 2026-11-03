@@ -98,6 +98,6 @@
 
 ## D-2026-11-03e 앱처럼 설치(PWA)
 
-- app/manifest.ts(이름 AInspire 5기 강의실, 시작 /my, standalone), 아이콘 public/icon-192·512·maskable, app/icon.png, app/apple-icon.png, iPhone appleWebApp.
+- app/manifest.ts(이름 AInspire 5기 강의실, 시작 /my, standalone), 아이콘 public/icon-192·512·maskable, app/icon.png, app/apple-icon.png, iPhone appleWebApp. 아이콘은 AInspire 로고 심볼(명찰 assets/logo_white.svg의 마크 모양 + logo_color 색)을 흰 바탕에, 파비콘은 심볼만 투명 바탕.
 - public/sw.js는 아무것도 저장하지 않는 최소 서비스 워커(설치 버튼용). 페이지·파일은 항상 서버에서 받아 수강 확인이 그대로 적용된다.
 - 앱스토어 앱이 아니라 홈 화면 설치 방식. 안드로이드 크롬·삼성 인터넷 "앱 설치", 아이폰 사파리·크롬 "홈 화면에 추가", PC 크롬·엣지 설치 버튼.
