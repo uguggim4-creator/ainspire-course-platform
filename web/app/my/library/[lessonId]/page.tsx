@@ -7,7 +7,7 @@ import { ReadingNav } from '@/components/materials/ReadingNav';
 import { readingFont } from '@/components/materials/readingFont';
 import { TextSize } from '@/components/materials/ReadingTools';
 import { partStatuses } from '@/lib/access';
-import { CLASSROOM_PATH, course, lessonLabel, lessonName, materialPath } from '@/lib/catalog';
+import { CLASSROOM_PATH, course, lessonLabel, lessonName, LIBRARY_PATH, materialPath } from '@/lib/catalog';
 import { getLessonContent, isPractice, type Material } from '@/lib/lesson-content';
 import { getSession } from '@/lib/session';
 import styles from '@/components/materials/materials.module.css';
@@ -48,11 +48,16 @@ export default async function MaterialPage({ params }: Props) {
   const prev = step(withMaterials[at - 1]);
   const next = step(withMaterials[at + 1]);
   const where = `${part.part.name} · ${lessonLabel(lesson)}`;
+  // Left TOC: the other 회 (or 강) of this part that have something to read.
+  const siblings = part.part.lessonIds
+    .filter((id) => { const other = getLessonContent(course.courseId, id); return other?.materials.length || other?.guide; })
+    .map((id) => course.lessons.find((item) => item.id === id))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item));
 
   return (
     <div className={`${styles.read} ${readingFont.variable}`}>
       <nav className={styles.toc} aria-label="자료 목차">
-        <ReadingNav tocLabel="자료 목차" back={{ href: `${CLASSROOM_PATH}?lesson=${lessonId}`, label: '← 영상으로' }} unit={guide ? '단계' : '자료'} />
+        <ReadingNav tocLabel="자료 목차" back={guide ? { href: LIBRARY_PATH, label: '← 강의 자료' } : { href: `${CLASSROOM_PATH}?lesson=${lessonId}`, label: '← 영상으로' }} unit={guide ? '단계' : '자료'} />
         {guide && guideToc(guide).map((group) => (
           <div key={group.id} className={styles.tocGroup}>
             {group.steps.length ? <span className={styles.tocLabel}>{group.label}</span> : <a href={`#${group.id}`} data-step>{group.label}</a>}
@@ -67,6 +72,14 @@ export default async function MaterialPage({ params }: Props) {
             {isPractice(material) && <a href={`#${material.id}-check`}>확인할 것</a>}
           </div>
         ))}
+        {siblings.length > 1 && (
+          <details className={`${styles.tocGroup} ${styles.others} ${styles.wideOnly}`} open={Boolean(guide)}>
+            <summary className={styles.tocLabel}>{guide ? '다른 회 보기' : '다른 자료 보기'}</summary>
+            {siblings.map((item) => (
+              <Link key={item.id} href={materialPath(item.id)} aria-current={item.id === lessonId ? 'page' : undefined}>{item.title}</Link>
+            ))}
+          </details>
+        )}
       </nav>
 
       <article className={styles.article}>

@@ -3,23 +3,23 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { LAST_READ_KEY } from '@/components/materials/ReadingNav';
-import { Icon } from '@/components/frame/Icon';
 import styles from './library.module.css';
 
 /**
- * 강의 자료 tab (spec from the interpreter session, 2026-10-29): part chips and
- * a card list. Locked parts arrive without any href, only titles and blurbs.
+ * 강의 자료 tab: one card per part (user request 2026-11-03: 기획편 and 영상
+ * 기본편 only, no card per chapter). The card opens the reading page, where the
+ * table of contents stays on the left. Locked parts arrive without any href.
  */
-export type LibraryCard = { key: string; kind: string; title: string; blurb: string; label: string; href?: string; external?: boolean };
-export type LibraryBook = { title: string; subtitle: string; chapterCount: number; href?: string };
-export type LibraryPart = { id: string; name: string; open: boolean; book: LibraryBook | null; chapters: LibraryCard[]; lessons: LibraryCard[] };
+export type LibraryLink = { label: string; href?: string };
+export type LibraryPart = {
+  id: string; name: string; open: boolean;
+  kind: string; title: string; subtitle: string; href?: string;
+  resume: boolean; extras: LibraryLink[];
+};
 
 type Props = { parts: LibraryPart[]; imwebHref: string };
 
 export function LibraryView({ parts, imwebHref }: Props) {
-  // Parts with no material get no chip; a new part's chip appears once it has some.
-  const shown = parts.filter((part) => part.book || part.chapters.length || part.lessons.length);
-  const [filter, setFilter] = useState<string>('all');
   const [locked, setLocked] = useState<string | null>(null);
   // 이어 읽기: the last textbook place read on this device (saved by ReadingNav).
   const [lastRead, setLastRead] = useState<{ href: string; label: string } | null>(null);
@@ -29,67 +29,39 @@ export function LibraryView({ parts, imwebHref }: Props) {
       if (saved && typeof saved.href === 'string' && saved.href.startsWith('/my/library/book/')) setLastRead(saved);
     } catch { /* storage blocked or bad value */ }
   }, []);
-  const visible = filter === 'all' ? shown : shown.filter((part) => part.id === filter);
 
-  const card = (item: LibraryCard, part: LibraryPart) => {
-    const body = (
-      <>
-        <span className={styles.ic} aria-hidden="true"><Icon name={part.open ? 'read' : 'lock'} /></span>
-        <span className={styles.kind}>{item.kind}</span>
-        <strong className={styles.title}>{item.title}</strong>
-        <span className={styles.blurb}>{item.blurb}</span>
-        <span className={styles.label}>{item.label}</span>
-        <span className={styles.arrow} aria-hidden="true">{item.external ? '↗' : '→'}</span>
-      </>
-    );
-    if (!part.open || !item.href) {
-      return <button key={item.key} type="button" className={`${styles.card} ${styles.locked}`} onClick={() => setLocked(part.name)}>{body}<span className={styles.sr}> (잠김)</span></button>;
-    }
-    return item.external
-      ? <a key={item.key} className={styles.card} href={item.href} target="_blank" rel="noopener">{body}<span className={styles.sr}> (새 창)</span></a>
-      : <Link key={item.key} className={styles.card} href={item.href}>{body}</Link>;
-  };
-
-  if (!shown.length) return <p className={styles.empty}>열린 편이 없어 볼 수 있는 자료가 없어요.</p>;
+  if (!parts.length) return <p className={styles.empty}>열린 편이 없어 볼 수 있는 자료가 없어요.</p>;
 
   return (
     <>
-      <div className={styles.chips} role="group" aria-label="편">
-        <button type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>전체</button>
-        {shown.map((part) => (
-          <button key={part.id} type="button" aria-pressed={filter === part.id} onClick={() => setFilter(part.id)}>
-            {!part.open && <span aria-hidden="true">🔒 </span>}{part.name}{!part.open && <span className={styles.sr}> (잠김)</span>}
-          </button>
-        ))}
-      </div>
-
-      {visible.map((part) => (
-        <section key={part.id} className={styles.part} aria-label={part.name}>
-          {filter === 'all' && shown.length > 1 && <h2 className={styles.partName}>{part.name}</h2>}
-          {part.book && (
-            <div className={`${styles.book} ${part.open ? '' : styles.locked}`}>
-              <div>
-                <span className={styles.kind}>교재 · {part.book.chapterCount}장</span>
-                <strong className={styles.bookTitle}>{part.book.title}</strong>
-                {part.book.subtitle && <span className={styles.blurb}>{part.book.subtitle}</span>}
-              </div>
-              {part.open && part.book.href
-                ? <div className={styles.bookActions}>
-                    {lastRead && (
-                      <Link className={`${styles.primary} ${styles.resume}`} href={lastRead.href}>
-                        <span>이어 읽기 · {lastRead.label.split(' · ')[0]} →</span>
-                        <small>{lastRead.label.split(' · ').slice(1).join(' · ')}</small>
-                      </Link>
-                    )}
-                    <Link className={lastRead ? styles.ghost : styles.primary} href={part.book.href}>처음부터 읽기{lastRead ? '' : ' →'}</Link>
-                  </div>
-                : <button type="button" className={styles.primary} onClick={() => setLocked(part.name)}>🔒 잠겨 있어요</button>}
+      {parts.map((part) => {
+        const resume = part.open && part.resume ? lastRead : null;
+        return (
+          <section key={part.id} className={`${styles.book} ${part.open ? '' : styles.locked}`} aria-label={part.name}>
+            <div>
+              <span className={styles.kind}>{part.name} · {part.kind}</span>
+              <strong className={styles.bookTitle}>{part.title}</strong>
+              {part.subtitle && <span className={styles.blurb}>{part.subtitle}</span>}
+              {part.open && part.extras.length > 0 && (
+                <span className={styles.extras}>
+                  {part.extras.map((extra) => extra.href && <Link key={extra.href} href={extra.href}>{extra.label} →</Link>)}
+                </span>
+              )}
             </div>
-          )}
-          {part.chapters.length > 0 && <><h3 className={styles.sub}>교재</h3><div className={styles.grid}>{part.chapters.map((item) => card(item, part))}</div></>}
-          {part.lessons.length > 0 && <><h3 className={styles.sub}>강별 자료</h3><div className={styles.grid}>{part.lessons.map((item) => card(item, part))}</div></>}
-        </section>
-      ))}
+            {part.open && part.href
+              ? <div className={styles.bookActions}>
+                  {resume && (
+                    <Link className={`${styles.primary} ${styles.resume}`} href={resume.href}>
+                      <span>이어 읽기 · {resume.label.split(' · ')[0]} →</span>
+                      <small>{resume.label.split(' · ').slice(1).join(' · ')}</small>
+                    </Link>
+                  )}
+                  <Link className={resume ? styles.ghost : styles.primary} href={part.href}>처음부터 읽기{resume ? '' : ' →'}</Link>
+                </div>
+              : <button type="button" className={styles.primary} onClick={() => setLocked(part.name)}>🔒 잠겨 있어요</button>}
+          </section>
+        );
+      })}
 
       {locked && (
         <div className={styles.backdrop} role="dialog" aria-modal="true" aria-labelledby="locked-title"
