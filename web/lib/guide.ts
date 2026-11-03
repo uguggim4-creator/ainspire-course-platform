@@ -15,7 +15,7 @@ export type Block =
   | { t: 'h2' | 'h3'; text: string; id: string }
   | { t: 'p'; text: string }
   | { t: 'call'; kind: 'ok' | 'warn' | 'tip'; text: string }
-  | { t: 'ol' | 'ul'; items: Item[] }
+  | { t: 'ol' | 'ul'; items: Item[]; start?: number }
   | { t: 'checks'; items: string[] }
   | { t: 'table'; head: string[]; rows: string[][] }
   | { t: 'fig'; diagram: string; caption: string }
@@ -91,7 +91,8 @@ export function parseGuide(markdown: string): Guide {
     if (item) {
       const kind = item[1] === '-' ? 'ul' : 'ol';
       if (last?.t === kind) last.items.push({ text: item[2], sub: [] });
-      else blocks.push({ t: kind, items: [{ text: item[2], sub: [] }] });
+      // A numbered list cut by a picture or code block goes on from its own number.
+      else blocks.push({ t: kind, items: [{ text: item[2], sub: [] }], ...(kind === 'ol' && Number(item[1]) > 1 ? { start: Number(item[1]) } : {}) });
       continue;
     }
 
@@ -107,7 +108,7 @@ export function parseGuide(markdown: string): Guide {
   return { title, blocks };
 }
 
-/** The guide's first line, "**오늘 하는 것:** …", for the panel next to the video. */
+/** The guide's first line (one-line summary under the title), for the panel next to the video. */
 export function guideSummary(guide: Guide): string[] {
   return guide.blocks
     .filter((block): block is { t: 'p'; text: string } => block.t === 'p')

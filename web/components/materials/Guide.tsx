@@ -31,7 +31,7 @@ function GuideBlock({ block, storageKey, files }: { block: Block; storageKey: st
     case 'ul': {
       const List = block.t === 'ol' ? 'ol' : 'ul';
       return (
-        <List className={block.t === 'ol' ? styles.steps : styles.bullets}>
+        <List className={block.t === 'ol' ? styles.steps : styles.bullets} start={block.start} style={block.start ? { counterReset: `step ${block.start - 1}` } : undefined}>
           {block.items.map((item, at) => (
             <li key={at}>
               <div>
