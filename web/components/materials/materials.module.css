@@ -208,6 +208,8 @@
 
 /* 2강 영상 기본편 교안 (components/materials/Guide.tsx) */
 .stepHead { margin: 36px 0 10px; font-size: 19px; line-height: 1.45; }
+.link { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; }
+.link::after { content: " ↗"; font-size: .8em; }
 .chip { display: inline-block; padding: 0 7px; margin: 0 1px; border-radius: 6px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); font-size: .92em; line-height: 1.5; }
 .bullets { margin: 6px 0 14px; padding-left: 1.2em; }
 .bullets li { margin: 4px 0; }

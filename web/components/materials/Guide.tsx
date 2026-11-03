@@ -7,9 +7,11 @@ import { Checks } from './Checks';
 import { ZoomImage } from './ZoomImage';
 import styles from './materials.module.css';
 
-/** **굵게** and `파일 이름` inside a line. */
+/** **굵게**, `파일 이름` and [링크](https://…) inside a line. */
 function inline(text: string): ReactNode[] {
-  return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/).filter(Boolean).map((part, at) => {
+  return text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(https?:\/\/[^)\s]+\))/).filter(Boolean).map((part, at) => {
+    const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/);
+    if (link) return <a key={at} className={styles.link} href={link[2]} target="_blank" rel="noopener noreferrer">{link[1]}</a>;
     if (part.startsWith('**')) return <b key={at}>{part.slice(2, -2)}</b>;
     if (part.startsWith('`')) return <span key={at} className={styles.chip}>{part.slice(1, -1)}</span>;
     return part;
