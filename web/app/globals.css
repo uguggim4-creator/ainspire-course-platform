@@ -26,6 +26,47 @@
   --r-md: 14px;
   --r-lg: 24px;
   --w: 1120px;
+  /* Colors that used to be hard-coded in page styles (dark values). */
+  --on-accent: #1a1029;
+  --read-ink: #ddd6e6;
+  --soft-ink: #c8c0d1;
+  --accent-ink: #e4dbff;
+  --raise-2: #221b2e;
+  --hover: #ffffff0a;
+  --track: #ffffff1a;
+  --hero: #2a1d44;
+  --frame-outer: #120d1a;
+  --frame-raise: #221a2d;
+  --bar-bg: rgba(12, 9, 19, .96);
+  --scrim: #07050ccc;
+  --shadow: #0009;
+  color-scheme: dark;
+}
+
+/* White version (lib/theme.ts, frame/ThemeToggle). */
+:root[data-theme='light'] {
+  --bg: #eef0f3;
+  --surface: #ffffff;
+  --ink: #16141b;
+  --line: #e2e4ea;
+  --accent: #6b3ff2;
+  --accent-bg: #efe9ff;
+  --muted: #6a6e79;
+  --bg-2: #f6f7f9;
+  --on-accent: #ffffff;
+  --read-ink: #2d2a33;
+  --soft-ink: #4f4b58;
+  --accent-ink: #5631d6;
+  --raise-2: #f4f2f8;
+  --hover: #0000000a;
+  --track: #0000001a;
+  --hero: #efe9ff;
+  --frame-outer: #f7f8fa;
+  --frame-raise: #ffffff;
+  --bar-bg: rgba(255, 255, 255, .96);
+  --scrim: #16141b66;
+  --shadow: #0000000f;
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }

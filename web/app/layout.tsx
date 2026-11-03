@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import { SIZE_SCRIPT } from '@/lib/read-size';
+import { THEME_SCRIPT } from '@/lib/theme';
 import './globals.css';
 
 // Preloaded from <head> and served from /_next/static with immutable caching.
@@ -27,8 +28,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko" className={paperlogy.variable} suppressHydrationWarning>
-      {/* Reading text size (reading pages), applied before paint. */}
-      <head><script dangerouslySetInnerHTML={{ __html: SIZE_SCRIPT }} /></head>
+      {/* Reading text size and the light/dark theme, applied before paint. */}
+      <head><script dangerouslySetInnerHTML={{ __html: SIZE_SCRIPT + THEME_SCRIPT }} /></head>
       <body>{children}</body>
     </html>
   );

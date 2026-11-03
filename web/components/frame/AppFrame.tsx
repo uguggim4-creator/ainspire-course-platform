@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { logout } from '@/app/login/actions';
+import { ThemeToggle } from './ThemeToggle';
 import { Icon, type IconName } from './Icon';
 import styles from './frame.module.css';
 
@@ -64,6 +65,7 @@ export function AppFrame({ menu, displayName, upsellHref, children }: Props) {
             <div className={styles.account}>
               <span className={styles.avatar} aria-hidden="true">{displayName.trim().slice(0, 1)}</span>
               <span className={styles.who}><strong>{displayName}</strong><small>5기 수강생</small></span>
+              <ThemeToggle className={styles.themeButton} />
               <form action={logout}><button type="submit" className={styles.iconButton} aria-label="로그아웃" title="로그아웃"><Icon name="logout" /></button></form>
             </div>
           </div>
@@ -94,6 +96,7 @@ export function AppFrame({ menu, displayName, upsellHref, children }: Props) {
                 <Link key={item.href} className={styles.pill} href={item.href} onClick={() => setMoreOpen(false)} {...external(item)}>{item.long}</Link>
               ))}
               {upsellHref && <a className={`${styles.pill} ${styles.primary}`} href={upsellHref} target="_blank" rel="noopener">다른 편 신청하기</a>}
+              <ThemeToggle className={styles.pill} />
               <form action={logout}><button type="submit" className={styles.pill}>로그아웃</button></form>
               <button type="button" className={styles.pill} autoFocus onClick={() => setMoreOpen(false)}>닫기</button>
             </div>

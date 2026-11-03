@@ -1,7 +1,7 @@
 /* 2안 app frame on the A palette. Detail level follows the operator's reference
    (cosmos.so school dashboard): menu on the outer window, page on an inset panel,
    grouped menu labels, small type, quiet active state, account block at the bottom. */
-.app { --outer: #120d1a; --raise: #221a2d; margin: 16px; min-height: calc(100vh - 32px); background: var(--outer); border: 1px solid var(--line); border-radius: 24px; display: grid; grid-template-columns: 236px minmax(0, 1fr); box-shadow: 0 30px 80px #0009; }
+.app { --outer: var(--frame-outer); --raise: var(--frame-raise); margin: 16px; min-height: calc(100vh - 32px); background: var(--outer); border: 1px solid var(--line); border-radius: 24px; display: grid; grid-template-columns: 236px minmax(0, 1fr); box-shadow: 0 30px 80px var(--shadow); }
 .app svg, .tabbar svg { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -12,14 +12,14 @@
 .group { margin: 14px 10px 6px; font-size: 11px; color: var(--muted); opacity: .8; }
 .menu { display: grid; gap: 2px; }
 .menu a { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 10px; border-radius: 10px; color: var(--muted); font-size: 14px; }
-.menu a:hover { color: var(--ink); background: #ffffff0a; }
-.menu a[aria-current='page'] { color: var(--ink); background: var(--raise); font-weight: 700; box-shadow: 0 1px 2px #0006, inset 0 1px 0 #ffffff0d; }
+.menu a:hover { color: var(--ink); background: var(--hover); }
+.menu a[aria-current='page'] { color: var(--ink); background: var(--raise); font-weight: 700; box-shadow: 0 1px 2px var(--shadow), inset 0 1px 0 var(--hover); }
 .menu a[aria-current='page'] svg { color: var(--accent); }
 .ext { margin-left: auto; font-size: 12px; opacity: .6; }
 .short { display: none; }
 
 .sideFoot { margin-top: auto; padding-top: 16px; }
-.upsell { margin-bottom: 4px; padding: 14px; border-radius: 14px; background: linear-gradient(160deg, #2a1d44, var(--surface)); border: 1px solid var(--line); }
+.upsell { margin-bottom: 4px; padding: 14px; border-radius: 14px; background: linear-gradient(160deg, var(--hero), var(--surface)); border: 1px solid var(--line); }
 .upsell strong { display: block; font-size: 14px; line-height: 1.4; margin-bottom: 4px; }
 .upsell p { margin: 0 0 12px; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .upsell .pill { width: 100%; }
@@ -29,7 +29,7 @@
 .who strong { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .who small { font-size: 11px; color: var(--muted); }
 .iconButton { width: 34px; height: 34px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
-.iconButton:hover { color: var(--ink); background: #ffffff0a; }
+.iconButton:hover { color: var(--ink); background: var(--hover); }
 
 /* The page sits on its own inset panel. */
 .panel { min-width: 0; margin: 8px 8px 8px 0; background: var(--bg); border: 1px solid var(--line); border-radius: 18px; overflow: clip; }
@@ -39,10 +39,10 @@
 
 .pill { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
 .pill:hover { border-color: var(--accent); }
-.primary { background: var(--accent); color: #1a1029; border-color: transparent; font-weight: 700; }
+.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; font-weight: 700; }
 
 .tabbar { display: none; }
-.backdrop { position: fixed; inset: 0; z-index: 40; background: #07050ccc; display: grid; place-items: center; padding: 16px; }
+.backdrop { position: fixed; inset: 0; z-index: 40; background: var(--scrim); display: grid; place-items: center; padding: 16px; }
 .box { width: min(380px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 24px 22px 20px; }
 .box h3 { margin: 0 0 14px; font-size: 16px; font-weight: 700; }
 .actions { display: grid; gap: 8px; }
@@ -68,7 +68,7 @@
   .app { margin: 0; border: 0; border-radius: 0; grid-template-columns: minmax(0, 1fr); min-height: 100vh; padding-bottom: 72px; box-shadow: none; background: var(--bg); }
   .side, .crumb { display: none; }
   .panel { margin: 0; border: 0; border-radius: 0; }
-  .tabbar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: rgba(12, 9, 19, .96); backdrop-filter: blur(12px); border-top: 1px solid var(--line); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+  .tabbar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--bar-bg); backdrop-filter: blur(12px); border-top: 1px solid var(--line); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
   .tabbar a, .tabbar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; padding: 6px 0; border: 0; border-radius: 12px; background: transparent; color: var(--muted); font: inherit; font-size: 11px; cursor: pointer; }
   .tabbar [aria-current='page'] { color: var(--accent); font-weight: 700; }
   .tabbar .long, .tabbar .ext { display: none; }
@@ -76,3 +76,5 @@
   .backdrop { place-items: end stretch; padding: 0; }
   .box { width: 100%; border-radius: 22px 22px 0 0; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
 }
+.themeButton { flex-shrink: 0; min-height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.themeButton:hover { color: var(--ink); background: var(--hover); }
