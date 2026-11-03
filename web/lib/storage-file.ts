@@ -26,7 +26,7 @@ export async function serveMemberFile(request: Request, prefix: string, path: st
   // members: false is only for files the operator made public (영상 기본편, app/basic).
   if (members) {
     const session = await getSession();
-    if (!session) return NextResponse.redirect(new URL(`/login?next=${encodeURIComponent(new URL(request.url).pathname)}`, request.url));
+    if (!session) return NextResponse.redirect(new URL('/login', request.url));
     const open = (await partStatuses(session.userId)).some((status) => status.open && status.part.id === course.courseId);
     if (!open) return new NextResponse('5기 기획편 수강생만 볼 수 있어요.', { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }

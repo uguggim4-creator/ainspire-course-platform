@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function MaterialPage({ params }: Props) {
   const { lessonId } = await params;
   const session = await getSession();
-  if (!session) redirect(`/login?next=${encodeURIComponent(materialPath(lessonId))}`);
+  if (!session) redirect('/login');
   const lesson = course.lessons.find((item) => item.id === lessonId);
   const content = getLessonContent(course.courseId, lessonId);
   const materials = content?.materials ?? [];

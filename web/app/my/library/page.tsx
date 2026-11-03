@@ -25,7 +25,7 @@ const GUIDE_CARDS: Record<string, Pick<LibraryPart, 'title' | 'tone' | 'points'>
 export default async function LibraryPage({ searchParams }: { searchParams: Promise<{ part?: string }> }) {
   const { part: only } = await searchParams;
   const session = await getSession();
-  if (!session) redirect('/login?next=/my/library');
+  if (!session) redirect('/login');
   const [statuses, book] = await Promise.all([partStatuses(session.userId), textbookContents()]);
 
   const parts: LibraryPart[] = statuses.flatMap(({ part, open }): LibraryPart[] => {

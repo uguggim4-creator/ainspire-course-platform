@@ -24,7 +24,7 @@ export default async function ClassroomPage({ params, searchParams }: Props) {
   const course = findCourse(slug);
   if (!course) notFound();
   const session = await getSession();
-  if (!session) redirect(`/login?next=/my/courses/${slug}`);
+  if (!session) redirect('/login');
 
   const statuses = await partStatuses(session.userId);
   const parts = statuses.map(({ part, open }) => ({

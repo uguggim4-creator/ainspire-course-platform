@@ -34,7 +34,7 @@ export default async function BookChapterPage({ params }: Props) {
   const number = chapterNumber(raw);
   if (Number.isNaN(number)) notFound();
   const session = await getSession();
-  if (!session) redirect(`/login?next=${encodeURIComponent(bookChapterPath(number))}`);
+  if (!session) redirect('/login');
   const open = (await partStatuses(session.userId)).some((status) => status.open && status.part.id === course.courseId);
   if (!open) redirect(LIBRARY_PATH);
 
