@@ -1,7 +1,7 @@
 /* 2안 app frame on the A palette. Detail level follows the operator's reference
    (cosmos.so school dashboard): menu on the outer window, page on an inset panel,
    grouped menu labels, small type, quiet active state, account block at the bottom. */
-.app { --outer: var(--frame-outer); --raise: var(--frame-raise); margin: 16px; min-height: calc(100vh - 32px); background: var(--outer); border: 1px solid var(--line); border-radius: 24px; display: grid; grid-template-columns: 236px minmax(0, 1fr); box-shadow: 0 30px 80px var(--shadow); }
+.app { --outer: var(--frame-outer); --raise: var(--frame-raise); margin: 16px; min-height: calc(100vh / var(--z) - 32px); background: var(--outer); border: 1px solid var(--line); border-radius: 24px; display: grid; grid-template-columns: 236px minmax(0, 1fr); box-shadow: 0 30px 80px var(--shadow); }
 .app svg, .tabbar svg { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 

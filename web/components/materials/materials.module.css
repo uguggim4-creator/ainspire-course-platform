@@ -1,9 +1,7 @@
 /* 자료만 따로 보기: reading page (design/materials-layouts-20261030/combined.html ②). */
 .read { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 48px; max-width: 1040px; margin: 0 auto; padding: 28px 24px 80px; }
-@media (min-width: 1600px) { .read { max-width: 1160px; grid-template-columns: 240px minmax(0, 1fr); gap: 64px; padding-top: 40px; } }
-@media (min-width: 2000px) { .read { max-width: 1280px; grid-template-columns: 260px minmax(0, 1fr); gap: 80px; } .article { font-size: 18px; } }
 
-.toc { position: sticky; top: 16px; align-self: start; display: grid; gap: 2px; font-size: 15px; max-height: calc(100vh - 32px); overflow-y: auto; scrollbar-width: thin; }
+.toc { position: sticky; top: 16px; align-self: start; display: grid; gap: 2px; font-size: 15px; max-height: calc(100vh / var(--z) - 32px); overflow-y: auto; scrollbar-width: thin; }
 .navLead { display: grid; gap: 8px; justify-items: start; }
 .back { justify-self: start; display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; margin-bottom: 10px; border-radius: 999px; border: 1px solid var(--line); }
 .back:hover { border-color: var(--accent); }
@@ -118,7 +116,7 @@
 .figHead .look { margin: 0; }
 .shot { position: relative; }
 .zoom { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
-.zoomed { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #000; cursor: zoom-out; }
+.zoomed { width: calc(100vw / var(--z)); height: calc(100dvh / var(--z)); max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #000; cursor: zoom-out; }
 .zoomed::backdrop { background: #000; }
 .zoomed[open] { display: grid; place-items: center; }
 .zoomed img { max-width: 100%; max-height: 100%; width: auto !important; height: auto; border: 0 !important; border-radius: 0 !important; }
@@ -236,7 +234,7 @@
 .table th, .table td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .table th { color: var(--ink); font-family: var(--font-paperlogy), sans-serif; font-size: .92em; border-bottom-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.figure video { width: auto; max-width: 100%; max-height: 70vh; margin: 0 auto; }
+.figure video { width: auto; max-width: 100%; max-height: calc(70vh / var(--z)); margin: 0 auto; }
 /* Phones: a guide table's rows become small cards (first cell as the title, the rest labelled). */
 @media (max-width: 560px) {
   .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

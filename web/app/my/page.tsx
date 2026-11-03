@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { partStatuses } from '@/lib/access';
-import { CLASSROOM_PATH, course, isPreparing, SITE_LINKS, VIEW_DAYS } from '@/lib/catalog';
+import { classPath, course, isPreparing, SITE_LINKS, VIEW_DAYS } from '@/lib/catalog';
 import { latestNotices } from '@/lib/notices';
 import { allProgress, latestResumable, partWatched } from '@/lib/progress';
 import { clock } from '@/lib/video';
@@ -40,7 +40,7 @@ export default async function DashboardPage() {
             <p className={styles.muted}>{clock(recent.position_seconds)} / {clock(recent.duration_seconds)}</p>
             <div className={styles.bar} aria-hidden="true"><span style={{ width: `${Math.min(100, (recent.position_seconds / recent.duration_seconds) * 100)}%` }} /></div>
           </div>
-          <Link className={`${styles.pill} ${styles.primary}`} href={`${CLASSROOM_PATH}?lesson=${recentLesson.id}`}>이어서 보기 →</Link>
+          <Link className={`${styles.pill} ${styles.primary}`} href={classPath(recentLesson.id)}>이어서 보기 →</Link>
         </section>
       )}
 
@@ -56,7 +56,7 @@ export default async function DashboardPage() {
                 {!preparing && <span className={styles.meta}>{part.lessonIds.length}개 강의{isOpen && percentOf(part) !== null && ` · ${percentOf(part)}% 수강`}</span>}
                 {isOpen && percentOf(part) !== null && <span className={styles.bar} aria-hidden="true"><span style={{ width: `${percentOf(part)}%` }} /></span>}
                 {preparing ? <span className={`${styles.pill} ${styles.soon}`}>공개 예정</span>
-                  : isOpen ? <Link className={styles.pill} href={`${CLASSROOM_PATH}?lesson=${part.lessonIds[0]}`}>들어가기 →</Link>
+                  : isOpen ? <Link className={styles.pill} href={classPath(part.lessonIds[0])}>들어가기 →</Link>
                   : <a className={styles.pill} href={SITE_LINKS.imweb} target="_blank" rel="noopener">아임웹에서 신청</a>}
               </div>
             );

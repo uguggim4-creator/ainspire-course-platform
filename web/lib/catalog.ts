@@ -66,15 +66,15 @@ export const course: Course = {
  * 5기 is 1강~9강 plus 시크릿강의, one part each (user decision 2026-10-30).
  * A part with no lessons yet is shown as 준비 중: name and lock only.
  */
-export type Part = { id: string; name: string; imwebGroups: string[]; lessonIds: string[] };
+export type Part = { id: string; name: string; imwebGroups: string[]; lessonIds: string[]; /** Short address word: /my/library/<slug>. */ slug?: string };
 
 export const parts: Part[] = [
   // 아임웹 그룹 "5기 강의 수강생" (2026-10-29 생성).
-  { id: course.courseId, name: '1강 기획편', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'sp'] },
+  { id: course.courseId, name: '1강 기획편', slug: 'planning', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'sp'] },
   // 당분간 기획편과 같은 그룹으로 연다(사용자 결정 2026-10-30 "일단 다 열어봐"). 전용 그룹이 생기면 바꾼다.
-  { id: 'gen5-basic', name: '2강 기본 영상 편집', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'bc'] },
+  { id: 'gen5-basic', name: '2강 기본 영상 편집', slug: 'basic', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'bc'] },
   // 3강도 같은 5기 그룹으로 연다(2강과 같은 결정). /basic처럼 공개하지는 않는다.
-  { id: 'gen5-part3', name: '3강 AI 영상 편집', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'] },
+  { id: 'gen5-part3', name: '3강 AI 영상 편집', slug: 'ai', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'] },
   ...[4, 5, 6, 7, 8, 9].map((n) => ({ id: `gen5-part${n}`, name: `${n}강`, imwebGroups: [], lessonIds: [] })),
   { id: 'gen5-secret', name: '시크릿강의', imwebGroups: [], lessonIds: [] },
 ];
@@ -89,8 +89,12 @@ export const isPreparing = (part: Part) => part.lessonIds.length === 0;
 /** Viewing period from the Imweb payment date (user decision 2026-10-29). */
 export const VIEW_DAYS = 360;
 
-export const CLASSROOM_PATH = `/my/courses/${course.slug}`;
+// Plain addresses without ?query (user request 2026-11-03 "전문 플랫폼으로 보이게").
+export const CLASSROOM_PATH = '/my/class';
+export const classPath = (lessonId: string) => `${CLASSROOM_PATH}/${lessonId}`;
 export const LIBRARY_PATH = '/my/library';
+export const libraryPartPath = (slug: string) => `${LIBRARY_PATH}/${slug}`;
+export const partBySlug = (slug: string) => parts.find((part) => part.slug === slug);
 
 /**
  * Outside links in the left menu. A null link hides its menu item until the

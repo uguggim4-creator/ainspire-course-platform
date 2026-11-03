@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { lessonLabel, lessonName, materialPath, type Lesson } from '@/lib/catalog';
+import { classPath, lessonLabel, lessonName, materialPath, type Lesson } from '@/lib/catalog';
 import { guideSummary } from '@/lib/guide';
 import { summaryLines, type LessonContent } from '@/lib/lesson-content';
 import { clock } from '@/lib/video';
@@ -39,7 +39,7 @@ const num = (lesson: Lesson, position: number) => {
 
 /** 2안 classroom: lesson card, video with this lesson's materials beside it, prev/next across open parts, lesson list by part. */
 export function Classroom({ courseSlug, cohort, parts, currentId, content, videoEmbed, tab, imwebHref, resumeAt }: Props) {
-  const href = (id: string) => `/my/courses/${courseSlug}?lesson=${id}`;
+  const href = (id: string) => classPath(id);
   const sequence = parts.filter((part) => part.open).flatMap((part) => part.lessons.map((lesson, position) => ({ part, lesson, position })));
   const at = sequence.findIndex((entry) => entry.lesson.id === currentId);
   const { part, lesson, position } = sequence[at];

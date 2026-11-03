@@ -1,15 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { logout } from '@/app/login/actions';
 import { ThemeToggle } from './ThemeToggle';
 import { Icon, type IconName } from './Icon';
 import styles from './frame.module.css';
 
-/** A sub link under a menu item (강의 자료 → each part): shows only that part on the parent page (?part=id). */
-export type SubItem = { id: string; label: string };
+/** A sub link under a menu item (강의 자료 → each part): that part's cards only, at /my/library/<slug>. */
+export type SubItem = { id: string; label: string; href: string };
 export type MenuItem = { href: string; long: string; short: string; icon: IconName; external?: boolean; sub?: SubItem[] };
 
 type Props = {
@@ -28,7 +28,6 @@ type Props = {
  */
 export function AppFrame({ menu, displayName, email, upsellHref, children }: Props) {
   const pathname = usePathname();
-  const part = useSearchParams().get('part');
   const [moreOpen, setMoreOpen] = useState(false);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setMoreOpen(false); };
@@ -37,7 +36,7 @@ export function AppFrame({ menu, displayName, email, upsellHref, children }: Pro
   }, []);
 
   const isCurrent = (item: MenuItem) => !item.external && (item.href === '/my' ? pathname === '/my' : pathname.startsWith(item.href));
-  const subCurrent = (sub: SubItem) => part === sub.id;
+  const subCurrent = (sub: SubItem) => pathname === sub.href;
   const external = (item: MenuItem) => (item.external ? { target: '_blank', rel: 'noopener' } : {});
   const link = (item: MenuItem) => {
     // With a part picked, the part's sub link is the current one, not the parent.
@@ -52,7 +51,7 @@ export function AppFrame({ menu, displayName, email, upsellHref, children }: Pro
         {isCurrent(item) && item.sub && item.sub.length > 0 && (
           <div className={styles.sub}>
             {item.sub.map((sub) => (
-              <Link key={sub.id} href={`${item.href}?part=${sub.id}`} aria-current={sub === activeSub ? 'page' : undefined}>{sub.label}</Link>
+              <Link key={sub.id} href={sub.href} aria-current={sub === activeSub ? 'page' : undefined}>{sub.label}</Link>
             ))}
           </div>
         )}
@@ -71,7 +70,8 @@ export function AppFrame({ menu, displayName, email, upsellHref, children }: Pro
   const here = inside.find(isCurrent);
   // Reading a book chapter or a 교안 (anything under 강의 자료/…): the page's own
   // table of contents is the only menu; its "← 강의 자료" brings the site menu back.
-  const reading = pathname.startsWith('/my/library/');
+  const partPage = menu.some((item) => item.sub?.some((sub) => sub.href === pathname));
+  const reading = pathname.startsWith('/my/library/') && !partPage;
 
   if (reading) {
     return <div className={`${styles.app} ${styles.focus}`}><div className={styles.panel}>{children}</div></div>;

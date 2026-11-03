@@ -7,7 +7,8 @@ import { ReadingNav } from '@/components/materials/ReadingNav';
 import { readingFont } from '@/components/materials/readingFont';
 import { TextSize } from '@/components/materials/ReadingTools';
 import { partStatuses } from '@/lib/access';
-import { CLASSROOM_PATH, course, lessonLabel, lessonName, LIBRARY_PATH, materialPath } from '@/lib/catalog';
+import { LibraryIndex } from '@/components/library/LibraryIndex';
+import { classPath, course, partBySlug, lessonLabel, lessonName, LIBRARY_PATH, materialPath } from '@/lib/catalog';
 import { getLessonContent, isPractice, type Material } from '@/lib/lesson-content';
 import { getSession } from '@/lib/session';
 import styles from '@/components/materials/materials.module.css';
@@ -16,6 +17,8 @@ type Props = { params: Promise<{ lessonId: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lessonId } = await params;
+  const part = partBySlug(lessonId);
+  if (part) return { title: `${part.name} · 강의 자료` };
   const lesson = course.lessons.find((item) => item.id === lessonId);
   return { title: lesson ? `${lessonName(lesson)} · 강의 자료` : '강의 자료' };
 }
@@ -27,6 +30,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  */
 export default async function MaterialPage({ params }: Props) {
   const { lessonId } = await params;
+  // /my/library/<part slug>: the 강의 자료 cards of that part only.
+  const partOnly = partBySlug(lessonId);
+  if (partOnly) return <LibraryIndex only={partOnly.id} />;
   const session = await getSession();
   if (!session) redirect('/login');
   const lesson = course.lessons.find((item) => item.id === lessonId);
@@ -57,7 +63,7 @@ export default async function MaterialPage({ params }: Props) {
   return (
     <div className={`${styles.read} ${readingFont.variable}`}>
       <nav className={styles.toc} aria-label="자료 목차">
-        <ReadingNav tocLabel="자료 목차" back={guide ? { href: LIBRARY_PATH, label: '← 강의 자료' } : { href: `${CLASSROOM_PATH}?lesson=${lessonId}`, label: '← 영상으로' }} unit={guide ? '단계' : '자료'} />
+        <ReadingNav tocLabel="자료 목차" back={guide ? { href: LIBRARY_PATH, label: '← 강의 자료' } : { href: classPath(lessonId), label: '← 영상으로' }} unit={guide ? '단계' : '자료'} />
         {guide && <GuideTocTree guide={guide} rounds={siblings} currentId={lessonId} hrefOf={materialPath} />}
         {materials.map((material) => (
           <div key={material.id} className={styles.tocGroup}>
