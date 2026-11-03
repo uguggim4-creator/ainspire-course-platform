@@ -23,8 +23,11 @@ export default async function ClassroomPage({ params }: Props) {
   const statuses = await partStatuses(session.userId);
   const parts = statuses.map(({ part, open }) => ({
     id: part.id, name: part.name, open,
-    lessons: part.lessonIds.map((id) => course.lessons.find((lesson) => lesson.id === id)!).filter(Boolean),
+    // The list goes to the browser: titles only. A video link leaves the server only as this lesson's embed below.
+    lessons: part.lessonIds.map((id) => course.lessons.find((lesson) => lesson.id === id)!).filter(Boolean)
+      .map(({ id, title, question }) => ({ id, title, question })),
   }));
+  const videoOf = (id: string) => course.lessons.find((lesson) => lesson.id === id)?.video;
   const openLessons = parts.filter((part) => part.open).flatMap((part) => part.lessons);
   if (!openLessons.length) {
     return (
@@ -40,7 +43,7 @@ export default async function ClassroomPage({ params }: Props) {
   // Only lessons of open parts can be shown; anything else falls back to the first open lesson.
   const lessonId = path?.[0];
   const current = openLessons.find((lesson) => lesson.id === lessonId) ?? openLessons[0];
-  const videoEmbed = vimeoEmbedUrl(current.video);
+  const videoEmbed = vimeoEmbedUrl(videoOf(current.id));
   const resume = videoEmbed ? resumeAt(await lessonProgress(session.userId, current.id)) : null;
 
   return (
