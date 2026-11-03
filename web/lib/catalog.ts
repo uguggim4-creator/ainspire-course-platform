@@ -48,11 +48,12 @@ export const course: Course = {
     { id: 'b6', title: '6회. Premiere AI', question: 'Transcribe · Captions · Enhance Speech · Remix · Auto Reframe' },
     { id: 'bc', title: '부록. 단축키 · 용어', question: '키 · 메뉴 경로 · 용어 · 키가 안 먹을 때' },
     // 3강 AI 영상 편집 — AI Agent에게 편집을 맡기는 법(사용자 지시 2026-11-03, AI영상편집/실제교안).
-    { id: 'a1', title: '1회. AI Agent · 지시', question: '도구 고르기 · 폴더 · 지시문 · 확인' },
-    { id: 'a2', title: '2회. Premiere MCP', question: 'MCP Bridge · 템플릿 교체 · 상태 기록' },
-    { id: 'a3', title: '3회. FFmpeg', question: '규격 · 세로 변환 · 이어 붙이기 · ffprobe' },
-    { id: 'a4', title: '4회. ArtCraft MCP', question: 'FilmCraft · Sequence · Fill frame · Export' },
-    { id: 'a5', title: '5회. CapCut', question: 'draft · capcut-cli · 자막 · lint' },
+    { id: 'a1', title: '1회. Claude Code · Codex', question: '요금 · 성능 · 설치 · 첫 지시 · MCP 등록' },
+    { id: 'a2', title: '2회. AI Agent · 지시', question: '도구 고르기 · 폴더 · 지시문 · 확인' },
+    { id: 'a3', title: '3회. Premiere MCP', question: 'MCP Bridge · 템플릿 교체 · 상태 기록' },
+    { id: 'a4', title: '4회. FFmpeg', question: '규격 · 세로 변환 · 이어 붙이기 · ffprobe' },
+    { id: 'a5', title: '5회. ArtCraft MCP', question: 'FilmCraft · Sequence · Fill frame · Export' },
+    { id: 'a6', title: '6회. CapCut', question: 'draft · capcut-cli · 자막 · lint' },
   ],
 };
 
@@ -73,7 +74,7 @@ export const parts: Part[] = [
   // 당분간 기획편과 같은 그룹으로 연다(사용자 결정 2026-10-30 "일단 다 열어봐"). 전용 그룹이 생기면 바꾼다.
   { id: 'gen5-basic', name: '2강 기본 영상 편집', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'bc'] },
   // 3강도 같은 5기 그룹으로 연다(2강과 같은 결정). /basic처럼 공개하지는 않는다.
-  { id: 'gen5-part3', name: '3강 AI 영상 편집', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['a1', 'a2', 'a3', 'a4', 'a5'] },
+  { id: 'gen5-part3', name: '3강 AI 영상 편집', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'] },
   ...[4, 5, 6, 7, 8, 9].map((n) => ({ id: `gen5-part${n}`, name: `${n}강`, imwebGroups: [], lessonIds: [] })),
   { id: 'gen5-secret', name: '시크릿강의', imwebGroups: [], lessonIds: [] },
 ];

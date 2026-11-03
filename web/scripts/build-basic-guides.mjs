@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const web = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // 2강 기본 영상 편집 (영상기본편/실제교안): 1회 … 6회 → b1 … b6, 부록 → bc.
-// 3강 AI 영상 편집 (AI영상편집/실제교안, 2026-11-03): 1회 … 5회 → a1 … a5.
+// 3강 AI 영상 편집 (AI영상편집/실제교안, 2026-11-03): 1회 … 6회 → a1 … a6 (1회 Claude Code · Codex added 2026-11-03).
 // 00_설계원칙 is for the instructor and stays out.
 const sources = [['b', '../../영상기본편/실제교안'], ['a', '../../AI영상편집/실제교안']];
 const lessonId = (prefix, name) => {

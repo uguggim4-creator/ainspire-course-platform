@@ -19,7 +19,7 @@ export const metadata: Metadata = { title: '강의 자료' };
 /** Card text for the parts read as 회 guides (2강, 3강). */
 const GUIDE_CARDS: Record<string, Pick<LibraryPart, 'title' | 'tone' | 'points'>> = {
   'gen5-basic': { title: 'Premiere Pro 15초 세로 쇼츠', tone: 'teal', points: ['편집 기술 → 좋은 편집', '화면 디자인 → AI'] },
-  'gen5-part3': { title: 'AI에게 편집 맡기기', tone: 'amber', points: ['Premiere MCP · FFmpeg', 'ArtCraft MCP · CapCut'] },
+  'gen5-part3': { title: 'AI에게 편집 맡기기', tone: 'amber', points: ['Claude Code · Codex 설치', 'Premiere MCP · FFmpeg · ArtCraft · CapCut'] },
 };
 
 export default async function LibraryPage({ searchParams }: { searchParams: Promise<{ part?: string }> }) {
