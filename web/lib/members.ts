@@ -148,9 +148,31 @@ type AccessStart = { started_at: string; basis: 'payment' | 'first_seen'; order_
  * of the order that granted the group, else the moment the member was first
  * seen in the group (added by hand on Imweb).
  */
+// first_seen rows are re-checked for a 5기 payment at most this often per instance (user decision
+// 2026-11-03: everyone's period counts from the 5기 product payment once there is one).
+const RECHECK_MS = 30 * 60 * 1000;
+const rechecked = new Map<string, number>();
+
 async function accessStart(memberCode: string, part: Part): Promise<AccessStart> {
   const key = `member_code=eq.${encodeURIComponent(memberCode)}&part_id=eq.${encodeURIComponent(part.id)}`;
   const [stored] = await rest<AccessStart[]>(`gen5_access_starts?${key}&select=started_at,basis,order_no`);
+  if (stored?.basis === 'first_seen' && Date.now() - (rechecked.get(key) ?? 0) > RECHECK_MS) {
+    rechecked.set(key, Date.now());
+    try {
+      const paid = await firstPaidGroupPass(memberCode, part.imwebGroups);
+      if (!paid) return stored;
+      // Once a payment is found the row is fixed again (basis payment never changes).
+      const [updated] = await rest<AccessStart[]>(`gen5_access_starts?${key}&basis=eq.first_seen`, {
+        method: 'PATCH', prefer: 'return=representation',
+        body: { started_at: new Date(paid.paidAt).toISOString(), basis: 'payment', order_no: paid.orderNo },
+      });
+      return updated ?? stored;
+    } catch (error) {
+      // An Imweb or database hiccup must not cost the member access: keep the stored start.
+      console.error(JSON.stringify({ scope: 'members', event: 'payment_recheck_failed', partId: part.id, error: String(error) }));
+      return stored;
+    }
+  }
   if (stored) return stored;
   const paid = await firstPaidGroupPass(memberCode, part.imwebGroups);
   const row = {

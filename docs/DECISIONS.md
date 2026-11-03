@@ -70,3 +70,10 @@
 - 공개 주소: `/basic`, `/basic/<b1…b6|bc>`, 파일 `/basic/files/basic/<파일>`(저장소 book/images/basic만). 검색 노출은 막는다(noindex).
 - 회원용 `/my/library/<id>`, `/my/book-images/...`, 기획편 교재·강의 영상은 그대로 수강권 확인 후에만 열린다.
 - 같은 날 Vercel Deployment Protection을 `all` → `prod_deployment_urls_and_all_previews`(Standard)로 바꿨다. 운영 주소 ainspire-course-platform.vercel.app은 Vercel 로그인 없이 열리고, 배포별 주소와 미리보기는 계속 Vercel 로그인이 필요하다. 이전에는 운영 주소 전체(/login 포함)가 Vercel 로그인을 요구했다.
+
+## D-2026-11-03 수강 기간은 5기 상품 결제일 기준
+- 사용자 지시: 모든 수강생의 수강 기간·결제일 표시는 5기 상품 결제일 기준.
+- 5기 결제 = 상품의 이용권(groupPassCode)이 `parts[].imwebGroups`의 그룹인 주문 중 PAYMENT_COMPLETE이고 취소 아닌 결제. 여러 건이면 가장 이른 결제일. 상품 이름과는 무관하다.
+- 결제 없이 그룹에 먼저 들어가 `first_seen`으로 저장된 기록은, 이후 결제가 확인되면(인스턴스당 30분마다 재확인) `payment`로 한 번 바뀌고 다시 고정된다. 재확인 중 아임웹·DB 오류는 기존 기록을 유지한다(권한을 빼지 않음).
+- 5기 상품을 여러 개 만들 때: 각 상품에 5기 그룹 이용권을 붙여야 한다(이용권 없는 상품은 결제로 인정되지 않고 그룹에도 안 들어감). 상품마다 다른 그룹을 주면 그 그룹 코드를 해당 편의 `imwebGroups`에 추가한다. 같은 그룹을 주는 상품을 두 번 사도 기간은 첫 결제일 기준이다.
+- 2026-11-03 운영자 본인 계정의 first_seen 기록 2줄을 사용자 승인으로 지우고 결제일(11월 3일)로 다시 계산했다.
