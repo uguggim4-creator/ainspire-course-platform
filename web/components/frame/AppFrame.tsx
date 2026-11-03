@@ -66,6 +66,13 @@ export function AppFrame({ menu, displayName, upsellHref, children }: Props) {
   const inside = menu.filter((item) => !item.external);
   const outside = menu.filter((item) => item.external);
   const here = inside.find(isCurrent);
+  // Reading a book chapter or a 교안 (anything under 강의 자료/…): the page's own
+  // table of contents is the only menu; its "← 강의 자료" brings the site menu back.
+  const reading = pathname.startsWith('/my/library/');
+
+  if (reading) {
+    return <div className={`${styles.app} ${styles.focus}`}><div className={styles.panel}>{children}</div></div>;
+  }
 
   return (
     <>
