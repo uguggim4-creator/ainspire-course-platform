@@ -24,7 +24,8 @@ export async function hasAccess(userId: string | null, course: Course, now = new
   return allowed(userId, course.courseId, await grantsOf(userId), now);
 }
 
-export type PartStatus = { part: Part; open: boolean; endsAt: string | null };
+/** paidAt: the Imweb payment time behind an active order grant (none for manual or group-only access). */
+export type PartStatus = { part: Part; open: boolean; endsAt: string | null; paidAt: string | null };
 
 /**
  * Every part with whether it is open now and, if so, until when (latest active
@@ -35,11 +36,12 @@ export const partStatuses = cache(async (userId: string): Promise<PartStatus[]> 
   const grants = await grantsOf(userId);
   return parts.map((part) => {
     const open = allowed(userId, part.id, grants, now);
-    const ends = grants
-      .filter((grant) => open && grant.courseId === part.id && grant.status === 'active' && Date.parse(grant.startsAt) <= now.getTime()
-        && (grant.endsAt === null || now.getTime() < Date.parse(grant.endsAt)))
-      .map((grant) => grant.endsAt);
+    const active = grants.filter((grant) => open && grant.courseId === part.id && grant.status === 'active' && Date.parse(grant.startsAt) <= now.getTime()
+      && (grant.endsAt === null || now.getTime() < Date.parse(grant.endsAt)));
+    const ends = active.map((grant) => grant.endsAt);
     const endsAt = ends.includes(null) ? null : ends.reduce<string | null>((latest, end) => (!latest || (end && end > latest) ? end : latest), null);
-    return { part, open, endsAt };
+    // Order grants start at the Imweb paymentCompleteTime (members.ts, gen5_access_starts).
+    const paid = active.filter((grant) => grant.source === 'imweb').map((grant) => grant.startsAt).sort();
+    return { part, open, endsAt, paidAt: paid[0] ?? null };
   });
 });

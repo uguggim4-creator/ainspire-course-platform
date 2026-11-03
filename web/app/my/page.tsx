@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { partStatuses } from '@/lib/access';
 import { CLASSROOM_PATH, course, isPreparing, SITE_LINKS, VIEW_DAYS } from '@/lib/catalog';
 import { latestNotices } from '@/lib/notices';
-import { latestResumable } from '@/lib/progress';
+import { allProgress, latestResumable, partWatched } from '@/lib/progress';
 import { clock } from '@/lib/video';
 import { getSession } from '@/lib/session';
 import styles from '@/components/dashboard/dashboard.module.css';
@@ -20,7 +20,8 @@ export default async function DashboardPage() {
   if (!session) redirect('/login?next=/my');
   const [statuses, notices] = await Promise.all([partStatuses(session.userId), latestNotices()]);
   const open = statuses.filter((status) => status.open && !isPreparing(status.part));
-  const recent = await latestResumable(session.userId, open.flatMap((status) => status.part.lessonIds));
+  const [recent, watched] = await Promise.all([latestResumable(session.userId, open.flatMap((status) => status.part.lessonIds)), allProgress(session.userId)]);
+  const percentOf = (part: (typeof statuses)[number]['part']) => partWatched(part.lessonIds.map((id) => course.lessons.find((lesson) => lesson.id === id)).filter((lesson): lesson is NonNullable<typeof lesson> => Boolean(lesson)), watched);
   const recentLesson = recent && course.lessons.find((lesson) => lesson.id === recent.lesson_id);
   const recentPart = recent && open.find((status) => status.part.lessonIds.includes(recent.lesson_id))?.part;
 
@@ -52,7 +53,8 @@ export default async function DashboardPage() {
             return (
               <div key={part.id} className={`${styles.part} ${shut ? styles.locked : ''}`}>
                 <strong>{shut && <InlineIcon name="lock" />}{part.name}{shut && <span className={styles.sr}> (잠김)</span>}</strong>
-                {!preparing && <span className={styles.meta}>{part.lessonIds.length}개 강의</span>}
+                {!preparing && <span className={styles.meta}>{part.lessonIds.length}개 강의{isOpen && percentOf(part) !== null && ` · ${percentOf(part)}% 수강`}</span>}
+                {isOpen && percentOf(part) !== null && <span className={styles.bar} aria-hidden="true"><span style={{ width: `${percentOf(part)}%` }} /></span>}
                 {preparing ? <span className={`${styles.pill} ${styles.soon}`}>공개 예정</span>
                   : isOpen ? <Link className={styles.pill} href={CLASSROOM_PATH}>들어가기 →</Link>
                   : <a className={styles.pill} href={SITE_LINKS.imweb} target="_blank" rel="noopener">아임웹에서 신청</a>}
@@ -80,9 +82,10 @@ export default async function DashboardPage() {
 
       <section className={`${styles.card} ${styles.span2}`} aria-labelledby="period-title">
         <h2 id="period-title">수강 기간</h2>
-        {open.length ? open.map(({ part, endsAt }) => (
+        {open.length ? open.map(({ part, endsAt, paidAt }) => (
           <p key={part.id} className={styles.period}>
             {`${part.name} · `}
+            {paidAt && `결제 ${kst(paidAt, { year: 'numeric', month: 'long', day: 'numeric' })} · `}
             {endsAt ? <><strong>{kst(endsAt, { year: 'numeric', month: 'long', day: 'numeric' })}</strong>까지 수강 가능</> : '기간 제한 없이 수강 가능'}
           </p>
         )) : <p className={styles.period}>열린 편이 없어요.</p>}

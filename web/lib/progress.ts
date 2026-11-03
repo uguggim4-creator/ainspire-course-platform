@@ -30,6 +30,26 @@ export async function lessonProgress(userId: string, lessonId: string): Promise<
   return row ?? null;
 }
 
+/** Every saved position of this member (for the part progress on 홈). */
+export async function allProgress(userId: string): Promise<Progress[]> {
+  return select(`user_id=eq.${encodeURIComponent(userId)}`);
+}
+
+/**
+ * How much of a part has been watched: each lesson counts 0..1 (95% or more = 1),
+ * lessons not watched or without a video count 0. Null when the part has no video yet.
+ */
+export function partWatched(lessons: { id: string; video?: string }[], rows: Progress[]): number | null {
+  if (!lessons.some((lesson) => lesson.video)) return null;
+  const done = lessons.reduce((sum, lesson) => {
+    const row = rows.find((item) => item.lesson_id === lesson.id);
+    if (!row || row.duration_seconds <= 0) return sum;
+    const share = row.position_seconds / row.duration_seconds;
+    return sum + (share >= FINISHED ? 1 : share);
+  }, 0);
+  return Math.round((done / lessons.length) * 100);
+}
+
 /** Most recent lesson, among `lessonIds`, that has a position to resume from. */
 export async function latestResumable(userId: string, lessonIds: string[]): Promise<Progress | null> {
   if (!lessonIds.length) return null;
