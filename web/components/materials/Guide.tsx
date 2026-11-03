@@ -86,6 +86,11 @@ function GuideBlock({ block, storageKey, files }: { block: Block; storageKey: st
   }
 }
 
+/** Blocks alone, for the local editor's preview of one section (app/edit). */
+export function GuideBlocks({ blocks, lessonId, files }: { blocks: Block[]; lessonId: string; files: string }) {
+  return blocks.map((block, at) => <GuideBlock key={at} block={block} storageKey={`gen5:check:${lessonId}:guide`} files={files} />);
+}
+
 /** 2강 영상 기본편: one 회's guide as a single reading section. */
 export function GuideView({ guide, where, lessonId, files = BOOK_IMAGES_PATH }: { guide: Guide; where: string; lessonId: string; files?: string }) {
   const [lead, ...rest] = guide.blocks;

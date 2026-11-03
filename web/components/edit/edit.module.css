@@ -1,0 +1,40 @@
+/* Local guide editor (app/edit). */
+.page { max-width: 880px; margin: 0 auto; padding: 16px; display: grid; gap: 12px; }
+.top { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+.top a { color: var(--muted); }
+
+.block { border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 16px 14px; background: var(--card); }
+.block[data-open] { border-color: var(--warn); }
+
+.bar { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.grow { flex: 1; }
+.label { font-weight: 600; }
+.anchor { color: var(--muted); font-size: 12px; }
+
+.bar button, .notes button {
+  font: inherit; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line);
+  background: transparent; color: var(--ink); cursor: pointer;
+}
+.bar button:disabled { opacity: .5; cursor: default; }
+.bar .primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+.editor { display: grid; gap: 8px; margin-top: 8px; }
+.editor textarea {
+  width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: var(--r-sm);
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+  font: 13px/1.6 ui-monospace, Consolas, monospace; resize: vertical;
+}
+.errors { margin: 0; padding: 8px 12px 8px 28px; border-radius: var(--r-sm); background: var(--accent-bg); color: var(--danger); font-size: 13px; }
+
+.notes { display: grid; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 14px; }
+.note { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: start; }
+.note[data-done] span { color: var(--muted); text-decoration: line-through; }
+.note time { color: var(--muted); font-size: 12px; }
+.notes input:not([type]) {
+  flex: 1; font: inherit; padding: 6px 10px; border-radius: var(--r-sm);
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+}
+
+.list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.list a { display: flex; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); }
+.count { margin-left: auto; color: var(--warn); font-size: 13px; }

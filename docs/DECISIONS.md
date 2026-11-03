@@ -101,3 +101,12 @@
 - app/manifest.ts(이름 AInspire 5기 강의실, 시작 /my, standalone), 아이콘 public/icon-192·512·maskable, app/icon.png, app/apple-icon.png, iPhone appleWebApp. 아이콘은 AInspire 로고 심볼(명찰 assets/logo_white.svg의 마크 모양 + logo_color 색)을 흰 바탕에, 파비콘은 심볼만 투명 바탕.
 - public/sw.js는 아무것도 저장하지 않는 최소 서비스 워커(설치 버튼용). 페이지·파일은 항상 서버에서 받아 수강 확인이 그대로 적용된다.
 - 앱스토어 앱이 아니라 홈 화면 설치 방식. 안드로이드 크롬·삼성 인터넷 "앱 설치", 아이폰 사파리·크롬 "홈 화면에 추가", PC 크롬·엣지 설치 버튼.
+
+## D-2026-11-03f 교안 원본을 저장소로, 로컬 편집 화면
+
+- 2강·3강 교안 원본을 `web/content/guides/basic`, `web/content/guides/ai`로 옮겼다(전에는 저장소 밖 `영상기본편/실제교안`, `AI영상편집/실제교안`). 모든 수정이 git 커밋으로 남는다.
+- 제목마다 고정 이름 `## 준비 {#s1}`. 목차 링크와 피드백이 이 이름에 붙어서, 제목을 넣거나 순서를 바꿔도 밀리지 않는다. 처음 이름은 그때 순서 번호(s1…) 그대로라 기존 링크도 같다. 새 제목은 아직 쓰지 않은 이름을 붙인다.
+- `checkGuide`(lib/guide.ts): 제목 이름 누락·중복, 닫히지 않은 코드 블록, 표 칸 수, 사진·영상 줄 형식. `npm run build` 전에(prebuild) 변환 스크립트가 검사하고 하나라도 걸리면 빌드가 멈춰 배포되지 않는다.
+- 편집 화면 `/edit`(로컬 전용, `CONTENT_EDIT=1` + 개발 서버에서만. 운영 빌드에서는 404). 구역별 수정·전체 수정·피드백. 저장하면 md 저장 → 검사 → lib/basic-guides.ts 다시 만들기 → 그 파일만 git 커밋. 연 뒤에 같은 구역이 다른 곳에서 바뀌었으면 저장을 거절한다. 열린 피드백이 달린 구역을 지우면 확인을 받는다.
+- 피드백은 `web/content/feedback/<회 id>.json`(구역 이름 + 그 구역 첫 줄 + 내용 + 완료). 구역이 사라지면 다른 곳에 붙지 않고 "위치 사라짐"에 모인다.
+- 1강(lib/lesson-content.ts·lesson-examples.ts)과 교재(JSON)는 이번 범위 밖.

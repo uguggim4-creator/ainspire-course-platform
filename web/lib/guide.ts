@@ -9,6 +9,9 @@
  * `> 그림:` lines mark pictures still to be made and are not shown.
  * ``` fences hold text to copy as is: an instruction for the AI or a command
  * (3강 AI 영상 편집); the word after the opening fence is the label.
+ * Every ## / ### heading ends in a fixed name, `## 준비 {#s1}`: the TOC link and
+ * the feedback left on that section hang on it, so adding a heading never
+ * moves them (2026-11-03). checkGuide() refuses a guide that breaks a rule.
  */
 export type Item = { text: string; sub: string[] };
 export type Block =
@@ -26,13 +29,14 @@ export type Block =
 export type Guide = { title: string; blocks: Block[] };
 
 const CALLS = { '✅': 'ok', '⚠': 'warn', '💡': 'tip' } as const;
+const HEADING_ID = /\s*\{#([a-z0-9-]+)\}$/;
+const MEDIA_LINE = /^> (도식: [\w-]+|사진: [\w-]+|영상(\(소리\))?: [\w-]+) \| .+$|^> 그림:/;
 const cells = (line: string) => line.trim().replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim());
 
 export function parseGuide(markdown: string): Guide {
   const lines = markdown.split('\n');
   const blocks: Block[] = [];
   let title = '';
-  let heads = 0;
 
   for (let at = 0; at < lines.length; at++) {
     const line = lines[at];
@@ -50,7 +54,10 @@ export function parseGuide(markdown: string): Guide {
     const heading = line.match(/^(#{1,3}) (.+)$/);
     if (heading) {
       if (heading[1] === '#') title = heading[2];
-      else blocks.push({ t: heading[1] === '##' ? 'h2' : 'h3', text: heading[2], id: `s${++heads}` });
+      else {
+        const named = heading[2].match(HEADING_ID);
+        blocks.push({ t: heading[1] === '##' ? 'h2' : 'h3', text: named ? heading[2].slice(0, named.index).trimEnd() : heading[2], id: named?.[1] ?? '' });
+      }
       continue;
     }
 
@@ -107,6 +114,70 @@ export function parseGuide(markdown: string): Guide {
 
   return { title, blocks };
 }
+
+/**
+ * What would break the page or move feedback, with line numbers. The build
+ * (scripts/build-basic-guides.mjs) and the local editor refuse a guide with any.
+ */
+export function checkGuide(markdown: string): string[] {
+  const lines = markdown.replace(/\r\n/g, '\n').split('\n');
+  const errors: string[] = [];
+  const ids = new Map<string, number>();
+  let title = false;
+  for (let at = 0; at < lines.length; at++) {
+    const line = lines[at];
+    const where = `${at + 1}줄`;
+    if (line.startsWith('```')) {
+      const open = at;
+      for (at++; at < lines.length && !lines[at].startsWith('```'); at++);
+      if (at >= lines.length) errors.push(`${open + 1}줄: 코드 블록이 닫히지 않음`);
+      continue;
+    }
+    if (/^# .+/.test(line)) title = true;
+    const heading = line.match(/^(##|###) (.+)$/);
+    if (heading) {
+      const named = heading[2].match(HEADING_ID);
+      if (!named) errors.push(`${where}: 제목에 {#이름} 없음`);
+      else if (ids.has(named[1])) errors.push(`${where}: {#${named[1]}} 이름 중복 (${ids.get(named[1])}줄)`);
+      else ids.set(named[1], at + 1);
+    } else if (/^#{2,}/.test(line)) errors.push(`${where}: 제목은 ## 또는 ###`);
+    if (line.startsWith('> ') && !MEDIA_LINE.test(line)) errors.push(`${where}: 사진·영상 줄 형식 오류`);
+    if (line.startsWith('|')) {
+      const width = cells(line).length;
+      for (at++; at < lines.length && lines[at].startsWith('|'); at++) {
+        if (cells(lines[at]).length !== width) errors.push(`${at + 1}줄: 표 칸 수가 첫 줄과 다름`);
+      }
+      at--;
+    }
+  }
+  if (!title) errors.push('# 제목 줄 없음');
+  return errors;
+}
+
+/**
+ * The guide cut at each ## / ### heading, for editing one section at a time.
+ * 'top' is the title and lines before the first heading. Joining the texts
+ * with a line break gives the guide back exactly.
+ */
+export function splitSections(markdown: string): { id: string; text: string }[] {
+  const lines = markdown.replace(/\r\n/g, '\n').split('\n');
+  const sections = [{ id: 'top', start: 0 }];
+  let fence = false;
+  lines.forEach((line, at) => {
+    if (line.startsWith('```')) fence = !fence;
+    const named = !fence && /^(##|###) /.test(line) ? line.match(HEADING_ID) : null;
+    if (named) sections.push({ id: named[1], start: at });
+  });
+  return sections.map((section, n) => ({ id: section.id, text: lines.slice(section.start, sections[n + 1]?.start ?? lines.length).join('\n') }));
+}
+
+/** Fixed section names in a guide, in order. */
+export const headingIds = (markdown: string) =>
+  parseGuide(markdown).blocks.flatMap((block) => (block.t === 'h2' || block.t === 'h3' ? [block.id] : []));
+
+/** Media names a guide uses (`> 사진: id`, `> 영상: id`). */
+export const mediaIds = (markdown: string) =>
+  parseGuide(markdown).blocks.flatMap((block) => (block.t === 'shot' || block.t === 'video' ? [block.src] : []));
 
 /** The guide's first line (one-line summary under the title), for the panel next to the video. */
 export function guideSummary(guide: Guide): string[] {
