@@ -88,10 +88,10 @@ export function AppFrame({ menu, displayName, email, upsellHref, children }: Pro
           <div className={styles.menu}>{outside.map(link)}</div>
           <div className={styles.sideFoot}>
             {upsellHref && (
-              <div className={styles.upsell}>
-                <strong>강의 신청</strong>
-                <a className={`${styles.pill} ${styles.primary}`} href={upsellHref} target="_blank" rel="noopener">아임웹에서 신청</a>
-              </div>
+              // One violet pill, no box or heading (user 2026-11-03); payment happens on Imweb in a new tab.
+              <a className={`${styles.pill} ${styles.primary} ${styles.upsell}`} href={upsellHref} target="_blank" rel="noopener">
+                강의 신청 <span aria-hidden="true">↗</span><span className={styles.sr}> (아임웹, 새 창)</span>
+              </a>
             )}
             <p className={styles.group}>내 계정</p>
             <div className={styles.account}>
