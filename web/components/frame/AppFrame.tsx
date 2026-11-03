@@ -89,7 +89,7 @@ export function AppFrame({ menu, displayName, email, upsellHref, children }: Pro
           <div className={styles.sideFoot}>
             {upsellHref && (
               <div className={styles.upsell}>
-                <strong>다른 편 신청</strong>
+                <strong>강의 신청</strong>
                 <a className={`${styles.pill} ${styles.primary}`} href={upsellHref} target="_blank" rel="noopener">아임웹에서 신청</a>
               </div>
             )}
@@ -127,7 +127,7 @@ export function AppFrame({ menu, displayName, email, upsellHref, children }: Pro
               {[...inside.slice(4), ...outside].map((item) => (
                 <Link key={item.href} className={styles.pill} href={item.href} onClick={() => setMoreOpen(false)} {...external(item)}>{item.long}</Link>
               ))}
-              {upsellHref && <a className={`${styles.pill} ${styles.primary}`} href={upsellHref} target="_blank" rel="noopener">다른 편 신청하기</a>}
+              {upsellHref && <a className={`${styles.pill} ${styles.primary}`} href={upsellHref} target="_blank" rel="noopener">강의 신청</a>}
               <ThemeToggle className={styles.pill} />
               <form action={logout}><button type="submit" className={styles.pill}>로그아웃</button></form>
               <button type="button" className={styles.pill} autoFocus onClick={() => setMoreOpen(false)}>닫기</button>

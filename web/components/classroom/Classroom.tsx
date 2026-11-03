@@ -62,12 +62,6 @@ export function Classroom({ courseSlug, cohort, parts, currentId, content, video
   return (
     <div className={`${styles.root} ${listOpen ? styles.listOpen : ''}`}>
       <section className={styles.center}>
-        <div className={styles.card}>
-          <span className={styles.eyebrow}>{part.name} · {label(lesson)}</span>
-          <h1>{short(lesson.title)}</h1>
-          {lesson.question && <p className={styles.q}>{lesson.question}</p>}
-        </div>
-
         <div className={styles.stage}>
           <div className={styles.watch}>
             {videoEmbed && resumeAt && <p className={styles.resume}>지난 시청 : {clock(resumeAt)}</p>}
@@ -89,8 +83,11 @@ export function Classroom({ courseSlug, cohort, parts, currentId, content, video
 
           {/* 영상 보면서: each material as three summary lines; 크게 보기 opens the reading page. */}
           <aside id="materials" className={styles.mats} aria-label="이 강의 자료">
-            <header>
-              <span className={styles.eyebrow}>이 강의 자료 {guide ? 1 : materials.length}</span>
+            {/* The lesson's name sits here, small, instead of a title card above the video (user 2026-11-03). */}
+            <header className={styles.matsHead}>
+              <span className={styles.eyebrow}>{part.name} · {label(lesson)}</span>
+              <h1>{short(lesson.title)}</h1>
+              {lesson.question && <p className={styles.q}>{lesson.question}</p>}
             </header>
             {guide && (
               <details className={styles.mat} open>

@@ -29,6 +29,9 @@
 @container (min-width: 760px) { .stage { grid-template-columns: minmax(0, 1fr) 300px; } }
 .mats { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
 .mats header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+.mats .matsHead { display: block; padding: 2px 2px 12px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+.matsHead h1 { margin: 2px 0 2px; font-size: 18px; font-weight: 700; line-height: 1.35; letter-spacing: -.01em; }
+.matsHead .q { font-size: 13px; }
 .big { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; }
 .big:hover { border-color: var(--accent); }
 .mat { border-top: 1px solid var(--line); padding: 12px 0 2px; }
