@@ -57,13 +57,13 @@ export function Classroom({ courseSlug, cohort, parts, currentId, content, video
   const guide = content?.guide;
   const step = (entry: typeof prev, word: 'prev' | 'next') => entry
     ? <Link className={styles.pill} href={href(entry.lesson.id)}><span>{word === 'prev' && '← '}{entry.part.name} {label(entry.lesson)} · {short(entry.lesson.title)}{word === 'next' && ' →'}</span></Link>
-    : <span className={`${styles.pill} ${styles.disabled}`}><span>{word === 'prev' ? '← 이전 강의 없음' : '다음 강의 없음 →'}</span></span>;
+    : <span />;
 
   return (
     <div className={`${styles.root} ${listOpen ? styles.listOpen : ''}`}>
       <section className={styles.center}>
         <div className={styles.card}>
-          <span className={styles.eyebrow}>{part.name} · {label(lesson)} · {cohort}</span>
+          <span className={styles.eyebrow}>{part.name} · {label(lesson)}</span>
           <h1>{short(lesson.title)}</h1>
           {lesson.question && <p className={styles.q}>{lesson.question}</p>}
         </div>

@@ -14,7 +14,7 @@ import styles from './materials.module.css';
 type Props = {
   tocLabel: string;
   back: { href: string; label: string };
-  /** What the counter counts, e.g. '절' (links marked data-step). */
+  /** What the counter counts, e.g. '단계' (links marked data-step); '' shows just 3/9. */
   unit: string;
   /** Book chapters: remember the place on this device for 이어 읽기. */
   resumeLabel?: string;
@@ -47,7 +47,7 @@ export function ReadingNav({ tocLabel, back, unit, resumeLabel }: Props) {
       const step = steps.filter((item) => links.indexOf(item) <= index).length;
       setCount(step ? `${step}/${steps.length}${unit}` : '');
       if (resumeLabel && link.dataset.step !== undefined) {
-        try { localStorage.setItem(LAST_READ_KEY, JSON.stringify({ href: `${pathname}#${id}`, label: `${resumeLabel} ${step}${unit} · ${link.textContent ?? ''}` })); } catch { /* not saved */ }
+        try { localStorage.setItem(LAST_READ_KEY, JSON.stringify({ href: `${pathname}#${id}`, label: `${resumeLabel} · ${link.textContent ?? ''}` })); } catch { /* not saved */ }
       }
       // Phone chip row scrolls sideways; on wide screens the column scrolls vertically.
       const row = toc.scrollWidth > toc.clientWidth;

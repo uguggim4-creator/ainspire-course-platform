@@ -47,7 +47,7 @@ export default async function BasicGuidePage({ params }: Props) {
 
       <article className={styles.article}>
         <div className={styles.tools}><TextSize /></div>
-        <GuideView guide={guide} where={`2강 영상 기본편 · ${lessonLabel(lesson)}`} lessonId={lessonId} files="/basic/files" />
+        <GuideView guide={guide} where="2강 영상 기본편" lessonId={lessonId} files="/basic/files" />
         <div className={styles.foot}>
           {prev ? <Link className={styles.pill} href={basicPath(prev.id)}>← {lessonLabel(prev)}</Link> : <span />}
           {next && <Link className={`${styles.pill} ${styles.primary}`} href={basicPath(next.id)}>{lessonLabel(next)} →</Link>}

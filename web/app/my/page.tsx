@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { partStatuses } from '@/lib/access';
-import { CLASSROOM_PATH, course, isPreparing, LIBRARY_PATH, SITE_LINKS, VIEW_DAYS } from '@/lib/catalog';
+import { CLASSROOM_PATH, course, isPreparing, SITE_LINKS, VIEW_DAYS } from '@/lib/catalog';
 import { latestNotices } from '@/lib/notices';
 import { latestResumable } from '@/lib/progress';
 import { clock } from '@/lib/video';
@@ -23,19 +23,12 @@ export default async function DashboardPage() {
   const recent = await latestResumable(session.userId, open.flatMap((status) => status.part.lessonIds));
   const recentLesson = recent && course.lessons.find((lesson) => lesson.id === recent.lesson_id);
   const recentPart = recent && open.find((status) => status.part.lessonIds.includes(recent.lesson_id))?.part;
-  const shortcuts = [
-    open.length > 0 && { href: LIBRARY_PATH, label: '강의 자료' },
-    SITE_LINKS.faq && { href: SITE_LINKS.faq, label: 'FAQ', external: true },
-    SITE_LINKS.ask && { href: SITE_LINKS.ask, label: '질문하기', external: true },
-    SITE_LINKS.openChat && { href: SITE_LINKS.openChat, label: '오픈채팅방', external: true },
-    { href: SITE_LINKS.imweb, label: 'AInspire 홈', external: true },
-  ].filter((item): item is { href: string; label: string; external?: boolean } => Boolean(item));
 
   return (
     <div className={styles.dash}>
       <section className={`${styles.card} ${styles.span2}`} aria-labelledby="hello">
         <h1 id="hello" className={styles.title}>{session.displayName}님, 반가워요</h1>
-        <p className={styles.muted}>{open.length ? '오늘도 한 강씩 함께 가요.' : '아직 열린 편이 없어요. 아임웹에서 결제하면 바로 열려요.'}</p>
+        {!open.length && <p className={styles.muted}>아직 열린 편이 없어요. 아임웹에서 결제하면 바로 열려요.</p>}
       </section>
 
       {recent && recentLesson && (
@@ -59,7 +52,7 @@ export default async function DashboardPage() {
             return (
               <div key={part.id} className={`${styles.part} ${shut ? styles.locked : ''}`}>
                 <strong>{shut && <InlineIcon name="lock" />}{part.name}{shut && <span className={styles.sr}> (잠김)</span>}</strong>
-                <span className={styles.meta}>{preparing ? '준비 중' : `${part.lessonIds.length}개 강의`}</span>
+                {!preparing && <span className={styles.meta}>{part.lessonIds.length}개 강의</span>}
                 {preparing ? <span className={`${styles.pill} ${styles.soon}`}>공개 예정</span>
                   : isOpen ? <Link className={styles.pill} href={CLASSROOM_PATH}>들어가기 →</Link>
                   : <a className={styles.pill} href={SITE_LINKS.imweb} target="_blank" rel="noopener">아임웹에서 신청</a>}
@@ -69,9 +62,10 @@ export default async function DashboardPage() {
         </div>
       </section>
 
-      <section className={styles.card} aria-labelledby="notice-title">
+      {notices.length > 0 && (
+      <section className={`${styles.card} ${styles.span2}`} aria-labelledby="notice-title">
         <h2 id="notice-title">공지</h2>
-        {notices.length ? (
+        {(
           <ul className={styles.notices}>
             {notices.map((notice) => (
               <li key={notice.id}>
@@ -80,17 +74,9 @@ export default async function DashboardPage() {
               </li>
             ))}
           </ul>
-        ) : <p className={styles.muted}>아직 공지가 없어요.</p>}
+        )}
       </section>
-
-      <section className={styles.card} aria-labelledby="links-title">
-        <h2 id="links-title">바로가기</h2>
-        <div className={styles.links}>
-          {shortcuts.map((item) => item.external
-            ? <a key={item.href} className={styles.pill} href={item.href} target="_blank" rel="noopener">{item.label}<span className={styles.sr}> (새 창)</span></a>
-            : <Link key={item.href} className={styles.pill} href={item.href}>{item.label}</Link>)}
-        </div>
-      </section>
+      )}
 
       <section className={`${styles.card} ${styles.span2}`} aria-labelledby="period-title">
         <h2 id="period-title">수강 기간</h2>

@@ -82,7 +82,7 @@ export function GuideView({ guide, where, lessonId, files = BOOK_IMAGES_PATH }: 
   return (
     <section className={styles.section} aria-labelledby="guide">
       <header className={styles.head}>
-        <span className={styles.eyebrow}>{where} · 교안</span>
+        <span className={styles.eyebrow}>{where}</span>
         <h1 id="guide" className={styles.title}>{guide.title}</h1>
         {lead?.t === 'p' && <p className={styles.lead}>{inline(lead.text)}</p>}
       </header>

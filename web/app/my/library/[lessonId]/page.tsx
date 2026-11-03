@@ -84,7 +84,7 @@ export default async function MaterialPage({ params }: Props) {
 
       <article className={styles.article}>
         <div className={styles.tools}><TextSize /></div>
-        {guide && <GuideView guide={guide} where={where} lessonId={lessonId} />}
+        {guide && <GuideView guide={guide} where={part.part.name} lessonId={lessonId} />}
         {materials.map((material, index) => (
           <MaterialSection key={material.id} material={material} where={where} first={index === 0} lessonId={lessonId} />
         ))}

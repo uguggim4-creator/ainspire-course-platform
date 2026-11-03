@@ -40,12 +40,12 @@ export const course: Course = {
     { id: 'l9', title: '9강. 작가가 되는 법', question: '100장 중 1장을 고르는 기준은 무엇인가?' },
     { id: 'sp', title: '특강. 돈이 되는 기획', question: '이 기획력을 어떻게 일로 바꾸나?' },
     // 2강 영상 기본편 — 영문 Premiere 용어·자료 중심으로 다시 짠 6회(사용자 지시 2026-10-31, 영상기본편/실제교안).
-    { id: 'b1', title: '01회. Project · Timeline · Cut', question: 'New Project · Import · Q · W · Ripple Delete' },
-    { id: 'b2', title: '02회. Image · Text', question: 'Insert · Fill frame · Duration · Type Tool · Properties' },
-    { id: 'b3', title: '03회. Keyframe · Color · Audio · Export', question: 'Scale Keyframe · Temperature · Add Edit · Level · Export' },
-    { id: 'b4', title: '04회. 좋은 편집', question: 'Hook · 컷 길이 · 박자 · 순서 · 빼기' },
-    { id: 'b5', title: '05회. 화면 디자인', question: 'Safe Margins · 위치 · 크기 · Stroke · 무료 글꼴' },
-    { id: 'b6', title: '06회. Premiere AI', question: 'Transcribe · Captions · Enhance Speech · Remix · Auto Reframe' },
+    { id: 'b1', title: '1회. Project · Timeline · Cut', question: 'New Project · Import · Q · W · Ripple Delete' },
+    { id: 'b2', title: '2회. Image · Text', question: 'Insert · Fill frame · Duration · Type Tool · Properties' },
+    { id: 'b3', title: '3회. Keyframe · Color · Audio · Export', question: 'Scale Keyframe · Temperature · Add Edit · Level · Export' },
+    { id: 'b4', title: '4회. 좋은 편집', question: 'Hook · 컷 길이 · 박자 · 순서 · 빼기' },
+    { id: 'b5', title: '5회. 화면 디자인', question: 'Safe Margins · 위치 · 크기 · Stroke · 무료 글꼴' },
+    { id: 'b6', title: '6회. Premiere AI', question: 'Transcribe · Captions · Enhance Speech · Remix · Auto Reframe' },
     { id: 'bc', title: '부록. 단축키 · 용어', question: '키 · 메뉴 경로 · 용어 · 키가 안 먹을 때' },
   ],
 };

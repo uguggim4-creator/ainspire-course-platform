@@ -18,12 +18,11 @@ import styles from '@/components/materials/materials.module.css';
 type Props = { params: Promise<{ chapter: string }> };
 
 const chapterNumber = (value: string) => (/^\d{1,2}$/.test(value) ? Number(value) : NaN);
-const pad = (number: number) => String(number).padStart(2, '0');
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const number = chapterNumber((await params).chapter);
   const chapter = Number.isNaN(number) ? null : await loadChapter(number);
-  return { title: chapter ? `${pad(number)}장 ${chapter.title} · 교재` : '교재' };
+  return { title: chapter ? `${number}장 ${chapter.title} · 교재` : '교재' };
 }
 
 /**
@@ -48,16 +47,13 @@ export default async function BookChapterPage({ params }: Props) {
   // 강별 자료 of 기획편, listed under the chapters in the left table of contents.
   const lessonMaterials = course.lessons.filter((lesson) => (getLessonContent(course.courseId, lesson.id)?.materials.length ?? 0) > 0);
   const terms = new Map((chapter.glossary ?? []).map((term) => [term.id, term]));
-  // About 500 Korean characters a minute (readability round 2).
-  const text = chapter.sections.flatMap((section) => [section.lead, ...section.paragraphs, section.key ?? '', section.example?.text ?? '', ...(section.details?.paragraphs ?? [])]);
-  const minutes = Math.max(1, Math.round(text.join('').replace(/\s/g, '').length / 500));
 
   return (
     <div className={`${styles.read} ${readingFont.variable}`}>
       <nav className={styles.toc} aria-label="교재 목차">
-        <ReadingNav tocLabel="교재 목차" back={{ href: LIBRARY_PATH, label: '← 강의 자료' }} unit="절" resumeLabel={`${pad(number)}장`} />
+        <ReadingNav tocLabel="교재 목차" back={{ href: LIBRARY_PATH, label: '← 강의 자료' }} unit="" resumeLabel={`${number}장`} />
         <div className={styles.tocGroup}>
-          <span className={styles.tocLabel}>{pad(number)}장 · 이 장의 절</span>
+          <span className={styles.tocLabel}>{number}장</span>
           {chapter.sections.map((section) => <a key={section.id} href={`#${section.id}`} data-step>{section.title}</a>)}
           {chapter.exercise && <a href="#exercise">실습 · {chapter.exercise.title}</a>}
         </div>
@@ -65,7 +61,7 @@ export default async function BookChapterPage({ params }: Props) {
           <summary className={styles.tocLabel}>다른 장 보기</summary>
           {chapters.map((item) => (
             <Link key={item.number} href={bookChapterPath(item.number)} aria-current={item.number === number ? 'page' : undefined}>
-              {pad(item.number)} {item.title}
+              {item.number}장 {item.title}
             </Link>
           ))}
         </details>
@@ -80,10 +76,9 @@ export default async function BookChapterPage({ params }: Props) {
       <article className={styles.article}>
         <div className={styles.tools}><TextSize /></div>
         <header className={styles.head}>
-          <span className={styles.eyebrow}>1강 기획편 · 교재 {pad(number)}장{part ? ` · ${part}` : ''}</span>
+          <span className={styles.eyebrow}>{part ?? '1강 기획편'}</span>
           <h1 className={styles.title}>{chapter.title}</h1>
           <p className={styles.lead}>{chapter.intro}</p>
-          <p className={styles.meta}>약 {minutes}분 · 절 {chapter.sections.length}개{chapter.exercise ? ' · 실습 1개' : ''}</p>
           {chapter.outcome && <p className={styles.outcome}><b>이 장을 마치면</b>{chapter.outcome}</p>}
         </header>
 
@@ -127,7 +122,7 @@ export default async function BookChapterPage({ params }: Props) {
 
         {(chapter.glossary?.length ?? 0) > 0 && (
           <details className={styles.more}>
-            <summary>이 장의 용어 {chapter.glossary!.length}개</summary>
+            <summary>용어 {chapter.glossary!.length}개</summary>
             <dl className={styles.glossary}>
               {chapter.glossary!.map((term) => (
                 <div key={term.id} id={`term-${term.id}`}><dt>{term.term}</dt><dd>{term.definition}{term.caution && <small>주의: {term.caution}</small>}</dd></div>
@@ -145,8 +140,8 @@ export default async function BookChapterPage({ params }: Props) {
 
         {chapter.bridge && <p className={styles.bridge}>{chapter.bridge}</p>}
         <div className={styles.foot}>
-          {prev ? <Link className={styles.pill} href={bookChapterPath(prev.number)}>← {pad(prev.number)}장</Link> : <span />}
-          {next && <Link className={`${styles.pill} ${styles.primary}`} href={bookChapterPath(next.number)}>{pad(next.number)}장 {next.title} →</Link>}
+          {prev ? <Link className={styles.pill} href={bookChapterPath(prev.number)}>← {prev.number}장</Link> : <span />}
+          {next && <Link className={`${styles.pill} ${styles.primary}`} href={bookChapterPath(next.number)}>{next.number}장 {next.title} →</Link>}
         </div>
       </article>
     </div>
