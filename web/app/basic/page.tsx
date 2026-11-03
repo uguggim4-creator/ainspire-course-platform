@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { basicPath, course } from '@/lib/catalog';
 import styles from '@/components/dashboard/dashboard.module.css';
 
-export const metadata: Metadata = { title: '영상 기본편', robots: { index: false } };
+export const metadata: Metadata = { title: '기본 영상 편집', robots: { index: false } };
 
 // The course in four stages: what each stage leaves the learner able to do.
 const STAGES = [
@@ -19,7 +19,7 @@ export default function BasicIndexPage() {
   return (
     <div className={styles.dash} style={{ padding: '16px', maxWidth: 880, margin: '0 auto' }}>
       <section className={`${styles.card} ${styles.span2}`}>
-        <h1 className={styles.title}>2강 영상 기본편</h1>
+        <h1 className={styles.title}>2강 기본 영상 편집</h1>
         <p className={styles.muted}>Premiere Pro로 15초 세로 쇼츠 만들기. 4단계, 6회.</p>
         <figure style={{ margin: '14px 0 0' }}>
           <video src="/basic/files/basic/v4-after.mp4#t=0.5" controls playsInline preload="metadata"

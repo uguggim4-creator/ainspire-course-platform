@@ -16,6 +16,12 @@ export const metadata: Metadata = { title: '강의 자료' };
  * 영상 기본편 교안). The card opens the first page; chapters and 회 are in the
  * reading page's left table of contents. Locked parts get no link.
  */
+/** Card text for the parts read as 회 guides (2강, 3강). */
+const GUIDE_CARDS: Record<string, Pick<LibraryPart, 'title' | 'tone' | 'points'>> = {
+  'gen5-basic': { title: 'Premiere Pro 15초 세로 쇼츠', tone: 'teal', points: ['편집 기술 → 좋은 편집', '화면 디자인 → AI'] },
+  'gen5-part3': { title: 'AI에게 편집 맡기기', tone: 'amber', points: ['Premiere MCP · FFmpeg', 'ArtCraft MCP · CapCut'] },
+};
+
 export default async function LibraryPage({ searchParams }: { searchParams: Promise<{ part?: string }> }) {
   const { part: only } = await searchParams;
   const session = await getSession();
@@ -35,13 +41,13 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         points: [book.subtitle, `교재 ${book.chapters.length}장 · 강별 자료`], total: book.chapters.length,
       }];
     }
-    if (guides.length) {
-      const rounds = guides.filter((item) => item.id !== 'bc').length;
+    const card = GUIDE_CARDS[part.id];
+    if (guides.length && card) {
+      const rounds = guides.filter((item) => !item.id.endsWith('c')).length;
       return [{
         id: part.id, name: part.name, open, kind: `교안 · ${rounds}회${guides.length > rounds ? ' + 부록' : ''}`,
-        title: 'Premiere Pro 15초 세로 쇼츠', subtitle: '편집 기술 → 좋은 편집 → 화면 디자인 → AI',
-        href: open ? materialPath(guides[0].id) : undefined, resume: false, tone: 'teal',
-        points: ['편집 기술 → 좋은 편집', '화면 디자인 → AI'],
+        ...card, subtitle: card.points.join(' → '),
+        href: open ? materialPath(guides[0].id) : undefined, resume: false,
       }];
     }
     return [];

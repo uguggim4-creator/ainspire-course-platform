@@ -39,7 +39,7 @@ export const course: Course = {
     { id: 'l8', title: '8강. 몽타주와 편집', question: '컷과 컷 사이에서 의미는 어떻게 생기나?' },
     { id: 'l9', title: '9강. 작가가 되는 법', question: '100장 중 1장을 고르는 기준은 무엇인가?' },
     { id: 'sp', title: '특강. 돈이 되는 기획', question: '이 기획력을 어떻게 일로 바꾸나?' },
-    // 2강 영상 기본편 — 영문 Premiere 용어·자료 중심으로 다시 짠 6회(사용자 지시 2026-10-31, 영상기본편/실제교안).
+    // 2강 기본 영상 편집 — 영문 Premiere 용어·자료 중심으로 다시 짠 6회(사용자 지시 2026-10-31, 영상기본편/실제교안).
     { id: 'b1', title: '1회. Project · Timeline · Cut', question: 'New Project · Import · Q · W · Ripple Delete' },
     { id: 'b2', title: '2회. Image · Text', question: 'Insert · Fill frame · Duration · Type Tool · Properties' },
     { id: 'b3', title: '3회. Keyframe · Color · Audio · Export', question: 'Scale Keyframe · Temperature · Add Edit · Level · Export' },
@@ -47,6 +47,12 @@ export const course: Course = {
     { id: 'b5', title: '5회. 화면 디자인', question: 'Safe Margins · 위치 · 크기 · Stroke · 무료 글꼴' },
     { id: 'b6', title: '6회. Premiere AI', question: 'Transcribe · Captions · Enhance Speech · Remix · Auto Reframe' },
     { id: 'bc', title: '부록. 단축키 · 용어', question: '키 · 메뉴 경로 · 용어 · 키가 안 먹을 때' },
+    // 3강 AI 영상 편집 — AI Agent에게 편집을 맡기는 법(사용자 지시 2026-11-03, AI영상편집/실제교안).
+    { id: 'a1', title: '1회. AI Agent · 지시', question: '도구 고르기 · 폴더 · 지시문 · 확인' },
+    { id: 'a2', title: '2회. Premiere MCP', question: 'MCP Bridge · 템플릿 교체 · 상태 기록' },
+    { id: 'a3', title: '3회. FFmpeg', question: '규격 · 세로 변환 · 이어 붙이기 · ffprobe' },
+    { id: 'a4', title: '4회. ArtCraft MCP', question: 'FilmCraft · Sequence · Fill frame · Export' },
+    { id: 'a5', title: '5회. CapCut', question: 'draft · capcut-cli · 자막 · lint' },
   ],
 };
 
@@ -65,8 +71,10 @@ export const parts: Part[] = [
   // 아임웹 그룹 "5기 강의 수강생" (2026-10-29 생성).
   { id: course.courseId, name: '1강 기획편', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'sp'] },
   // 당분간 기획편과 같은 그룹으로 연다(사용자 결정 2026-10-30 "일단 다 열어봐"). 전용 그룹이 생기면 바꾼다.
-  { id: 'gen5-basic', name: '2강 영상 기본편', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'bc'] },
-  ...[3, 4, 5, 6, 7, 8, 9].map((n) => ({ id: `gen5-part${n}`, name: `${n}강`, imwebGroups: [], lessonIds: [] })),
+  { id: 'gen5-basic', name: '2강 기본 영상 편집', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'bc'] },
+  // 3강도 같은 5기 그룹으로 연다(2강과 같은 결정). /basic처럼 공개하지는 않는다.
+  { id: 'gen5-part3', name: '3강 AI 영상 편집', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['a1', 'a2', 'a3', 'a4', 'a5'] },
+  ...[4, 5, 6, 7, 8, 9].map((n) => ({ id: `gen5-part${n}`, name: `${n}강`, imwebGroups: [], lessonIds: [] })),
   { id: 'gen5-secret', name: '시크릿강의', imwebGroups: [], lessonIds: [] },
 ];
 

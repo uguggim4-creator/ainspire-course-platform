@@ -191,6 +191,10 @@
 .bullets li { margin: 4px 0; }
 .steps .bullets li { display: list-item; counter-increment: none; }
 .steps .bullets li::before { content: none; }
+.code { margin: 10px 0 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); overflow: hidden; }
+.code figcaption { padding: 8px 14px; font-size: .8em; font-weight: 700; color: var(--muted); border-bottom: 1px solid var(--line); }
+.code pre { margin: 0; padding: 12px 14px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font: 13px/1.7 Consolas, 'Cascadia Code', var(--font-paperlogy), 'Pretendard', 'Malgun Gothic', monospace; color: var(--ink); }
+.code code { font: inherit; }
 .call { margin: 10px 0 16px; padding: 12px 16px; border-radius: 12px; font-size: .94em; line-height: 1.7; border: 1px solid var(--line); background: var(--surface); }
 .call::before { content: ''; display: inline-block; width: 1.05em; height: 1.05em; margin-right: 8px; vertical-align: -0.17em; background: currentColor; -webkit-mask: var(--call-icon) center / contain no-repeat; mask: var(--call-icon) center / contain no-repeat; }
 .ok { border-color: color-mix(in srgb, #6fcf97 45%, var(--line)); }

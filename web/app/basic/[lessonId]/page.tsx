@@ -19,7 +19,7 @@ type Props = { params: Promise<{ lessonId: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lessonId } = await params;
   const lesson = course.lessons.find((item) => item.id === lessonId);
-  return { title: lesson ? `${lessonName(lesson)} · 영상 기본편` : '영상 기본편', robots: { index: false } };
+  return { title: lesson ? `${lessonName(lesson)} · 기본 영상 편집` : '기본 영상 편집', robots: { index: false } };
 }
 
 export default async function BasicGuidePage({ params }: Props) {
@@ -36,7 +36,7 @@ export default async function BasicGuidePage({ params }: Props) {
   return (
     <div className={`${styles.read} ${readingFont.variable}`} style={{ padding: '16px' }}>
       <nav className={styles.toc} aria-label="자료 목차">
-        <ReadingNav tocLabel="자료 목차" back={{ href: '/basic', label: '← 영상 기본편' }} unit="단계" />
+        <ReadingNav tocLabel="자료 목차" back={{ href: '/basic', label: '← 기본 영상 편집' }} unit="단계" />
         {guideToc(guide).map((group) => (
           <div key={group.id} className={styles.tocGroup}>
             {group.steps.length ? <span className={styles.tocLabel}>{group.label}</span> : <a href={`#${group.id}`} data-step>{group.label}</a>}
@@ -47,7 +47,7 @@ export default async function BasicGuidePage({ params }: Props) {
 
       <article className={styles.article}>
         <div className={styles.tools}><TextSize /></div>
-        <GuideView guide={guide} where="2강 영상 기본편" lessonId={lessonId} files="/basic/files" />
+        <GuideView guide={guide} where="2강 기본 영상 편집" lessonId={lessonId} files="/basic/files" />
         <div className={styles.foot}>
           {prev ? <Link className={styles.pill} href={basicPath(prev.id)}>← {lessonLabel(prev)}</Link> : <span />}
           {next && <Link className={`${styles.pill} ${styles.primary}`} href={basicPath(next.id)}>{lessonLabel(next)} →</Link>}

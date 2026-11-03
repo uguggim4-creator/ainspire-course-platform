@@ -19,7 +19,7 @@ import styles from './library.module.css';
 export type LibraryPart = {
   id: string; name: string; open: boolean;
   kind: string; title: string; subtitle: string; href?: string;
-  resume: boolean; tone: 'violet' | 'teal';
+  resume: boolean; tone: 'violet' | 'teal' | 'amber';
   /** Two short lines under the title. */
   points: string[];
   /** Chapters in the book, for the reading progress bar (기획편). */

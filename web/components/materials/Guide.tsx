@@ -64,6 +64,13 @@ function GuideBlock({ block, storageKey, files }: { block: Block; storageKey: st
           <figcaption>{block.caption}</figcaption>
         </figure>
       );
+    case 'code':
+      return (
+        <figure className={styles.code}>
+          {block.label && <figcaption>{block.label}</figcaption>}
+          <pre><code>{block.text}</code></pre>
+        </figure>
+      );
     case 'video':
       return (
         <figure className={styles.figure}>

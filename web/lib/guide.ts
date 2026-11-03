@@ -7,6 +7,8 @@
  * `> 영상: id | caption` short silent screen clips that loop (…/<id>.mp4) and
  * `> 영상(소리): id | caption` clips with sound, played on request.
  * `> 그림:` lines mark pictures still to be made and are not shown.
+ * ``` fences hold text to copy as is: an instruction for the AI or a command
+ * (3강 AI 영상 편집); the word after the opening fence is the label.
  */
 export type Item = { text: string; sub: string[] };
 export type Block =
@@ -18,7 +20,8 @@ export type Block =
   | { t: 'table'; head: string[]; rows: string[][] }
   | { t: 'fig'; diagram: string; caption: string }
   | { t: 'shot'; src: string; caption: string }
-  | { t: 'video'; src: string; caption: string; sound: boolean };
+  | { t: 'video'; src: string; caption: string; sound: boolean }
+  | { t: 'code'; label: string; text: string };
 
 export type Guide = { title: string; blocks: Block[] };
 
@@ -35,6 +38,14 @@ export function parseGuide(markdown: string): Guide {
     const line = lines[at];
     const last = blocks[blocks.length - 1];
     if (!line.trim()) continue;
+
+    const fence = line.match(/^```(.*)$/);
+    if (fence) {
+      const body: string[] = [];
+      for (at++; at < lines.length && !lines[at].startsWith('```'); at++) body.push(lines[at]);
+      blocks.push({ t: 'code', label: fence[1].trim(), text: body.join('\n') });
+      continue;
+    }
 
     const heading = line.match(/^(#{1,3}) (.+)$/);
     if (heading) {
