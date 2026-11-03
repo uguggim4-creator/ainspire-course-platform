@@ -65,7 +65,7 @@ export function AppFrame({ menu, displayName, upsellHref, children }: Props) {
             <div className={styles.account}>
               <span className={styles.avatar} aria-hidden="true">{displayName.trim().slice(0, 1)}</span>
               <span className={styles.who}><strong>{displayName}</strong><small>5기 수강생</small></span>
-              <ThemeToggle className={styles.themeButton} />
+              <ThemeToggle className={styles.iconButton} iconOnly />
               <form action={logout}><button type="submit" className={styles.iconButton} aria-label="로그아웃" title="로그아웃"><Icon name="logout" /></button></form>
             </div>
           </div>

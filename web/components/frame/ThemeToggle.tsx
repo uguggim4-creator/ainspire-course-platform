@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import { THEME_KEY } from '@/lib/theme';
+import { InlineIcon } from './Icon';
 
 /** Switches between the dark default and the light theme, remembered on this device. */
-export function ThemeToggle({ className }: { className?: string }) {
+export function ThemeToggle({ className, iconOnly = false }: { className?: string; iconOnly?: boolean }) {
   const [light, setLight] = useState(false);
   useEffect(() => { setLight(document.documentElement.dataset.theme === 'light'); }, []);
 
@@ -17,8 +18,8 @@ export function ThemeToggle({ className }: { className?: string }) {
   };
 
   return (
-    <button type="button" className={className} onClick={toggle} aria-pressed={light} title={light ? '다크 모드로' : '화이트 모드로'}>
-      {light ? '◐ 다크' : '○ 화이트'}
+    <button type="button" className={className} onClick={toggle} aria-pressed={light} title={light ? '다크 모드로' : '화이트 모드로'} aria-label={iconOnly ? (light ? '다크 모드로' : '화이트 모드로') : undefined}>
+      <InlineIcon name={light ? 'moon' : 'sun'} />{!iconOnly && (light ? ' 다크' : ' 화이트')}
     </button>
   );
 }

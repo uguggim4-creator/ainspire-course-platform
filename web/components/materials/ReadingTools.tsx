@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from 'react';
 import { SIZE_KEY } from '@/lib/read-size';
 import styles from './materials.module.css';
+import { InlineIcon } from '@/components/frame/Icon';
 
 const SIZES = [{ id: 's', label: '작게' }, { id: 'm', label: '보통' }, { id: 'l', label: '크게' }] as const;
 
@@ -67,7 +68,7 @@ export function Note({ storageKey, label }: { storageKey: string; label: string 
     setText(value);
     try { localStorage.setItem(storageKey, value); setState('저장됨 · 이 기기'); } catch { setState('저장 안 됨'); }
   };
-  if (!open) return <button type="button" className={styles.noteOpen} onClick={() => { setOpen(true); setAsked(true); }}>✎ 적어 보기</button>;
+  if (!open) return <button type="button" className={styles.noteOpen} onClick={() => { setOpen(true); setAsked(true); }}><InlineIcon name="edit" /> 적어 보기</button>;
   return (
     <>
       <textarea autoFocus={asked} className={styles.noteBox} data-note={label} aria-label={label} placeholder="여기에 적기" rows={2} value={text} onChange={(event) => change(event.target.value)} />

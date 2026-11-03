@@ -8,6 +8,7 @@ import { latestResumable } from '@/lib/progress';
 import { clock } from '@/lib/video';
 import { getSession } from '@/lib/session';
 import styles from '@/components/dashboard/dashboard.module.css';
+import { InlineIcon } from '@/components/frame/Icon';
 
 export const metadata: Metadata = { title: '홈' };
 
@@ -57,7 +58,7 @@ export default async function DashboardPage() {
             const shut = !isOpen || preparing;
             return (
               <div key={part.id} className={`${styles.part} ${shut ? styles.locked : ''}`}>
-                <strong>{shut && <span aria-hidden="true">🔒 </span>}{part.name}{shut && <span className={styles.sr}> (잠김)</span>}</strong>
+                <strong>{shut && <InlineIcon name="lock" />}{part.name}{shut && <span className={styles.sr}> (잠김)</span>}</strong>
                 <span className={styles.meta}>{preparing ? '준비 중' : `${part.lessonIds.length}개 강의`}</span>
                 {preparing ? <span className={`${styles.pill} ${styles.soon}`}>공개 예정</span>
                   : isOpen ? <Link className={styles.pill} href={CLASSROOM_PATH}>들어가기 →</Link>

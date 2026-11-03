@@ -9,6 +9,7 @@ import { clock } from '@/lib/video';
 import { ScenePlaceholder } from './ScenePlaceholder';
 import { VimeoPlayer } from './VimeoPlayer';
 import styles from './classroom.module.css';
+import { InlineIcon } from '@/components/frame/Icon';
 
 type Tab = 'lecture' | 'materials';
 
@@ -123,9 +124,9 @@ export function Classroom({ courseSlug, cohort, parts, currentId, content, video
             <section key={item.id} className={`${styles.part} ${item.open && item.lessons.length ? '' : styles.locked}`}>
               {item.lessons.length ? (
                 <h3>{item.name} <span className={styles.n}>· {item.lessons.length}개</span>
-                  {!item.open && <a className={styles.badge} href={imwebHref} target="_blank" rel="noopener">🔒 미포함 · 신청</a>}</h3>
+                  {!item.open && <a className={styles.badge} href={imwebHref} target="_blank" rel="noopener"><InlineIcon name="lock" /> 미포함 · 신청</a>}</h3>
               ) : (
-                <h3>{item.name} <span className={`${styles.badge} ${styles.soon}`}>🔒 준비 중</span></h3>
+                <h3>{item.name} <span className={`${styles.badge} ${styles.soon}`}><InlineIcon name="lock" /> 준비 중</span></h3>
               )}
               <ol>
                 {item.lessons.map((entry, index) => (

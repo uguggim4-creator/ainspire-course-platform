@@ -192,12 +192,15 @@
 .steps .bullets li { display: list-item; counter-increment: none; }
 .steps .bullets li::before { content: none; }
 .call { margin: 10px 0 16px; padding: 12px 16px; border-radius: 12px; font-size: .94em; line-height: 1.7; border: 1px solid var(--line); background: var(--surface); }
-.call::before { margin-right: 8px; font-weight: 700; }
+.call::before { content: ''; display: inline-block; width: 1.05em; height: 1.05em; margin-right: 8px; vertical-align: -0.17em; background: currentColor; -webkit-mask: var(--call-icon) center / contain no-repeat; mask: var(--call-icon) center / contain no-repeat; }
 .ok { border-color: color-mix(in srgb, #6fcf97 45%, var(--line)); }
-.ok::before { content: '✅'; }
+.ok { --call-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 12.5l2.5 2.5L16 9.5'/%3E%3C/svg%3E"); }
+.ok::before { color: #2fa36b; }
 .warn { border-color: color-mix(in srgb, #f2c94c 50%, var(--line)); }
-.warn::before { content: '⚠'; color: #f2c94c; }
-.tip::before { content: '💡'; }
+.warn { --call-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4 2.5 20h19z'/%3E%3Cpath d='M12 10v4M12 17h.01'/%3E%3C/svg%3E"); }
+.warn::before { color: #d9a514; }
+.tip { --call-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z'/%3E%3C/svg%3E"); }
+.tip::before { color: var(--accent); }
 .tableWrap { margin: 14px 0 20px; overflow-x: auto; }
 .table { width: 100%; border-collapse: collapse; font-size: .9em; line-height: 1.6; }
 .table th, .table td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }

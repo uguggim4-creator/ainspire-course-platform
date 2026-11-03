@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { LAST_READ_KEY } from '@/components/materials/ReadingNav';
-import { Icon } from '@/components/frame/Icon';
+import { Icon, InlineIcon } from '@/components/frame/Icon';
 import styles from './library.module.css';
 
 /**
@@ -90,7 +90,7 @@ export function LibraryView({ parts, imwebHref }: Props) {
           onClick={(event) => { if (event.target === event.currentTarget) setLocked(null); }}
           onKeyDown={(event) => { if (event.key === 'Escape') setLocked(null); }}>
           <div className={styles.box}>
-            <h3 id="locked-title">🔒 {locked}은 잠겨 있어요</h3>
+            <h3 id="locked-title"><InlineIcon name="lock" /> {locked}은 잠겨 있어요</h3>
             <p>아임웹에서 신청하면 바로 열려요.</p>
             <div className={styles.actions}>
               <button type="button" className={styles.ghost} autoFocus onClick={() => setLocked(null)}>닫기</button>

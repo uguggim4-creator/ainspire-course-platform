@@ -46,5 +46,6 @@
   .links .pill { flex: 1 1 calc(50% - 8px); }
   .resume { flex-direction: column; align-items: stretch; }
 }
-:global(:root[data-theme='light']) .part { background: linear-gradient(160deg, #efe9ff, #ffffff); border-color: var(--line); }
-:global(:root[data-theme='light']) .part .pill { background: #ffffffcc; }
+:global(:root[data-theme='light']) .card { border-color: transparent; box-shadow: 0 1px 2px #1018280a, 0 1px 3px #1018280f; }
+:global(:root[data-theme='light']) .part { background: var(--bg-2); border-color: transparent; }
+:global(:root[data-theme='light']) .part .pill { background: var(--surface); }

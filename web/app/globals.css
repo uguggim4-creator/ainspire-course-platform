@@ -60,7 +60,9 @@
   --raise-2: #f4f2f8;
   --hover: #0000000a;
   --track: #0000001a;
-  --hero: #efe9ff;
+  --hero: #ffffff; /* no purple gradient in the white version */
+  --grad: #6b3ff2;
+  --grad-soft: #efe9ff;
   --frame-outer: #f7f8fa;
   --frame-raise: #ffffff;
   --bar-bg: rgba(255, 255, 255, .96);
