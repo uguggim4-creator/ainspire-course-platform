@@ -204,3 +204,12 @@
 .table th { color: var(--ink); font-family: var(--font-paperlogy), sans-serif; font-size: .92em; border-bottom-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .figure video { width: auto; max-width: 100%; max-height: 70vh; margin: 0 auto; }
+/* Phones: a guide table's rows become small cards (first cell as the title, the rest labelled). */
+@media (max-width: 560px) {
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .table tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .table td { display: grid; grid-template-columns: 5.5em 1fr; gap: 8px; padding: 2px 0; border: 0; }
+  .table td::before { content: attr(data-label); color: var(--muted); font-size: .9em; }
+  .table td:first-child { display: block; font-weight: 700; color: var(--ink); }
+  .table td:first-child::before { content: none; }
+}

@@ -46,7 +46,7 @@ function GuideBlock({ block, storageKey, files }: { block: Block; storageKey: st
         <div className={styles.tableWrap}>
           <table className={styles.table}>
             <thead><tr>{block.head.map((cell, at) => <th key={at}>{inline(cell)}</th>)}</tr></thead>
-            <tbody>{block.rows.map((row, at) => <tr key={at}>{row.map((cell, n) => <td key={n}>{inline(cell)}</td>)}</tr>)}</tbody>
+            <tbody>{block.rows.map((row, at) => <tr key={at}>{row.map((cell, n) => <td key={n} data-label={block.head[n]?.replace(/\*\*|`/g, '')}>{inline(cell)}</td>)}</tr>)}</tbody>
           </table>
         </div>
       );
