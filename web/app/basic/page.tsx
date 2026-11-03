@@ -18,6 +18,11 @@ const STAGES = [
 export default function BasicIndexPage() {
   return (
     <div className={styles.dash} style={{ padding: '16px', maxWidth: 880, margin: '0 auto' }}>
+      {/* Members land here from /basic links by mistake: say what this is and give a way out (user report 2026-11-03). */}
+      <nav className={styles.span2} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, padding: '4px 4px 0', fontSize: 14 }}>
+        <span className={styles.muted}>AInspire 5기 · 공개 교안</span>
+        <Link href="/my" style={{ padding: '6px 14px', borderRadius: 999, border: '1px solid var(--line)' }}>내 강의실 →</Link>
+      </nav>
       <section className={`${styles.card} ${styles.span2}`}>
         <h1 className={styles.title}>2강 기본 영상 편집</h1>
         <p className={styles.muted}>Premiere Pro로 15초 세로 쇼츠 만들기. 4단계, 6회.</p>
