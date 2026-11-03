@@ -29,9 +29,8 @@ export default async function LibraryPage() {
     if (hasBook) {
       return [{
         id: part.id, name: part.name, open, kind: `교재 · ${book.chapters.length}장`, title: book.title, subtitle: book.subtitle,
-        href: open ? bookChapterPath(1) : undefined, resume: true,
         // 강별 자료 sit in the reading page's left table of contents, not on the card.
-        extras: [],
+        href: open ? bookChapterPath(1) : undefined, resume: true,
       }];
     }
     if (guides.length) {
@@ -39,7 +38,7 @@ export default async function LibraryPage() {
       return [{
         id: part.id, name: part.name, open, kind: `교안 · ${rounds}회${guides.length > rounds ? ' + 부록' : ''}`,
         title: 'Premiere Pro 15초 세로 쇼츠', subtitle: '편집 기술 → 좋은 편집 → 화면 디자인 → AI',
-        href: open ? materialPath(guides[0].id) : undefined, resume: false, extras: [],
+        href: open ? materialPath(guides[0].id) : undefined, resume: false,
       }];
     }
     return [];

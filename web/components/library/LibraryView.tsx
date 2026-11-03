@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { LAST_READ_KEY } from '@/components/materials/ReadingNav';
+import { Icon } from '@/components/frame/Icon';
 import styles from './library.module.css';
 
 /**
@@ -10,11 +11,10 @@ import styles from './library.module.css';
  * 기본편 only, no card per chapter). The card opens the reading page, where the
  * table of contents stays on the left. Locked parts arrive without any href.
  */
-export type LibraryLink = { label: string; href?: string };
 export type LibraryPart = {
   id: string; name: string; open: boolean;
   kind: string; title: string; subtitle: string; href?: string;
-  resume: boolean; extras: LibraryLink[];
+  resume: boolean;
 };
 
 type Props = { parts: LibraryPart[]; imwebHref: string };
@@ -34,34 +34,26 @@ export function LibraryView({ parts, imwebHref }: Props) {
 
   return (
     <>
-      {parts.map((part) => {
-        const resume = part.open && part.resume ? lastRead : null;
-        return (
-          <section key={part.id} className={`${styles.book} ${part.open ? '' : styles.locked}`} aria-label={part.name}>
-            <div>
-              <span className={styles.kind}>{part.name} · {part.kind}</span>
-              <strong className={styles.bookTitle}>{part.title}</strong>
+      <div className={styles.grid}>
+        {parts.map((part) => {
+          // 기획편: the card goes back to the last place read on this device, if any.
+          const resume = part.open && part.resume ? lastRead : null;
+          const href = resume?.href ?? part.href;
+          const body = (
+            <>
+              <span className={styles.ic} aria-hidden="true"><Icon name={part.open ? 'read' : 'lock'} /></span>
+              <span className={styles.kind}>{part.name}</span>
+              <strong className={styles.title}>{part.title}</strong>
               {part.subtitle && <span className={styles.blurb}>{part.subtitle}</span>}
-              {part.open && part.extras.length > 0 && (
-                <span className={styles.extras}>
-                  {part.extras.map((extra) => extra.href && <Link key={extra.href} href={extra.href}>{extra.label} →</Link>)}
-                </span>
-              )}
-            </div>
-            {part.open && part.href
-              ? <div className={styles.bookActions}>
-                  {resume && (
-                    <Link className={`${styles.primary} ${styles.resume}`} href={resume.href}>
-                      <span>이어 읽기 · {resume.label.split(' · ')[0]} →</span>
-                      <small>{resume.label.split(' · ').slice(1).join(' · ')}</small>
-                    </Link>
-                  )}
-                  <Link className={resume ? styles.ghost : styles.primary} href={part.href}>처음부터 읽기{resume ? '' : ' →'}</Link>
-                </div>
-              : <button type="button" className={styles.primary} onClick={() => setLocked(part.name)}>🔒 잠겨 있어요</button>}
-          </section>
-        );
-      })}
+              <span className={styles.label}>{resume ? `이어 읽기 · ${resume.label.split(' · ')[0]}` : part.kind}</span>
+              <span className={styles.arrow} aria-hidden="true">→</span>
+            </>
+          );
+          return part.open && href
+            ? <Link key={part.id} className={styles.card} href={href}>{body}</Link>
+            : <button key={part.id} type="button" className={`${styles.card} ${styles.locked}`} onClick={() => setLocked(part.name)}>{body}<span className={styles.sr}> (잠김)</span></button>;
+        })}
+      </div>
 
       {locked && (
         <div className={styles.backdrop} role="dialog" aria-modal="true" aria-labelledby="locked-title"
