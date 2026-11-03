@@ -30,7 +30,9 @@ export function ReadingNav({ tocLabel, back, unit, resumeLabel }: Props) {
 
   useEffect(() => {
     const toc = document.querySelector<HTMLElement>(`nav[aria-label="${tocLabel}"]`);
-    const links = toc ? [...toc.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')] : [];
+    // Guide pages carry a wide tree and a narrow chip row (data-view); follow the one on screen.
+    const view = window.matchMedia('(max-width: 900px)').matches ? 'wide' : 'narrow';
+    const links = toc ? [...toc.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')].filter((link) => !link.closest(`[data-view="${view}"]`)) : [];
     const steps = links.filter((link) => link.dataset.step !== undefined);
     const targets = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1)))).filter((el): el is HTMLElement => Boolean(el));
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -43,6 +45,8 @@ export function ReadingNav({ tocLabel, back, unit, resumeLabel }: Props) {
       current = link;
       if (!link || !toc) return;
       link.setAttribute('aria-current', 'location');
+      // Guide tree: the section being read is unfolded, the others fold back.
+      toc.querySelectorAll<HTMLDetailsElement>('details[data-fold]').forEach((fold) => { fold.open = fold.contains(link); });
       const index = links.indexOf(link);
       const step = steps.filter((item) => links.indexOf(item) <= index).length;
       setCount(step ? `${step}/${steps.length}${unit}` : '');

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { Checks } from '@/components/materials/Checks';
-import { GuideView, guideToc } from '@/components/materials/Guide';
+import { GuideTocTree, GuideView } from '@/components/materials/Guide';
 import { ReadingNav } from '@/components/materials/ReadingNav';
 import { readingFont } from '@/components/materials/readingFont';
 import { TextSize } from '@/components/materials/ReadingTools';
@@ -58,12 +58,7 @@ export default async function MaterialPage({ params }: Props) {
     <div className={`${styles.read} ${readingFont.variable}`}>
       <nav className={styles.toc} aria-label="자료 목차">
         <ReadingNav tocLabel="자료 목차" back={guide ? { href: LIBRARY_PATH, label: '← 강의 자료' } : { href: `${CLASSROOM_PATH}?lesson=${lessonId}`, label: '← 영상으로' }} unit={guide ? '단계' : '자료'} />
-        {guide && guideToc(guide).map((group) => (
-          <div key={group.id} className={styles.tocGroup}>
-            {group.steps.length ? <span className={styles.tocLabel}>{group.label}</span> : <a href={`#${group.id}`} data-step>{group.label}</a>}
-            {group.steps.map((step) => <a key={step.id} href={`#${step.id}`} data-step>{step.text}</a>)}
-          </div>
-        ))}
+        {guide && <GuideTocTree guide={guide} rounds={siblings} currentId={lessonId} hrefOf={materialPath} />}
         {materials.map((material) => (
           <div key={material.id} className={styles.tocGroup}>
             <span className={styles.tocLabel}>{material.kind}</span>
@@ -72,9 +67,9 @@ export default async function MaterialPage({ params }: Props) {
             {isPractice(material) && <a href={`#${material.id}-check`}>확인할 것</a>}
           </div>
         ))}
-        {siblings.length > 1 && (
-          <details className={`${styles.tocGroup} ${styles.others} ${styles.wideOnly}`} open={Boolean(guide)}>
-            <summary className={styles.tocLabel}>{guide ? '다른 회 보기' : '다른 자료 보기'}</summary>
+        {!guide && siblings.length > 1 && (
+          <details className={`${styles.tocGroup} ${styles.others} ${styles.wideOnly}`} open={false}>
+            <summary className={styles.tocLabel}>다른 자료 보기</summary>
             {siblings.map((item) => (
               <Link key={item.id} href={materialPath(item.id)} aria-current={item.id === lessonId ? 'page' : undefined}>{item.title}</Link>
             ))}

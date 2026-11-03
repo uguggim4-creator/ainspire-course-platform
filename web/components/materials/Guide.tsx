@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { BOOK_IMAGES_PATH } from '@/lib/book';
 import type { Block, Guide } from '@/lib/guide';
@@ -108,4 +109,38 @@ export function guideToc(guide: Guide) {
     else if (block.t === 'h3') groups[groups.length - 1]?.steps.push({ id: block.id, text: block.text });
   }
   return groups;
+}
+
+/**
+ * Left TOC as a tree (user request 2026-11-03): every 회 of the part, and under
+ * the open one its sections; a section with steps folds (ReadingNav keeps the one
+ * being read open). Phones get the flat chip row of this 회 instead.
+ */
+export function GuideTocTree({ guide, rounds, currentId, hrefOf }: {
+  guide: Guide; rounds: { id: string; title: string }[]; currentId: string; hrefOf: (id: string) => string;
+}) {
+  const toc = guideToc(guide);
+  return (
+    <>
+    <div className={styles.tree} data-view="wide">
+      {rounds.map((round) => round.id === currentId ? (
+        <details key={round.id} className={styles.round} open>
+          <summary><span aria-current="page">{round.title}</span></summary>
+          <div className={styles.sections}>
+            {toc.map((group) => group.steps.length ? (
+              <details key={group.id} className={styles.fold} data-fold>
+                <summary><a href={`#${group.id}`} data-step>{group.label}</a></summary>
+                {group.steps.map((step) => <a key={step.id} href={`#${step.id}`} data-step>{step.text}</a>)}
+              </details>
+            ) : <a key={group.id} href={`#${group.id}`} data-step>{group.label}</a>)}
+          </div>
+        </details>
+      ) : <Link key={round.id} className={styles.roundLink} href={hrefOf(round.id)}>{round.title}</Link>)}
+    </div>
+    <div className={styles.chips} data-view="narrow">
+      {toc.flatMap((group) => group.steps.length ? group.steps.map((step) => ({ id: step.id, text: step.text })) : [{ id: group.id, text: group.label }])
+        .map((item) => <a key={item.id} href={`#${item.id}`} data-step>{item.text}</a>)}
+    </div>
+    </>
+  );
 }

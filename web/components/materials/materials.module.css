@@ -64,6 +64,28 @@
   .cmp { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* 회 → 절 → 단계 tree (GuideTocTree). */
+.tree { display: grid; gap: 2px; margin-top: 4px; }
+.tree a { min-height: 38px; display: flex; align-items: center; padding: 8px 10px; border-radius: 8px; color: var(--read-ink); line-height: 1.4; }
+.tree a:hover { background: var(--surface); color: var(--ink); }
+.tree summary { list-style: none; cursor: pointer; display: flex; align-items: center; border-radius: 8px; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree summary::after { content: ''; flex-shrink: 0; width: 6px; height: 6px; margin: 0 12px 0 8px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); transition: transform .15s; }
+.tree details[open] > summary::after { transform: rotate(45deg); }
+.tree summary > a { flex: 1; }
+.round > summary { min-height: 40px; padding: 8px 0 8px 10px; font-weight: 700; color: var(--ink); }
+.round > summary:hover { background: var(--surface); }
+.sections { display: grid; gap: 2px; margin: 2px 0 8px 10px; padding-left: 8px; border-left: 1px solid var(--line); }
+.fold > a { margin-left: 12px; font-size: 14px; }
+.tree a[aria-current] { background: var(--accent-bg); color: var(--accent-ink); font-weight: 700; box-shadow: inset 3px 0 0 var(--accent); }
+.chips { display: none; }
+@media (max-width: 900px) {
+  .tree { display: none; }
+  .chips { display: contents; }
+  .chips a { flex-shrink: 0; max-width: 62vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 9px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--read-ink); line-height: 1.4; }
+  .chips a[aria-current] { background: var(--accent-bg); color: var(--accent-ink); font-weight: 700; }
+}
+
 /* 교재 장 (/my/library/book/N): extra blocks of the manuscript. */
 .count { display: none; }
 .tocGroup a[aria-current] { background: var(--accent-bg); color: var(--accent-ink); font-weight: 700; box-shadow: inset 3px 0 0 var(--accent); }
@@ -230,4 +252,4 @@
 :global(:root[data-theme='light']) .terms button { background: #eef0f3; color: var(--ink); }
 :global(:root[data-theme='light']) .terms button:hover { background: #e4e7ec; }
 :global(:root[data-theme='light']) .terms button[aria-expanded='true'] { background: var(--accent); color: var(--on-accent); }
-:global(:root[data-theme='light']) .tocGroup a[aria-current] { background: var(--surface); color: var(--ink); box-shadow: inset 3px 0 0 var(--accent), 0 1px 3px #1018280f; }
+:global(:root[data-theme='light']) .tocGroup a[aria-current], :global(:root[data-theme='light']) .tree a[aria-current], :global(:root[data-theme='light']) .chips a[aria-current] { background: var(--surface); color: var(--ink); box-shadow: inset 3px 0 0 var(--accent), 0 1px 3px #1018280f; }

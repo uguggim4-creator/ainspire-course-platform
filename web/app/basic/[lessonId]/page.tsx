@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { GuideView, guideToc } from '@/components/materials/Guide';
+import { GuideTocTree, GuideView } from '@/components/materials/Guide';
 import { ReadingNav } from '@/components/materials/ReadingNav';
 import { readingFont } from '@/components/materials/readingFont';
 import { TextSize } from '@/components/materials/ReadingTools';
@@ -37,12 +37,7 @@ export default async function BasicGuidePage({ params }: Props) {
     <div className={`${styles.read} ${readingFont.variable}`} style={{ padding: '16px' }}>
       <nav className={styles.toc} aria-label="자료 목차">
         <ReadingNav tocLabel="자료 목차" back={{ href: '/basic', label: '← 기본 영상 편집' }} unit="단계" />
-        {guideToc(guide).map((group) => (
-          <div key={group.id} className={styles.tocGroup}>
-            {group.steps.length ? <span className={styles.tocLabel}>{group.label}</span> : <a href={`#${group.id}`} data-step>{group.label}</a>}
-            {group.steps.map((item) => <a key={item.id} href={`#${item.id}`} data-step>{item.text}</a>)}
-          </div>
-        ))}
+        <GuideTocTree guide={guide} rounds={BASIC_IDS.map((id) => course.lessons.find((item) => item.id === id)!).filter(Boolean)} currentId={lessonId} hrefOf={basicPath} />
       </nav>
 
       <article className={styles.article}>
