@@ -8,7 +8,7 @@ const COOKIE_NAME = 'ainspire5_session';
 const SESSION_TTL_SECONDS = 360 * 24 * 60 * 60;
 const DEV_SECRET = 'local-dev-only-secret-not-for-production-use';
 
-export type Session = { userId: string; displayName: string; exp: number };
+export type Session = { userId: string; displayName: string; email?: string; exp: number };
 
 function secret(): string {
   const value = process.env.AINSPIRE_AUTH_SECRET;
@@ -48,7 +48,7 @@ export async function getSession(): Promise<Session | null> {
   return decode((await cookies()).get(COOKIE_NAME)?.value);
 }
 
-export async function startSession(member: { userId: string; displayName: string }): Promise<void> {
+export async function startSession(member: { userId: string; displayName: string; email?: string }): Promise<void> {
   const exp = Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS;
   (await cookies()).set(COOKIE_NAME, encode({ ...member, exp }), {
     httpOnly: true,

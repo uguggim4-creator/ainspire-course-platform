@@ -120,7 +120,7 @@ async function apiGet<T>(path: string, query: Record<string, string>): Promise<T
   return (await response.json()) as T;
 }
 
-export type ImwebMember = { memberCode: string; name?: string; callnum?: string; group?: string[] };
+export type ImwebMember = { memberCode: string; name?: string; email?: string; callnum?: string; group?: string[] };
 type MemberList = { data?: { list?: ImwebMember[] } };
 
 /** Members with this phone. Tries "01012345678" and "010-1234-5678" since older members may be stored either way. */

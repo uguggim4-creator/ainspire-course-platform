@@ -15,6 +15,8 @@ export type MenuItem = { href: string; long: string; short: string; icon: IconNa
 type Props = {
   menu: MenuItem[];
   displayName: string;
+  /** Masked email of the linked Imweb account, when known (sessions from before 2026-11-03 have none). */
+  email: string | null;
   /** Imweb link shown while some part is still locked for this member. */
   upsellHref: string | null;
   children: React.ReactNode;
@@ -24,7 +26,7 @@ type Props = {
  * 2안 app frame: the menu sits on the outer window and the page on an inset
  * panel with a breadcrumb. On phones the menu becomes a bottom tab bar + 더보기.
  */
-export function AppFrame({ menu, displayName, upsellHref, children }: Props) {
+export function AppFrame({ menu, displayName, email, upsellHref, children }: Props) {
   const pathname = usePathname();
   const part = useSearchParams().get('part');
   const [moreOpen, setMoreOpen] = useState(false);
@@ -94,7 +96,7 @@ export function AppFrame({ menu, displayName, upsellHref, children }: Props) {
             <p className={styles.group}>내 계정</p>
             <div className={styles.account}>
               <span className={styles.avatar} aria-hidden="true">{displayName.trim().slice(0, 1)}</span>
-              <span className={styles.who}><strong>{displayName}</strong><small>5기 수강생</small></span>
+              <span className={styles.who} title={email ?? undefined}><strong>{displayName}</strong><small>{email ?? '5기 수강생'}</small></span>
               <ThemeToggle className={styles.iconButton} iconOnly />
               <form action={logout}><button type="submit" className={styles.iconButton} aria-label="로그아웃" title="로그아웃"><Icon name="logout" /></button></form>
             </div>

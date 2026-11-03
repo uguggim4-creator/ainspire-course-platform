@@ -3,6 +3,7 @@ import { AppFrame, type MenuItem } from '@/components/frame/AppFrame';
 import { partStatuses } from '@/lib/access';
 import { CLASSROOM_PATH, course, LIBRARY_PATH, SITE_LINKS } from '@/lib/catalog';
 import { getLessonContent } from '@/lib/lesson-content';
+import { maskEmail } from '@/lib/mask';
 import { getSession } from '@/lib/session';
 
 /** Everything after login sits in the 2안 frame: 홈 (dashboard), 강의실, 강의 자료, outside links. */
@@ -27,7 +28,7 @@ export default async function MyLayout({ children }: { children: React.ReactNode
   ];
 
   return (
-    <AppFrame menu={menu} displayName={session.displayName} upsellHref={statuses.some((status) => !status.open) ? SITE_LINKS.imweb : null}>
+    <AppFrame menu={menu} displayName={session.displayName} email={session.email ? maskEmail(session.email) : null} upsellHref={statuses.some((status) => !status.open) ? SITE_LINKS.imweb : null}>
       {children}
     </AppFrame>
   );

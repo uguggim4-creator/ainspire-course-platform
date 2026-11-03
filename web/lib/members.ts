@@ -31,7 +31,8 @@ export type GrantInput = {
   authorizationVerified?: boolean;
 };
 
-export type Member = { userId: string; displayName: string };
+/** email: the Imweb account's email, kept in the session to show which account is linked. */
+export type Member = { userId: string; displayName: string; email?: string };
 
 export interface MemberDirectory {
   findByPhone(phone: string): Promise<Member | null>;
@@ -52,6 +53,7 @@ const MOCK_MEMBERS: MockRecord[] = [
   {
     userId: 'demo-member-1',
     displayName: '데모 수강생 (5기 결제)',
+    email: 'demo.student@example.com',
     phones: ['01000000001'],
     grants: [
       {
@@ -103,7 +105,7 @@ function testMembers(): MockRecord[] {
 export const mockDirectory: MemberDirectory = {
   async findByPhone(phone) {
     const record = [...MOCK_MEMBERS, ...testMembers()].find((member) => member.phones.includes(phone));
-    return record ? { userId: record.userId, displayName: record.displayName } : null;
+    return record ? { userId: record.userId, displayName: record.displayName, email: record.email } : null;
   },
   async grantsFor(userId) {
     const grants = [...MOCK_MEMBERS, ...testMembers()].find((member) => member.userId === userId)?.grants ?? [];
@@ -191,7 +193,7 @@ const liveDirectory: MemberDirectory = {
     const members = await findMembersByPhone(phone);
     const partGroups = new Set(parts.flatMap((part) => part.imwebGroups));
     const member = members.find((candidate) => candidate.group?.some((code) => partGroups.has(code))) ?? members[0];
-    return member ? { userId: `imweb:${member.memberCode}`, displayName: member.name?.trim() || '수강생' } : null;
+    return member ? { userId: `imweb:${member.memberCode}`, displayName: member.name?.trim() || '수강생', email: member.email?.trim() || undefined } : null;
   },
   async grantsFor(userId) {
     if (userId.startsWith('allow:')) {
