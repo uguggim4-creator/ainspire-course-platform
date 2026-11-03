@@ -202,7 +202,7 @@ function ExtraFigure({ extra }: { extra: BookExtra }) {
       {/* Student test round 2: know what to look at before the pictures. */}
       <div className={styles.figHead}>
         <b>{extra.title}</b>
-        <span className={styles.look}>볼 곳: {extra.look}</span>
+        <span className={styles.look}><b className={styles.lookLabel}>볼 곳</b>{extra.look}</span>
       </div>
       {extra.diagram ? <Diagram id={extra.diagram} /> : (
         <div className={styles.stack}>
