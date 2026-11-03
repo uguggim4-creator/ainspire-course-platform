@@ -56,7 +56,7 @@ export default async function DashboardPage() {
                 {!preparing && <span className={styles.meta}>{part.lessonIds.length}개 강의{isOpen && percentOf(part) !== null && ` · ${percentOf(part)}% 수강`}</span>}
                 {isOpen && percentOf(part) !== null && <span className={styles.bar} aria-hidden="true"><span style={{ width: `${percentOf(part)}%` }} /></span>}
                 {preparing ? <span className={`${styles.pill} ${styles.soon}`}>공개 예정</span>
-                  : isOpen ? <Link className={styles.pill} href={CLASSROOM_PATH}>들어가기 →</Link>
+                  : isOpen ? <Link className={styles.pill} href={`${CLASSROOM_PATH}?lesson=${part.lessonIds[0]}`}>들어가기 →</Link>
                   : <a className={styles.pill} href={SITE_LINKS.imweb} target="_blank" rel="noopener">아임웹에서 신청</a>}
               </div>
             );
