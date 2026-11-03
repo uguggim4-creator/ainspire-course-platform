@@ -1,7 +1,7 @@
 import 'server-only';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkGuide, headingIds, splitSections } from './guide';
 import { guideFiles } from './guide-files';
@@ -106,6 +106,7 @@ export function setFeedbackDone(id: string, feedbackId: string, done: boolean) {
 }
 
 function writeFeedback(id: string, list: Feedback[], message: string) {
+  mkdirSync(join(web, 'content/feedback'), { recursive: true });
   writeFileSync(join(web, feedbackFile(id)), `${JSON.stringify(list, null, 2)}\n`);
   commit([feedbackFile(id)], message);
 }
