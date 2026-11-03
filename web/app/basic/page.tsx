@@ -11,7 +11,7 @@ const STAGES = [
   { name: '2단계 · 좋은 편집', goal: 'Hook, 컷 길이, 박자, 순서, 빼기 기준으로 내 영상을 고쳐요.', ids: ['b4'] },
   { name: '3단계 · 화면 디자인', goal: '핸드폰에서 잘 읽히는 글자 위치·크기·글꼴을 정해요.', ids: ['b5'] },
   { name: '4단계 · AI', goal: '자막, 목소리, 음악 길이, 세로 변환을 AI로 줄여요.', ids: ['b6'] },
-  { name: '부록', goal: '단축키와 메뉴 경로 한 장.', ids: ['bc'] },
+  { name: '부록', goal: '단축키, 메뉴 경로, 용어 한 장.', ids: ['bc'] },
 ];
 
 /** Public table of contents for 영상 기본편 (see app/basic/[lessonId]). */

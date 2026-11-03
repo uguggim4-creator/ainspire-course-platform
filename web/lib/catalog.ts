@@ -46,7 +46,7 @@ export const course: Course = {
     { id: 'b4', title: '04회. 좋은 편집', question: 'Hook · 컷 길이 · 박자 · 순서 · 빼기' },
     { id: 'b5', title: '05회. 화면 디자인', question: 'Safe Margins · 위치 · 크기 · Stroke · 무료 글꼴' },
     { id: 'b6', title: '06회. Premiere AI', question: 'Transcribe · Captions · Enhance Speech · Remix · Auto Reframe' },
-    { id: 'bc', title: '부록. 단축키', question: '키 · 메뉴 경로 · 키가 안 먹을 때' },
+    { id: 'bc', title: '부록. 단축키 · 용어', question: '키 · 메뉴 경로 · 용어 · 키가 안 먹을 때' },
   ],
 };
 
