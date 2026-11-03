@@ -24,15 +24,14 @@ export default async function LibraryPage() {
   const parts: LibraryPart[] = statuses.flatMap(({ part, open }): LibraryPart[] => {
     const lessons = part.lessonIds.map((id) => ({ id, lesson: course.lessons.find((item) => item.id === id), content: getLessonContent(course.courseId, id) }));
     const guides = lessons.filter((item) => item.content?.guide);
-    const materials = lessons.filter((item) => item.content?.materials.length);
     const hasBook = part.id === course.courseId && book;
 
     if (hasBook) {
       return [{
         id: part.id, name: part.name, open, kind: `교재 · ${book.chapters.length}장`, title: book.title, subtitle: book.subtitle,
         href: open ? bookChapterPath(1) : undefined, resume: true,
-        // 강별 자료 (only a few 강 have them) stay reachable from the same card.
-        extras: materials.map((item) => ({ label: `${item.lesson?.title.replace(/\..*$/, '') ?? ''} 자료`, href: open ? materialPath(item.id) : undefined })),
+        // 강별 자료 sit in the reading page's left table of contents, not on the card.
+        extras: [],
       }];
     }
     if (guides.length) {

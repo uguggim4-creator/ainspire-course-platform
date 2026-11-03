@@ -9,7 +9,8 @@ import { partStatuses } from '@/lib/access';
 import { BOOK_IMAGES_PATH, bookChapterPath, loadBook, loadChapter, loadExtras, loadMedia, type BookExtra, type BookMedia, type BookSection, type BookTerm } from '@/lib/book';
 import { Diagram } from '@/components/materials/Diagrams';
 import { ZoomImage } from '@/components/materials/ZoomImage';
-import { course, LIBRARY_PATH } from '@/lib/catalog';
+import { course, LIBRARY_PATH, materialPath } from '@/lib/catalog';
+import { getLessonContent } from '@/lib/lesson-content';
 import { getSession } from '@/lib/session';
 import { TEXTBOOK_PATH, textbookContents } from '@/lib/textbook';
 import styles from '@/components/materials/materials.module.css';
@@ -44,6 +45,8 @@ export default async function BookChapterPage({ params }: Props) {
   const part = book?.parts.find((item) => item.id === chapter.partId)?.title;
   const prev = chapters.find((item) => item.number === number - 1);
   const next = chapters.find((item) => item.number === number + 1);
+  // 강별 자료 of 기획편, listed under the chapters in the left table of contents.
+  const lessonMaterials = course.lessons.filter((lesson) => (getLessonContent(course.courseId, lesson.id)?.materials.length ?? 0) > 0);
   const terms = new Map((chapter.glossary ?? []).map((term) => [term.id, term]));
   // About 500 Korean characters a minute (readability round 2).
   const text = chapter.sections.flatMap((section) => [section.lead, ...section.paragraphs, section.key ?? '', section.example?.text ?? '', ...(section.details?.paragraphs ?? [])]);
@@ -66,6 +69,12 @@ export default async function BookChapterPage({ params }: Props) {
             </Link>
           ))}
         </details>
+        {lessonMaterials.length > 0 && (
+          <details className={`${styles.tocGroup} ${styles.others} ${styles.wideOnly}`}>
+            <summary className={styles.tocLabel}>강별 자료</summary>
+            {lessonMaterials.map((lesson) => <Link key={lesson.id} href={materialPath(lesson.id)}>{lesson.title}</Link>)}
+          </details>
+        )}
       </nav>
 
       <article className={styles.article}>
