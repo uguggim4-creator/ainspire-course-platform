@@ -44,12 +44,8 @@
 .iconButton:hover { color: var(--ink); background: var(--hover); }
 
 /* Reading pages: no site menu, only the page and its own table of contents. */
-/* Reading on a narrow screen: the page alone, no menu. */
-@media (max-width: 899px) {
-  .app.focus { grid-template-columns: minmax(0, 1fr); }
-  .app.focus .side, .app.focus .crumb, .app.focus ~ .tabbar { display: none; }
-  .app.focus .panel { margin: 8px; padding-top: 16px; }
-}
+.app.focus { grid-template-columns: minmax(0, 1fr); }
+.app.focus .panel { margin: 8px; padding-top: 16px; }
 
 /* The page sits on its own inset panel. */
 .panel { min-width: 0; margin: 8px 8px 8px 0; background: var(--bg); border: 1px solid var(--line); border-radius: 18px; overflow: clip; }
