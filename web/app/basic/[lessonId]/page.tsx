@@ -34,7 +34,7 @@ export default async function BasicGuidePage({ params }: Props) {
   const next = step(BASIC_IDS[at + 1]);
 
   return (
-    <div className={`${styles.read} ${readingFont.variable}`} style={{ padding: '16px' }}>
+    <div className={`${styles.read} ${readingFont.variable}`}>
       <nav className={styles.toc} aria-label="자료 목차">
         <ReadingNav tocLabel="자료 목차" back={{ href: '/basic', label: '← 기본 영상 편집' }} unit="단계" />
         <GuideTocTree guide={guide} rounds={BASIC_IDS.map((id) => course.lessons.find((item) => item.id === id)!).filter(Boolean)} currentId={lessonId} hrefOf={basicPath} />
