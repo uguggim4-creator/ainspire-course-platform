@@ -62,7 +62,7 @@ export default async function BookChapterPage({ params }: Props) {
         </div>
         {lessonMaterials.length > 0 && (
           <details className={`${styles.tocGroup} ${styles.others} ${styles.wideOnly}`}>
-            <summary className={styles.tocLabel}>강별 자료</summary>
+            <summary className={styles.tocLabel}>영상별 자료</summary>
             {lessonMaterials.map((lesson) => <Link key={lesson.id} href={materialPath(lesson.id)}>{lesson.title}</Link>)}
           </details>
         )}

@@ -35,7 +35,7 @@ export async function LibraryIndex({ only }: { only?: string }) {
         id: part.id, name: part.name, open, kind: `교재 · ${book.chapters.length}장`, title: part.name, subtitle: book.subtitle,
         // 강별 자료 sit in the reading page's left table of contents, not on the card.
         href: open ? bookChapterPath(1) : undefined, resume: true, tone: 'violet',
-        points: [book.subtitle, `교재 ${book.chapters.length}장 · 강별 자료`], total: book.chapters.length,
+        points: [book.subtitle, `교재 ${book.chapters.length}장 · 영상별 자료`], total: book.chapters.length,
       }];
     }
     const card = GUIDE_CARDS[part.id];
