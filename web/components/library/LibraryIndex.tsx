@@ -14,9 +14,9 @@ import styles from '@/components/dashboard/dashboard.module.css';
  * reading page's left table of contents. Locked parts get no link.
  */
 /** Card text for the parts read as 회 guides (2강, 3강). */
-const GUIDE_CARDS: Record<string, Pick<LibraryPart, 'title' | 'tone' | 'points'>> = {
-  'gen5-basic': { title: 'Premiere Pro 15초 세로 쇼츠', tone: 'teal', points: ['편집 기술 → 좋은 편집', '화면 디자인 → AI'] },
-  'gen5-part3': { title: 'AI에게 편집 맡기기', tone: 'amber', points: ['Claude Code · Codex 설치', 'Premiere MCP · FFmpeg · ArtCraft · CapCut'] },
+const GUIDE_CARDS: Record<string, Pick<LibraryPart, 'tone' | 'points'>> = {
+  'gen5-basic': { tone: 'teal', points: ['편집 기술 → 좋은 편집', '화면 디자인 → AI'] },
+  'gen5-part3': { tone: 'amber', points: ['Claude Code · Codex 설치', 'Premiere MCP · FFmpeg · ArtCraft · CapCut'] },
 };
 
 /** `only`: a part id, for /my/library/<slug> (the 강의 자료 sub menu). */
@@ -32,7 +32,7 @@ export async function LibraryIndex({ only }: { only?: string }) {
 
     if (hasBook) {
       return [{
-        id: part.id, name: part.name, open, kind: `교재 · ${book.chapters.length}장`, title: book.title, subtitle: book.subtitle,
+        id: part.id, name: part.name, open, kind: `교재 · ${book.chapters.length}장`, title: part.name, subtitle: book.subtitle,
         // 강별 자료 sit in the reading page's left table of contents, not on the card.
         href: open ? bookChapterPath(1) : undefined, resume: true, tone: 'violet',
         points: [book.subtitle, `교재 ${book.chapters.length}장 · 강별 자료`], total: book.chapters.length,
@@ -42,8 +42,8 @@ export async function LibraryIndex({ only }: { only?: string }) {
     if (guides.length && card) {
       const rounds = guides.filter((item) => !item.id.endsWith('c')).length;
       return [{
-        id: part.id, name: part.name, open, kind: `교안 · ${rounds}회${guides.length > rounds ? ' + 부록' : ''}`,
-        ...card, subtitle: card.points.join(' → '),
+        id: part.id, name: part.name, open, kind: `교안 · ${rounds}장${guides.length > rounds ? ' + 부록' : ''}`,
+        title: part.name, ...card, subtitle: card.points.join(' → '),
         href: open ? materialPath(guides[0].id) : undefined, resume: false,
       }];
     }

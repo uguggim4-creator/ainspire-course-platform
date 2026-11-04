@@ -25,11 +25,11 @@ export default function BasicIndexPage() {
       </nav>
       <section className={`${styles.card} ${styles.span2}`}>
         <h1 className={styles.title}>2강 기본 영상 편집</h1>
-        <p className={styles.muted}>Premiere Pro로 15초 세로 쇼츠 만들기. 4단계, 6회.</p>
+        <p className={styles.muted}>Premiere Pro로 15초 세로 쇼츠 만들기. 4단계, 6장.</p>
         <figure style={{ margin: '14px 0 0' }}>
           <video src="/basic/files/basic/v4-after.mp4#t=0.5" controls playsInline preload="metadata"
             style={{ display: 'block', width: 'auto', maxWidth: '100%', maxHeight: '60vh', borderRadius: 12 }} aria-label="완성 예시 영상" />
-          <figcaption className={styles.muted} style={{ marginTop: 6, fontSize: 13 }}>완성 예시: 4회에서 만드는 B편(13.7초, 소리 있음)</figcaption>
+          <figcaption className={styles.muted} style={{ marginTop: 6, fontSize: 13 }}>완성 예시: 4장에서 만드는 B편(13.7초, 소리 있음)</figcaption>
         </figure>
       </section>
       {STAGES.map((stage) => (

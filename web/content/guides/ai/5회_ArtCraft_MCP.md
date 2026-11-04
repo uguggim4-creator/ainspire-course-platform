@@ -1,6 +1,6 @@
-# 5회. ArtCraft MCP
+# 5장 ArtCraft MCP
 
-이번 회는 Premiere 없이 AI에게 편집을 맡기겠습니다. FilmCraft는 Premiere와 구조가 비슷한 편집기인데, 창을 열지 않아도 AI가 명령으로 움직입니다.
+이번 장에서는 Premiere 없이 AI에게 편집을 맡기겠습니다. FilmCraft는 Premiere와 구조가 비슷한 편집기인데, 창을 열지 않아도 AI가 명령으로 움직입니다.
 
 ## ArtCraft {#s1}
 
@@ -49,7 +49,7 @@ filmcraft로 source의 01_반죽, 03_단팥빵, 04_케이크를 가져와 줘.
 9초 화면을 보여 줘.
 ```
 
-케이크 영상만 가로라 위아래가 검게 비어 있습니다. 2강 2회의 Fill frame과 같은 일을 시킵니다.
+케이크 영상만 가로라 위아래가 검게 비어 있습니다. 2강 2장의 Fill frame과 같은 일을 시킵니다.
 
 ```지시문
 가로 영상이 세로 화면을 꽉 채우게 해 줘.

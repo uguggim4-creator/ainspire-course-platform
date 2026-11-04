@@ -66,7 +66,6 @@ export function LibraryView({ parts, imwebHref }: Props) {
                 </span>
               )}
               <span className={styles.foot}>
-                <span className={`${styles.tag} ${styles[part.tone]}`}>{part.name}</span>
                 <span className={styles.footText}>{resume ? `이어 읽기 · ${resume.label.split(' · ')[0]}` : part.kind}</span>
               </span>
             </>

@@ -1,4 +1,4 @@
-# 3회. Keyframe · Color · Audio · Export
+# 3장 Keyframe · Color · Audio · Export
 
 컷과 글자가 놓였으니 마무리하겠습니다. 화면에 움직임을 넣고, 튀는 색을 맞추고, 음악을 깔아 세로 영상 파일로 내보냅니다.
 

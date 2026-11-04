@@ -40,20 +40,20 @@ export const course: Course = {
     { id: 'l9', title: '9강. 작가가 되는 법', question: '100장 중 1장을 고르는 기준은 무엇인가?' },
     { id: 'sp', title: '특강. 돈이 되는 기획', question: '이 기획력을 어떻게 일로 바꾸나?' },
     // 2강 기본 영상 편집 — 영문 Premiere 용어·자료 중심으로 다시 짠 6회(사용자 지시 2026-10-31, 영상기본편/실제교안).
-    { id: 'b1', title: '1회. Project · Timeline · Cut', question: 'New Project · Import · Q · W · Ripple Delete' },
-    { id: 'b2', title: '2회. Image · Text', question: 'Insert · Fill frame · Duration · Type Tool · Properties' },
-    { id: 'b3', title: '3회. Keyframe · Color · Audio · Export', question: 'Scale Keyframe · Temperature · Add Edit · Level · Export' },
-    { id: 'b4', title: '4회. 좋은 편집', question: 'Hook · 컷 길이 · 박자 · 순서 · 빼기' },
-    { id: 'b5', title: '5회. 화면 디자인', question: 'Safe Margins · 위치 · 크기 · Stroke · 무료 글꼴' },
-    { id: 'b6', title: '6회. Premiere AI', question: 'Transcribe · Captions · Enhance Speech · Remix · Auto Reframe' },
-    { id: 'bc', title: '부록. 단축키 · 용어', question: '키 · 메뉴 경로 · 용어 · 키가 안 먹을 때' },
+    { id: 'b1', title: '1장 Project · Timeline · Cut', question: 'New Project · Import · Q · W · Ripple Delete' },
+    { id: 'b2', title: '2장 Image · Text', question: 'Insert · Fill frame · Duration · Type Tool · Properties' },
+    { id: 'b3', title: '3장 Keyframe · Color · Audio · Export', question: 'Scale Keyframe · Temperature · Add Edit · Level · Export' },
+    { id: 'b4', title: '4장 좋은 편집', question: 'Hook · 컷 길이 · 박자 · 순서 · 빼기' },
+    { id: 'b5', title: '5장 화면 디자인', question: 'Safe Margins · 위치 · 크기 · Stroke · 무료 글꼴' },
+    { id: 'b6', title: '6장 Premiere AI', question: 'Transcribe · Captions · Enhance Speech · Remix · Auto Reframe' },
+    { id: 'bc', title: '부록 단축키 · 용어', question: '키 · 메뉴 경로 · 용어 · 키가 안 먹을 때' },
     // 3강 AI 영상 편집 — AI Agent에게 편집을 맡기는 법(사용자 지시 2026-11-03, AI영상편집/실제교안).
-    { id: 'a1', title: '1회. Claude Code · Codex', question: '요금 · 성능 · 설치 · 첫 지시 · MCP 등록' },
-    { id: 'a2', title: '2회. AI Agent · 지시', question: '도구 고르기 · 폴더 · 지시문 · 확인' },
-    { id: 'a3', title: '3회. Premiere MCP', question: 'MCP Bridge · 템플릿 교체 · 상태 기록' },
-    { id: 'a4', title: '4회. FFmpeg', question: '규격 · 세로 변환 · 이어 붙이기 · ffprobe' },
-    { id: 'a5', title: '5회. ArtCraft MCP', question: 'FilmCraft · Sequence · Fill frame · Export' },
-    { id: 'a6', title: '6회. CapCut', question: 'draft · capcut-cli · 자막 · lint' },
+    { id: 'a1', title: '1장 Claude Code · Codex', question: '요금 · 성능 · 설치 · 첫 지시 · MCP 등록' },
+    { id: 'a2', title: '2장 AI Agent · 지시', question: '도구 고르기 · 폴더 · 지시문 · 확인' },
+    { id: 'a3', title: '3장 Premiere MCP', question: 'MCP Bridge · 템플릿 교체 · 상태 기록' },
+    { id: 'a4', title: '4장 FFmpeg', question: '규격 · 세로 변환 · 이어 붙이기 · ffprobe' },
+    { id: 'a5', title: '5장 ArtCraft MCP', question: 'FilmCraft · Sequence · Fill frame · Export' },
+    { id: 'a6', title: '6장 CapCut', question: 'draft · capcut-cli · 자막 · lint' },
   ],
 };
 
@@ -111,8 +111,8 @@ export function findCourse(slug: string): Course | undefined {
   return slug === course.slug ? course : undefined;
 }
 
-/** The title prefix ("1강", "01회", "특강", "과제") is the lesson's own label. */
-export const lessonLabel = (lesson: Lesson) => lesson.title.match(/^(\S+)\./)?.[1] ?? '';
+/** The title prefix ("1강.", "1장", "부록", "특강.") is the lesson's own label. */
+export const lessonLabel = (lesson: Lesson) => lesson.title.match(/^(\S+?)\.\s|^(\d+장|부록)\s/)?.slice(1).find(Boolean) ?? '';
 /** The title without its label prefix. */
-export const lessonName = (lesson: Lesson) => lesson.title.replace(/^\S+\.\s*/, '');
+export const lessonName = (lesson: Lesson) => lesson.title.replace(/^(\S+\.|\d+장|부록)\s*/, '');
 export const materialPath = (lessonId: string, materialId?: string) => `${LIBRARY_PATH}/${lessonId}${materialId ? `#${materialId}` : ''}`;
