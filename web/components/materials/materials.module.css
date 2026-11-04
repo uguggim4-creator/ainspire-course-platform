@@ -116,6 +116,8 @@
 .figHead .look { margin: 0; }
 .shot { position: relative; }
 .zoom { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+/* A cropped capture keeps its own size instead of stretching to the column; wide ones still fit. */
+.zoom img { width: auto !important; max-width: 100%; }
 .zoomed { width: calc(100vw / var(--z)); height: calc(100dvh / var(--z)); max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #000; cursor: zoom-out; }
 .zoomed::backdrop { background: #000; }
 .zoomed[open] { display: grid; place-items: center; }
