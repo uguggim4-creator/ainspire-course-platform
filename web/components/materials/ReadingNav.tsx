@@ -36,6 +36,12 @@ export function ReadingNav({ tocLabel, back, unit, resumeLabel }: Props) {
     const steps = links.filter((link) => link.dataset.step !== undefined);
     const targets = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1)))).filter((el): el is HTMLElement => Boolean(el));
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Book: the table of contents lists chapters, so the place to come back to is the chapter.
+    if (resumeLabel) {
+      try { localStorage.setItem(LAST_READ_KEY, JSON.stringify({ href: pathname, label: resumeLabel })); } catch { /* not saved */ }
+      const here = toc?.querySelector<HTMLElement>('a[aria-current="page"]');
+      if (toc && here && toc.scrollWidth > toc.clientWidth) toc.scrollLeft += here.getBoundingClientRect().left - toc.getBoundingClientRect().left - toc.clientWidth / 3;
+    }
     let current: HTMLAnchorElement | null = null;
 
     const mark = (id: string) => {
@@ -50,9 +56,6 @@ export function ReadingNav({ tocLabel, back, unit, resumeLabel }: Props) {
       const index = links.indexOf(link);
       const step = steps.filter((item) => links.indexOf(item) <= index).length;
       setCount(step ? `${step}/${steps.length}${unit}` : '');
-      if (resumeLabel && link.dataset.step !== undefined) {
-        try { localStorage.setItem(LAST_READ_KEY, JSON.stringify({ href: `${pathname}#${id}`, label: `${resumeLabel} · ${link.textContent ?? ''}` })); } catch { /* not saved */ }
-      }
       // Phone chip row scrolls sideways; on wide screens the column scrolls vertically.
       const row = toc.scrollWidth > toc.clientWidth;
       const box = toc.getBoundingClientRect();

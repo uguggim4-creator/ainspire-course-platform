@@ -52,19 +52,14 @@ export default async function BookChapterPage({ params }: Props) {
     <div className={`${styles.read} ${readingFont.variable}`}>
       <nav className={styles.toc} aria-label="교재 목차">
         <ReadingNav tocLabel="교재 목차" back={{ href: LIBRARY_PATH, label: '← 강의 자료' }} unit="" resumeLabel={`${number}장`} />
+        {/* Chapters only, no list of sections (user request 2026-11-04). */}
         <div className={styles.tocGroup}>
-          <span className={styles.tocLabel}>{number}장</span>
-          {chapter.sections.map((section) => <a key={section.id} href={`#${section.id}`} data-step>{section.title}</a>)}
-          {chapter.exercise && <a href="#exercise">실습 · {chapter.exercise.title}</a>}
-        </div>
-        <details className={`${styles.tocGroup} ${styles.others} ${styles.wideOnly}`}>
-          <summary className={styles.tocLabel}>다른 장 보기</summary>
           {chapters.map((item) => (
             <Link key={item.number} href={bookChapterPath(item.number)} aria-current={item.number === number ? 'page' : undefined}>
-              {item.number}장 {item.title}
+              {item.number}장
             </Link>
           ))}
-        </details>
+        </div>
         {lessonMaterials.length > 0 && (
           <details className={`${styles.tocGroup} ${styles.others} ${styles.wideOnly}`}>
             <summary className={styles.tocLabel}>강별 자료</summary>
