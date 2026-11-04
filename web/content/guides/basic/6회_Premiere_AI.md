@@ -1,64 +1,64 @@
 # 6회. Premiere AI
 
-지금까지 손으로 한 일 중 자막, 목소리 다듬기, 음악 길이 맞추기, 세로 변환은 Premiere의 AI 기능으로 줄일 수 있어요.
+지금까지 손으로 한 일 중 자막, 목소리 다듬기, 음악 길이 맞추기, 세로 변환은 Premiere의 AI 기능으로 줄일 수 있습니다.
 
 ## 따라 하기 {#s2}
 
 ### Transcribe {#s3}
 
-자막부터 시작해요. 말소리를 글로 받아쓰고, 그 글로 자막을 만들어요. Timeline에 말소리 클립을 놓고 메뉴 **Window > Text**를 열어요. Project 패널에서 그 클립을 오른쪽 클릭해서 **Transcribe...**를 누르면 아래 창이 나와요.
+자막부터 시작합니다. 말소리를 글로 받아쓰고, 그 글로 자막을 만듭니다. Timeline에 말소리 클립을 놓고 메뉴 **Window > Text**를 엽니다. Project 패널에서 그 클립을 오른쪽 클릭해서 **Transcribe...**를 누르면 아래 창이 나옵니다.
 
 > 사진: b6-transcribe-c | ① Language ② Speaker labeling ③ Transcribe
 
-① Language를 **Korean**으로 바꾸는 게 중요해요. 기본값 English로 두면 한국어가 엉뚱한 영어로 나와요. 혼자 말한 영상이면 ②는 **No, don't separate speakers**로 두고 ③을 눌러요. 끝나면 받아쓴 글이 Transcript 탭에 나와요.
+① Language를 **Korean**으로 바꾸는 게 중요합니다. 기본값 English로 두면 한국어가 엉뚱한 영어로 나와요. 혼자 말한 영상이면 ②는 **No, don't separate speakers**로 두고 ③을 누릅니다. 끝나면 받아쓴 글이 Transcript 탭에 나옵니다.
 
 > 사진: b6-transcript-c | ① Transcript 탭 ② 받아쓴 글 ③ 메뉴(...)
 
 ### Captions {#s4}
 
-받아쓴 글을 자막으로 바꿔요. Transcript 탭의 ③ 메뉴(...)에서 **Create captions...**를 고르고, 열린 창에서 **Create captions**를 눌러요.
+받아쓴 글을 자막으로 바꿉니다. Transcript 탭의 ③ 메뉴(...)에서 **Create captions...**를 고르고, 열린 창에서 **Create captions**를 누릅니다.
 
 > 사진: b6-captions-c | ① Captions 목록 ② Timeline의 자막 줄 ③ Program Monitor의 자막
 
-① 문장을 두 번 눌러 틀린 글자를 고쳐요. 기본 자막은 작고 아래쪽에 있어서 앱 글자에 가려요. 자막 줄의 첫 자막을 누르고 Shift를 누른 채 마지막 자막을 눌러 모두 고른 뒤, Properties에서 크기(60~70)와 위치를 5회 기준대로 바꿔요.
+① 문장을 두 번 눌러 틀린 글자를 고칩니다. 기본 자막은 작고 아래쪽에 있어서 앱 글자에 가립니다. 자막 줄의 첫 자막을 누르고 Shift를 누른 채 마지막 자막을 눌러 모두 고른 뒤, Properties에서 크기(60~70)와 위치를 5회 기준대로 바꿉니다.
 
 ### Enhance Speech {#s5}
 
-자막을 만들었으면 그 목소리도 다듬어요. 핸드폰으로 녹음해 울리거나 잡음이 있을 때 써요. 말소리 클립을 고르고 **Essential Sound** 탭에서 ① **Dialogue**를 누른 뒤 ② **Enhance**를 눌러요.
+자막을 만들었으면 그 목소리도 다듬습니다. 핸드폰으로 녹음해 울리거나 잡음이 있을 때 씁니다. 말소리 클립을 고르고 **Essential Sound** 탭에서 ① **Dialogue**를 누른 뒤 ② **Enhance**를 누릅니다.
 
 > 사진: b6-enhance-c | ① Dialogue ② Enhance 버튼
 
 ### Remix {#s6}
 
-음악 길이도 맡길 수 있어요. 3회에서는 음악 끝을 잘랐지만, Remix는 곡의 끝부분까지 자연스럽게 이어 영상 길이에 맞춰요. 음악 클립을 고르고 Essential Sound 탭에서 ① **Music**을 누른 뒤 ② **Duration**을 켜고 ③ Method를 **Remix**로 두고, Target Duration에 영상 길이를 적어요.
+음악 길이도 맡길 수 있어요. 3회에서는 음악 끝을 잘랐지만, Remix는 곡의 끝부분까지 자연스럽게 이어 영상 길이에 맞춥니다. 음악 클립을 고르고 Essential Sound 탭에서 ① **Music**을 누른 뒤 ② **Duration**을 켜고 ③ Method를 **Remix**로 두고, Target Duration에 영상 길이를 적습니다.
 
 > 사진: b6-remix-c | ① Music ② Duration 켜기 ③ Method: Remix
 
 ### Auto Reframe {#s7}
 
-가로로 찍은 영상도 쇼츠로 쓸 수 있어요. Auto Reframe은 주인공을 따라가며 세로로 잘라요.
+가로로 찍은 영상도 쇼츠로 쓸 수 있습니다. Auto Reframe은 주인공을 따라가며 세로로 자릅니다.
 
 > 사진: b6-reframe-result | 가로(16:9) 원본과 Auto Reframe으로 만든 세로(9:16)
 
-Project 패널에서 가로 영상을 오른쪽 클릭해 **New Sequence From Clip**으로 Sequence를 만들고, 메뉴 **Sequence > Auto Reframe Sequence...**를 열어요. ① **Vertical 9:16**, ② `1080` x `1920`으로 두고 ③ **Create**를 누르면 새 세로 Sequence가 생겨요. 원본은 그대로 남아요.
+Project 패널에서 가로 영상을 오른쪽 클릭해 **New Sequence From Clip**으로 Sequence를 만들고, 메뉴 **Sequence > Auto Reframe Sequence...**를 엽니다. ① **Vertical 9:16**, ② `1080` x `1920`으로 두고 ③ **Create**를 누르면 새 세로 Sequence가 생깁니다. 원본은 그대로 남아요.
 
 > 사진: b6-reframe-c | ① Vertical 9:16 ② 1080 x 1920 ③ Create
 
 ### Scene Edit Detection {#s8}
 
-여러 장면이 한 파일로 이어진 영상을 받았다면 손으로 자르지 않아도 돼요. Timeline에서 오른쪽 클릭 후 **Scene Edit Detection...**을 고르고 **Analyze**를 누르면 장면이 바뀌는 곳마다 컷이 생겨요.
+여러 장면이 한 파일로 이어진 영상을 받았다면 손으로 자르지 않아도 됩니다. Timeline에서 오른쪽 클릭 후 **Scene Edit Detection...**을 고르고 **Analyze**를 누르면 장면이 바뀌는 곳마다 컷이 생깁니다.
 
 > 사진: b6-scene-c | 클립 오른쪽 클릭 메뉴
 
 ### Generative Extend {#s9}
 
-컷이 조금 모자랄 때는 클립 끝을 AI로 늘려요. Tools 패널 맨 아래 **Generative Extend Tool**을 고르고 클립 끝을 오른쪽으로 끌면 영상은 2초까지 늘어나요. 인터넷과 Adobe 계정이 필요하고 생성 크레딧이 들 수 있어요.
+컷이 조금 모자랄 때는 클립 끝을 AI로 늘립니다. Tools 패널 맨 아래 **Generative Extend Tool**을 고르고 클립 끝을 오른쪽으로 끌면 영상은 2초까지 늘어납니다. 인터넷과 Adobe 계정이 필요하고 생성 크레딧이 들 수 있습니다.
 
 > 사진: b6-genextend-c | Tools 패널의 Generative Extend Tool
 
 ## 바깥 AI와 함께 쓰기 {#s10}
 
-Premiere 밖의 AI는 편집 전 준비에 써요. ChatGPT나 Claude에 클립 목록을 주면 순서와 화면 글자를 뽑아 줘요. 결과는 그대로 쓰지 말고 4회 점검 목록으로 한 번 걸러요.
+Premiere 밖의 AI는 편집 전 준비에 씁니다. ChatGPT나 Claude에 클립 목록을 주면 순서와 화면 글자를 뽑아 줍니다. 결과는 그대로 쓰지 말고 4회 점검 목록으로 한 번 거릅니다.
 
 ```요청 예시
 빵집 15초 쇼츠. 클립: 반죽, 케이크, 제빵사, 진열대, 가게 전경.
