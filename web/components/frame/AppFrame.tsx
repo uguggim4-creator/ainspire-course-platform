@@ -69,18 +69,15 @@ export function AppFrame({ menu, displayName, email, upsellHref, children }: Pro
   const inside = menu.filter((item) => !item.external);
   const outside = menu.filter((item) => item.external);
   const here = inside.find(isCurrent);
-  // Reading a book chapter or a 교안 (anything under 강의 자료/…): the page's own
-  // table of contents is the only menu; its "← 강의 자료" brings the site menu back.
+  // Reading a book chapter or a 교안 (anything under 강의 자료/…) keeps the site menu on
+  // a wide screen (user request 2026-11-04). On a narrow one the page's own table of
+  // contents is the only menu; its "← 강의 자료" brings the site menu back.
   const partPage = menu.some((item) => item.sub?.some((sub) => sub.href === pathname));
   const reading = pathname.startsWith('/my/library/') && !partPage;
 
-  if (reading) {
-    return <div className={`${styles.app} ${styles.focus}`}><div className={styles.panel}>{children}</div></div>;
-  }
-
   return (
     <>
-      <div className={styles.app}>
+      <div className={`${styles.app}${reading ? ` ${styles.focus}` : ''}`}>
         <nav className={styles.side} aria-label="메뉴">
           <Link href="/my" className={styles.brand}><BrandSymbol /><span><BrandWord /><small>CLASS / 05</small></span></Link>
           <p className={styles.group}>메뉴</p>
