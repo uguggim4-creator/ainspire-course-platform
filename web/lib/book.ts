@@ -2,10 +2,10 @@ import 'server-only';
 import { cache } from 'react';
 
 /**
- * The 5기 textbook manuscript (기획강의/5기_학습자료/course-content), uploaded by
- * tools/textbook/sync-data.mjs to the private bucket as book/*.json. Chapters are
- * rendered in the site's own reading layout; images and clips are served from the
- * built textbook through /my/textbook.
+ * The 5기 textbook manuscript, in the repo at content/book (2026-11-04: every edit
+ * is a git commit and reaches students with a deploy, not on upload). It is only
+ * read on the server. Chapters are rendered in the site's own reading layout;
+ * images and clips are served from the built textbook through /my/textbook.
  */
 export type BookSection = {
   id: string; title: string; lead: string; paragraphs: string[]; key?: string;
@@ -37,17 +37,9 @@ export const BOOK_IMAGES_PATH = '/my/book-images';
 export const bookChapterPath = (number: number, anchor?: string) => `${BOOK_PATH}/${number}${anchor ? `#${anchor}` : ''}`;
 
 async function load<T>(name: string): Promise<T | null> {
-  const base = process.env.SUPABASE_URL?.replace(/\/$/, '');
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!base || !key) return null;
   try {
-    const response = await fetch(`${base}/storage/v1/object/gen5-materials/book/${name}`, {
-      headers: { apikey: key, Authorization: `Bearer ${key}` },
-      next: { revalidate: 300 },
-    });
-    return response.ok ? ((await response.json()) as T) : null;
-  } catch (error) {
-    console.error(JSON.stringify({ scope: 'book', event: 'load_failed', name, error: String(error) }));
+    return (await import(`../content/book/${name}`)).default as T;
+  } catch {
     return null;
   }
 }

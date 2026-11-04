@@ -1,0 +1,379 @@
+{
+  "items": {
+    "punctum-photo": {
+      "id": "punctum-photo",
+      "src": "assets/originals/3rd-p03-2160.jpg",
+      "title": "오래된 사진으로 설명하는 시간과 상실",
+      "source": "3기 Part 1 · 36:00",
+      "caption": "강의에서 시간과 사진의 관계를 설명하며 보여 준 화면입니다.",
+      "alt": "P1의 시간·푼크툼 사례",
+      "keywords": [
+        "오래된 사진",
+        "시간의 푼크툼",
+        "멜랑콜리"
+      ],
+      "kind": "frame"
+    },
+    "wide-lens": {
+      "id": "wide-lens",
+      "src": "assets/originals/3rd-p04-0390.jpg",
+      "title": "〈타락천사〉 장면과 촬영 현장의 AI 재구성",
+      "source": "3기 Part 2 · 06:30",
+      "caption": "위쪽은 강의가 제시한 영화 장면, 아래쪽은 촬영 현장을 AI로 재구성한 설명용 이미지입니다.",
+      "alt": "광각 렌즈 사례",
+      "keywords": [
+        "타락천사"
+      ],
+      "kind": "frame"
+    },
+    "rembrandt": {
+      "id": "rembrandt",
+      "src": "assets/originals/3rd-p05-0525.jpg",
+      "title": "렘브란트 조명의 얼굴과 그림자",
+      "source": "3기 Part 3 · 08:45",
+      "caption": "강의가 사용한 조명 설명 화면입니다. 반대쪽 뺨의 빛과 코 그림자를 확인합니다.",
+      "alt": "얼굴 조명 사례",
+      "keywords": [
+        "렘브란트"
+      ],
+      "kind": "frame"
+    },
+    "vanishing": {
+      "id": "vanishing",
+      "src": "assets/originals/3rd-p06-0390.jpg",
+      "title": "〈최후의 만찬〉으로 보는 소실점",
+      "source": "3기 Part 4 · 06:30",
+      "caption": "강의 화면에 표시된 선을 따라가며 시선이 모이는 지점을 봅니다.",
+      "alt": "1점 투시 사례",
+      "keywords": [
+        "최후의 만찬",
+        "1점 투시"
+      ],
+      "kind": "frame"
+    },
+    "layers": {
+      "id": "layers",
+      "src": "assets/originals/3rd-p06-0870.jpg",
+      "title": "앞쪽 잎·인물·뒤쪽 산의 공간 층",
+      "source": "3기 Part 4 · 14:30",
+      "caption": "강의의 숲 예제입니다. 가까운 잎과 중간의 인물, 멀리 있는 산을 구분합니다.",
+      "alt": "전경·중경·후경 사례",
+      "keywords": [
+        "숲",
+        "전경",
+        "중경",
+        "후경"
+      ],
+      "kind": "frame"
+    },
+    "speed-wide": {
+      "id": "speed-wide",
+      "src": "assets/originals/3rd-p07-0900.jpg",
+      "title": "레이싱 장면의 렌즈와 속도감",
+      "source": "3기 Part 5 · 15:00",
+      "caption": "강의가 사용한 레이싱 예제의 화면입니다.",
+      "alt": "렌즈와 속도감 사례",
+      "keywords": [
+        "레이싱",
+        "속도감"
+      ],
+      "kind": "frame"
+    },
+    "pullout": {
+      "id": "pullout",
+      "src": "assets/originals/3rd-p07-1260.jpg",
+      "title": "인물에서 공간으로 멀어지는 풀아웃",
+      "source": "3기 Part 5 · 21:00",
+      "caption": "강의의 풀아웃 예제입니다. 시작과 끝의 화면 범위가 어떻게 달라지는지 설명합니다.",
+      "alt": "풀아웃 시연",
+      "keywords": [
+        "풀아웃",
+        "풀 아웃"
+      ],
+      "kind": "frame"
+    },
+    "hal": {
+      "id": "hal",
+      "src": "assets/originals/3rd-p08-0540.jpg",
+      "title": "HAL 9000과 화면 밖 존재의 사례",
+      "source": "3기 Part 6 · 09:00",
+      "caption": "강의에서 〈2001 스페이스 오디세이〉로 보이지 않는 존재를 설명한 화면입니다.",
+      "alt": "화면 밖 소리 사례",
+      "keywords": [
+        "HAL",
+        "할 9000",
+        "아쿠스메트르"
+      ],
+      "kind": "frame"
+    },
+    "monster": {
+      "id": "monster",
+      "src": "assets/originals/3rd-p09-0600.jpg",
+      "title": "위험을 먼저 보여주는 서스펜스 시연",
+      "source": "3기 Part 7 · 10:00",
+      "caption": "강의에서 환풍구 속 괴물과 이를 모르는 인물을 연결한 AI 시연 화면입니다.",
+      "alt": "서스펜스 편집 시연",
+      "keywords": [
+        "환풍구",
+        "서스펜스"
+      ],
+      "kind": "frame"
+    },
+    "godfather": {
+      "id": "godfather",
+      "src": "assets/originals/3rd-p09-1060.jpg",
+      "title": "〈대부〉 세례식 교차편집",
+      "source": "3기 Part 7 · 17:40",
+      "caption": "강의에서 재생한 영화 장면의 정지 캡처입니다. 세례식과 다른 사건을 번갈아 보여주는 편집을 설명합니다.",
+      "alt": "교차편집 사례",
+      "keywords": [
+        "대부",
+        "세례식"
+      ],
+      "kind": "frame"
+    },
+    "curation": {
+      "id": "curation",
+      "src": "assets/originals/3rd-p02-1330.jpg",
+      "title": "발산·수렴·선택 설명",
+      "source": "3기 Day 8 · 2부 22:10",
+      "caption": "강의에서 제시한 선택 과정과 큐레이션 점검 항목입니다. 화면의 도구 명령은 당시 시연 표기입니다.",
+      "alt": "큐레이션 사례",
+      "keywords": [
+        "발산",
+        "수렴",
+        "1%",
+        "큐레이션"
+      ],
+      "kind": "frame"
+    },
+    "mashup": {
+      "id": "mashup",
+      "src": "assets/originals/3rd-p02-0720.jpg",
+      "title": "수묵 산수와 드론을 결합한 사례",
+      "source": "3기 Day 8 · 2부 12:00",
+      "caption": "강의가 장르를 섞는 방법을 설명하며 보여 준 화면입니다.",
+      "alt": "장르 매시업 사례",
+      "keywords": [
+        "수묵",
+        "드론",
+        "매시업",
+        "조선"
+      ],
+      "kind": "frame"
+    },
+    "inpainting": {
+      "id": "inpainting",
+      "src": "assets/originals/3rd-p02-1730.jpg",
+      "title": "표정과 구도를 부분 수정하는 시연",
+      "source": "3기 Day 8 · 2부 28:50",
+      "caption": "강의에서 완성된 결과의 일부를 조정하는 방법을 설명한 화면입니다.",
+      "alt": "부분 수정 사례",
+      "keywords": [
+        "인페인팅",
+        "미세조정",
+        "표정 수정"
+      ],
+      "kind": "frame"
+    },
+    "ramp": {
+      "id": "ramp",
+      "src": "assets/originals/3rd-p08-2290.jpg",
+      "title": "〈300〉으로 보는 빠름과 느림의 대비",
+      "source": "3기 Part 6 · 38:10",
+      "caption": "강의 영상에서 가져온 화면입니다. 빠름·느림·빠름의 리듬을 설명하는 사례입니다.",
+      "alt": "스피드 램핑 사례",
+      "keywords": [
+        "300",
+        "스피드 램핑",
+        "스피드 램프"
+      ],
+      "kind": "frame"
+    },
+    "pdf-01": {
+      "id": "pdf-01",
+      "src": "assets/originals/2nd-part01-page01.png",
+      "title": "2기 교안 Part 1 원문",
+      "source": "2기 기획본질 Part 1 · PDF 1쪽",
+      "caption": "원교안의 실제 페이지입니다. 크게 보거나 PDF 전체를 열어 확인할 수 있습니다.",
+      "alt": "2기 기획본질 Part 1의 첫 페이지",
+      "pdf": "assets/originals/2nd-part01.pdf",
+      "kind": "pdf",
+      "keywords": []
+    },
+    "pdf-02": {
+      "id": "pdf-02",
+      "src": "assets/originals/2nd-part02-page01.png",
+      "title": "2기 교안 Part 2 원문",
+      "source": "2기 기획본질 Part 2 · PDF 1쪽",
+      "caption": "원교안의 실제 페이지입니다. 크게 보거나 PDF 전체를 열어 확인할 수 있습니다.",
+      "alt": "2기 기획본질 Part 2의 첫 페이지",
+      "pdf": "assets/originals/2nd-part02.pdf",
+      "kind": "pdf",
+      "keywords": []
+    },
+    "pdf-03": {
+      "id": "pdf-03",
+      "src": "assets/originals/2nd-part03-page01.png",
+      "title": "2기 교안 Part 3 원문",
+      "source": "2기 기획본질 Part 3 · PDF 1쪽",
+      "caption": "원교안의 실제 페이지입니다. 크게 보거나 PDF 전체를 열어 확인할 수 있습니다.",
+      "alt": "2기 기획본질 Part 3의 첫 페이지",
+      "pdf": "assets/originals/2nd-part03.pdf",
+      "kind": "pdf",
+      "keywords": []
+    },
+    "pdf-04": {
+      "id": "pdf-04",
+      "src": "assets/originals/2nd-part04-page01.png",
+      "title": "2기 교안 Part 4 원문",
+      "source": "2기 기획본질 Part 4 · PDF 1쪽",
+      "caption": "원교안의 실제 페이지입니다. 크게 보거나 PDF 전체를 열어 확인할 수 있습니다.",
+      "alt": "2기 기획본질 Part 4의 첫 페이지",
+      "pdf": "assets/originals/2nd-part04.pdf",
+      "kind": "pdf",
+      "keywords": []
+    },
+    "pdf-05": {
+      "id": "pdf-05",
+      "src": "assets/originals/2nd-part05-page01.png",
+      "title": "2기 교안 Part 5 원문",
+      "source": "2기 기획본질 Part 5 · PDF 1쪽",
+      "caption": "원교안의 실제 페이지입니다. 크게 보거나 PDF 전체를 열어 확인할 수 있습니다.",
+      "alt": "2기 기획본질 Part 5의 첫 페이지",
+      "pdf": "assets/originals/2nd-part05.pdf",
+      "kind": "pdf",
+      "keywords": []
+    },
+    "pdf-06": {
+      "id": "pdf-06",
+      "src": "assets/originals/2nd-part06-page01.png",
+      "title": "2기 교안 Part 6 원문",
+      "source": "2기 기획본질 Part 6 · PDF 1쪽",
+      "caption": "원교안의 실제 페이지입니다. 크게 보거나 PDF 전체를 열어 확인할 수 있습니다.",
+      "alt": "2기 기획본질 Part 6의 첫 페이지",
+      "pdf": "assets/originals/2nd-part06.pdf",
+      "kind": "pdf",
+      "keywords": []
+    },
+    "pdf-07": {
+      "id": "pdf-07",
+      "src": "assets/originals/2nd-part07-page01.png",
+      "title": "2기 교안 Part 7 원문",
+      "source": "2기 기획본질 Part 7 · PDF 1쪽",
+      "caption": "원교안의 실제 페이지입니다. 크게 보거나 PDF 전체를 열어 확인할 수 있습니다.",
+      "alt": "2기 기획본질 Part 7의 첫 페이지",
+      "pdf": "assets/originals/2nd-part07.pdf",
+      "kind": "pdf",
+      "keywords": []
+    },
+    "pdf-08": {
+      "id": "pdf-08",
+      "src": "assets/originals/2nd-part08-page01.png",
+      "title": "2기 교안 Part 8 원문",
+      "source": "2기 기획본질 Part 8 · PDF 1쪽",
+      "caption": "원교안의 실제 페이지입니다. 크게 보거나 PDF 전체를 열어 확인할 수 있습니다.",
+      "alt": "2기 기획본질 Part 8의 첫 페이지",
+      "pdf": "assets/originals/2nd-part08.pdf",
+      "kind": "pdf",
+      "keywords": []
+    },
+    "pdf-09": {
+      "id": "pdf-09",
+      "src": "assets/originals/2nd-part09-page01.png",
+      "title": "2기 교안 Part 9 원문",
+      "source": "2기 기획본질 Part 9 · PDF 1쪽",
+      "caption": "원교안의 실제 페이지입니다. 크게 보거나 PDF 전체를 열어 확인할 수 있습니다.",
+      "alt": "2기 기획본질 Part 9의 첫 페이지",
+      "pdf": "assets/originals/2nd-part09.pdf",
+      "kind": "pdf",
+      "keywords": []
+    },
+    "pdf-10": {
+      "id": "pdf-10",
+      "src": "assets/originals/2nd-part10-page01.png",
+      "title": "2기 교안 Part 10 원문",
+      "source": "2기 기획본질 Part 10 · PDF 1쪽",
+      "caption": "원교안의 실제 페이지입니다. 크게 보거나 PDF 전체를 열어 확인할 수 있습니다.",
+      "alt": "2기 기획본질 Part 10의 첫 페이지",
+      "pdf": "assets/originals/2nd-part10.pdf",
+      "kind": "pdf",
+      "keywords": []
+    },
+    "pdf-11": {
+      "id": "pdf-11",
+      "src": "assets/originals/2nd-part11-page01.png",
+      "title": "2기 교안 Part 11 원문",
+      "source": "2기 기획본질 Part 11 · PDF 1쪽",
+      "caption": "원교안의 실제 페이지입니다. 크게 보거나 PDF 전체를 열어 확인할 수 있습니다.",
+      "alt": "2기 기획본질 Part 11의 첫 페이지",
+      "pdf": "assets/originals/2nd-part11.pdf",
+      "kind": "pdf",
+      "keywords": []
+    },
+    "water-drop": {
+      "id": "water-drop",
+      "src": "assets/originals/water-drop-demo-poster.jpg",
+      "title": "물방울이 떨어지는 슬로모션 시연 · 5초",
+      "source": "3기 Part 1 · 10:46.2~10:51.2",
+      "caption": "강의에서 재생한 AI 시연을 5초 무음 영상으로 발췌했습니다.",
+      "alt": "물방울 시연의 시작 화면",
+      "kind": "frame",
+      "keywords": [],
+      "referenceStill": "assets/originals/3rd-p03-0655.jpg",
+      "videoSrc": "assets/originals/water-drop-demo.mp4",
+      "videoWidth": 1280,
+      "videoHeight": 580
+    },
+    "driver": {
+      "id": "driver",
+      "src": "assets/originals/3rd-p03-1915.jpg",
+      "title": "백미러를 의식하는 운전자 이미지",
+      "source": "3기 Part 1 · 31:55",
+      "caption": "강의에서 〈택시 드라이버〉를 언급하며 제시한 화면입니다.",
+      "alt": "백미러를 의식하는 운전자 이미지",
+      "kind": "frame",
+      "keywords": []
+    },
+    "tasks": {
+      "id": "tasks",
+      "src": "assets/originals/3rd-p03-2950.jpg",
+      "title": "강의의 두 자율 과제",
+      "source": "3기 Part 1 · 49:10",
+      "caption": "무표정한 얼굴과 다른 이미지의 결합, 얼굴 없이 사물·풍경으로 기다림을 표현하는 실제 과제 안내입니다.",
+      "alt": "강의의 두 자율 과제",
+      "kind": "frame",
+      "keywords": []
+    },
+    "color-contrast": {
+      "id": "color-contrast",
+      "src": "assets/originals/3rd-p05-1450.jpg",
+      "title": "차가운 청록과 따뜻한 오렌지의 대비",
+      "source": "3기 Part 3 · 24:10",
+      "caption": "강의에서 보색 대비를 설명하며 제시한 AI 이미지와 설명입니다.",
+      "alt": "차가운 청록과 따뜻한 오렌지의 대비",
+      "kind": "frame",
+      "keywords": []
+    },
+    "film-look": {
+      "id": "film-look",
+      "src": "assets/originals/3rd-p05-1650.jpg",
+      "title": "Portra 400 룩을 설명한 강의 화면",
+      "source": "3기 Part 3 · 27:30",
+      "caption": "강의에서 AI로 만든 필름 룩 예제입니다.",
+      "alt": "Portra 400 룩을 설명한 강의 화면",
+      "kind": "frame",
+      "keywords": []
+    },
+    "dolly-zoom": {
+      "id": "dolly-zoom",
+      "src": "assets/originals/3rd-p07-1570.jpg",
+      "title": "〈현기증〉의 돌리줌 예제",
+      "source": "3기 Part 5 · 26:10",
+      "caption": "강의에서 돌리줌을 설명하며 재생한 〈현기증〉 영상의 정지 화면입니다.",
+      "alt": "〈현기증〉의 돌리줌 예제",
+      "kind": "frame",
+      "keywords": []
+    }
+  }
+}
