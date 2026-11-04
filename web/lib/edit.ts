@@ -12,7 +12,7 @@ import { guideFiles } from './guide-files';
  * content/, rebuilds lib/basic-guides.ts and makes a git commit; the operator
  * deploys as usual. Off in any production build and unless CONTENT_EDIT=1.
  */
-export const editEnabled = () => process.env.NODE_ENV !== 'production' && process.env.CONTENT_EDIT === '1';
+export { editEnabled } from './edit-enabled';
 
 const web = process.cwd();
 
