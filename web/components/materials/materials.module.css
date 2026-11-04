@@ -113,7 +113,7 @@
 .stack { display: grid; gap: 8px; }
 .figHead { display: grid; gap: 2px; margin-bottom: 10px; font-size: .9em; line-height: 1.6; }
 .figHead b { color: var(--ink); }
-.figHead .look { margin: 0; }
+.figHead .look { margin: 0; color: var(--read-ink); font-weight: 400; }
 .shot { position: relative; }
 .zoom { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
 /* A cropped capture keeps its own size instead of stretching to the column; wide ones still fit. */
@@ -237,14 +237,9 @@
 .table th { color: var(--ink); font-family: var(--font-paperlogy), sans-serif; font-size: .92em; border-bottom-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .figure video { width: auto; max-width: 100%; max-height: calc(70vh / var(--z)); margin: 0 auto; }
-/* Phones: a guide table's rows become small cards (first cell as the title, the rest labelled). */
+/* Phones: tables stay tables, tighter (2026-11-04: the row cards took three lines per item). */
 @media (max-width: 560px) {
-  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .table tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--line); }
-  .table td { display: grid; grid-template-columns: 5.5em 1fr; gap: 8px; padding: 2px 0; border: 0; }
-  .table td::before { content: attr(data-label); color: var(--muted); font-size: .9em; }
-  .table td:first-child { display: block; font-weight: 700; color: var(--ink); }
-  .table td:first-child::before { content: none; }
+  .table th, .table td { padding: 8px 6px; font-size: .9em; line-height: 1.5; }
 }
 
 /* "볼 곳" label in front of what to look at. */

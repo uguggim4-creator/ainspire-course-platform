@@ -110,3 +110,11 @@
 - 편집 화면 `/edit`(로컬 전용, `CONTENT_EDIT=1` + 개발 서버에서만. 운영 빌드에서는 404). 구역별 수정·전체 수정·피드백. 저장하면 md 저장 → 검사 → lib/basic-guides.ts 다시 만들기 → 그 파일만 git 커밋. 연 뒤에 같은 구역이 다른 곳에서 바뀌었으면 저장을 거절한다. 열린 피드백이 달린 구역을 지우면 확인을 받는다.
 - 피드백은 `web/content/feedback/<회 id>.json`(구역 이름 + 그 구역 첫 줄 + 내용 + 완료). 구역이 사라지면 다른 곳에 붙지 않고 "위치 사라짐"에 모인다.
 - 1강(lib/lesson-content.ts·lesson-examples.ts)과 교재(JSON)는 이번 범위 밖.
+
+## D-2026-11-04 교재 원고도 저장소로, 전체 가독성 정리
+
+- 1강 교재 원고(chapter-NN, course, media, site-extras)를 `web/content/book`으로 옮기고 사이트가 여기서 읽는다. 저장소 밖 `기획강의/5기_학습자료/course-content`는 이전 판이다. 교재 글의 정본은 이제 저장소이고, 고치면 커밋과 배포로 반영된다. `tools/textbook/sync-data.mjs`로 올릴 필요가 없다. 목차(contents.json)와 그림 파일은 그대로 저장소 버킷에서 읽으므로 장 제목은 바꾸지 않았다.
+- 문체 기준 `web/content/STYLE.md`, 교재 지침 `web/content/BOOK_EDIT.md`, 점검 `web/scripts/check-book.mjs`.
+- 2강·3강·1강 교재를 이어 읽히게 다시 썼다. 교재 본문은 62~65%로 줄었다. 원문은 git 이력에 있다(24d7aeb).
+- 2강 캡처는 필요한 부분만 잘라 `-c` 이름으로, 교재의 슬라이드 녹화 사진은 그림만 잘라 `textbook/assets/site/`로 새로 올렸다. 옛 파일은 지우지 않았다.
+- 교재 화면에서 출처 목록, 사진 출처 표기, 실습의 중복 완성 예시를 뺐다. 데이터에는 남아 있다.
