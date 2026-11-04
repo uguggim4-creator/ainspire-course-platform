@@ -52,11 +52,11 @@ export default async function BookChapterPage({ params }: Props) {
     <div className={`${styles.read} ${readingFont.variable}`}>
       <nav className={styles.toc} aria-label="교재 목차">
         <ReadingNav tocLabel="교재 목차" back={{ href: LIBRARY_PATH, label: '← 강의 자료' }} unit="" resumeLabel={`${number}장`} />
-        {/* Chapters only, no list of sections (user request 2026-11-04). */}
+        {/* Chapters only, no list of sections (user request 2026-11-04); phone chips show the number alone. */}
         <div className={styles.tocGroup}>
           {chapters.map((item) => (
             <Link key={item.number} href={bookChapterPath(item.number)} aria-current={item.number === number ? 'page' : undefined}>
-              {item.number}장
+              <span>{item.number}장<span className={styles.wideOnly}> {item.title}</span></span>
             </Link>
           ))}
         </div>

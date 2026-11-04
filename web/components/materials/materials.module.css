@@ -25,7 +25,7 @@
 .titleSmall { margin: 6px 0 10px; font-size: 25px; line-height: 1.35; }
 .lead { margin: 0 !important; font-size: 1.06em; color: var(--soft-ink); }
 
-.key { margin: -4px 0 20px; padding: 18px 20px; border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--surface) 70%, transparent); border-radius: 0 12px 12px 0; font-size: 1em; font-weight: 700; line-height: 1.6; color: var(--key-ink, #d4c6ff); word-break: keep-all; }
+.key { margin: -4px 0 20px; padding: 18px 20px; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 12px 12px 0; font-size: 1em; font-weight: 700; line-height: 1.6; color: var(--key-ink, #d4c6ff); word-break: keep-all; }
 .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0 16px; font-size: .88em; line-height: 1.6; }
 .cmp > div { padding: 16px 18px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); }
 .cmp b { display: block; margin-bottom: 6px; font-size: .93em; color: var(--accent); }
@@ -248,7 +248,7 @@
 .lookLabel { margin-right: 6px; font-size: .82em; font-weight: 700; color: var(--accent); }
 
 /* White version, plan A (user choice 2026-11-03): ink first, purple only marks where you are. */
-:global(:root[data-theme='light']) .key { --key-ink: var(--ink); background: #f4f5f7; }
+:global(:root[data-theme='light']) .key { --key-ink: var(--ink); }
 :global(:root[data-theme='light']) .look { color: var(--read-ink); font-weight: 400; }
 :global(:root[data-theme='light']) .terms button { background: #eef0f3; color: var(--ink); }
 :global(:root[data-theme='light']) .terms button:hover { background: #e4e7ec; }
