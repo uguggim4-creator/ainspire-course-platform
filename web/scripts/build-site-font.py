@@ -1,5 +1,5 @@
 """
-Builds the site font from Nanum Gothic (SIL OFL) with glyphs slightly shorter
+Builds the reading font from Nanum Gothic (SIL OFL) with glyphs slightly shorter
 (user request 2026-11-04). CSS has no vertical scale for text, so the outlines
 change. The OFL reserves the name Nanum, so the result is named AInspire Gothic.
 
