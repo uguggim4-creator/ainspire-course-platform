@@ -38,3 +38,32 @@
 .list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .list a { display: flex; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); }
 .count { margin-left: auto; color: var(--warn); font-size: 13px; }
+
+/* Notes on the phone layout (ScreenNotes): phone and tablet widths only. */
+.screenNotes { display: none; }
+@media (max-width: 900px) { .screenNotes { display: block; } }
+.screenNotes button {
+  font: inherit; font-size: 13px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); cursor: pointer;
+}
+.screenNotes .primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.screenNotes button:disabled { opacity: .5; cursor: default; }
+.dock { position: fixed; right: 12px; bottom: 12px; z-index: 10001; display: flex; gap: 6px; }
+.markBox { position: fixed; z-index: 10000; pointer-events: none; outline: 2px solid var(--warn); outline-offset: 1px; border-radius: 2px; }
+.markBox b {
+  position: absolute; top: -10px; left: -10px; min-width: 20px; height: 20px; border-radius: 999px;
+  display: grid; place-items: center; background: var(--warn); color: #000; font-size: 12px;
+}
+.sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10001; display: grid; gap: 8px; max-height: 50dvh; overflow: auto;
+  padding: 12px 12px 56px; background: var(--card); border-top: 1px solid var(--line);
+}
+.sheet textarea {
+  width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: var(--r-sm);
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; resize: none;
+}
+.sheetNote { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; }
+.sheetNote[data-done] { opacity: .5; }
+.screenNotes .sheetText { padding: 4px 0; border: 0; background: none; text-align: left; border-radius: 0; font-size: 14px; }
+.sheetText small { display: block; color: var(--warn); }
+.empty { margin: 0; color: var(--muted); font-size: 14px; }

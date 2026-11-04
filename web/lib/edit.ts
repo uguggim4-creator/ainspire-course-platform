@@ -105,8 +105,35 @@ export function setFeedbackDone(id: string, feedbackId: string, done: boolean) {
   return true;
 }
 
-function writeFeedback(id: string, list: Feedback[], message: string) {
+function writeFeedback(id: string, list: unknown[], message: string) {
   mkdirSync(join(web, 'content/feedback'), { recursive: true });
   writeFileSync(join(web, feedbackFile(id)), `${JSON.stringify(list, null, 2)}\n`);
   commit([feedbackFile(id)], message);
+}
+
+/**
+ * Notes on any page at phone size (user request 2026-11-04): the mobile layout
+ * is reviewed on screen, and each note keeps where it was left so it can be fixed.
+ */
+export type ScreenNote = { id: string; path: string; selector: string; quote: string; width: number; text: string; at: string; done: boolean };
+
+const SCREEN = 'screen';
+const readScreenNotes = () => readFeedback(SCREEN) as unknown as ScreenNote[];
+
+export const screenNotesOf = (path: string) => readScreenNotes().filter((note) => note.path === path);
+
+export function addScreenNote(note: Pick<ScreenNote, 'path' | 'selector' | 'quote' | 'width' | 'text'>) {
+  const list = readScreenNotes();
+  const next = Math.max(0, ...list.map((item) => Number(item.id.slice(1)) || 0)) + 1;
+  list.push({ ...note, id: `s${next}`, at: new Date().toISOString(), done: false });
+  writeFeedback(SCREEN, list, `화면 메모: ${note.path}`);
+}
+
+export function setScreenNoteDone(noteId: string, done: boolean) {
+  const list = readScreenNotes();
+  const item = list.find((entry) => entry.id === noteId);
+  if (!item) return false;
+  item.done = done;
+  writeFeedback(SCREEN, list, `화면 메모 ${done ? '완료' : '다시 열기'}: ${noteId}`);
+  return true;
 }

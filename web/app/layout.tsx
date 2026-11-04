@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import { RegisterSw } from '@/components/app/RegisterSw';
+import { ScreenNotes } from '@/components/edit/ScreenNotes';
+import { editEnabled } from '@/lib/edit';
 import { SIZE_SCRIPT } from '@/lib/read-size';
 import { THEME_SCRIPT } from '@/lib/theme';
 import './globals.css';
@@ -33,7 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="ko" className={paperlogy.variable} suppressHydrationWarning>
       {/* Reading text size and the light/dark theme, applied before paint. */}
       <head><script dangerouslySetInnerHTML={{ __html: SIZE_SCRIPT + THEME_SCRIPT }} /></head>
-      <body>{children}<RegisterSw /></body>
+      <body>{children}<RegisterSw />{editEnabled() && <ScreenNotes />}</body>
     </html>
   );
 }
