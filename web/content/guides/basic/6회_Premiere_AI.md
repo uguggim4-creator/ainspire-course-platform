@@ -1,12 +1,12 @@
 # 6회. Premiere AI
 
-지금까지 손으로 한 일 중 자막, 목소리 다듬기, 음악 길이 맞추기, 세로 변환은 Premiere의 AI 기능으로 줄일 수 있습니다.
+지금까지 손으로 한 일 중 자막, 목소리 다듬기, 음악 길이 맞추기, 세로 변환은 Premiere의 AI 기능으로 줄이겠습니다.
 
 ## 따라 하기 {#s2}
 
 ### Transcribe {#s3}
 
-자막부터 시작합니다. 말소리를 글로 받아쓰고, 그 글로 자막을 만듭니다. Timeline에 말소리 클립을 놓고 메뉴 **Window > Text**를 엽니다. Project 패널에서 그 클립을 오른쪽 클릭해서 **Transcribe...**를 누르면 아래 창이 나옵니다.
+자막부터 시작하겠습니다. 말소리를 글로 받아쓰고, 그 글로 자막을 만듭니다. Timeline에 말소리 클립을 놓고 메뉴 **Window > Text**를 엽니다. Project 패널에서 그 클립을 오른쪽 클릭해서 **Transcribe...**를 누르면 창이 나옵니다.
 
 > 사진: b6-transcribe-c | ① Language ② Speaker labeling ③ Transcribe
 
@@ -16,7 +16,7 @@
 
 ### Captions {#s4}
 
-받아쓴 글을 자막으로 바꿉니다. Transcript 탭의 ③ 메뉴(...)에서 **Create captions...**를 고르고, 열린 창에서 **Create captions**를 누릅니다.
+받아쓴 글을 자막으로 바꾸겠습니다. Transcript 탭의 ③ 메뉴(...)에서 **Create captions...**를 고르고, 열린 창에서 **Create captions**를 누릅니다.
 
 > 사진: b6-captions-c | ① Captions 목록 ② Timeline의 자막 줄 ③ Program Monitor의 자막
 
@@ -24,19 +24,19 @@
 
 ### Enhance Speech {#s5}
 
-자막을 만들었으면 그 목소리도 다듬습니다. 핸드폰으로 녹음해 울리거나 잡음이 있을 때 씁니다. 말소리 클립을 고르고 **Essential Sound** 탭에서 ① **Dialogue**를 누른 뒤 ② **Enhance**를 누릅니다.
+자막을 만들었으면 그 목소리도 다듬겠습니다. 핸드폰으로 녹음해 울리거나 잡음이 있을 때 씁니다. 말소리 클립을 고르고 **Essential Sound** 탭에서 ① **Dialogue**를 누른 뒤 ② **Enhance**를 누릅니다.
 
 > 사진: b6-enhance-c | ① Dialogue ② Enhance 버튼
 
 ### Remix {#s6}
 
-음악 길이도 맡길 수 있어요. 3회에서는 음악 끝을 잘랐지만, Remix는 곡의 끝부분까지 자연스럽게 이어 영상 길이에 맞춥니다. 음악 클립을 고르고 Essential Sound 탭에서 ① **Music**을 누른 뒤 ② **Duration**을 켜고 ③ Method를 **Remix**로 두고, Target Duration에 영상 길이를 적습니다.
+음악 길이도 맡기겠습니다. 3회에서는 음악 끝을 잘랐지만, Remix는 곡의 끝부분까지 자연스럽게 이어 영상 길이에 맞춥니다. 음악 클립을 고르고 Essential Sound 탭에서 ① **Music**을 누른 뒤 ② **Duration**을 켜고 ③ Method를 **Remix**로 두고, Target Duration에 영상 길이를 적습니다.
 
 > 사진: b6-remix-c | ① Music ② Duration 켜기 ③ Method: Remix
 
 ### Auto Reframe {#s7}
 
-가로로 찍은 영상도 쇼츠로 쓸 수 있습니다. Auto Reframe은 주인공을 따라가며 세로로 자릅니다.
+가로로 찍은 영상은 Auto Reframe으로 쇼츠에 맞춥니다. Auto Reframe은 주인공을 따라가며 세로로 자릅니다.
 
 > 사진: b6-reframe-result | 가로(16:9) 원본과 Auto Reframe으로 만든 세로(9:16)
 
@@ -52,7 +52,7 @@ Project 패널에서 가로 영상을 오른쪽 클릭해 **New Sequence From Cl
 
 ### Generative Extend {#s9}
 
-컷이 조금 모자랄 때는 클립 끝을 AI로 늘립니다. Tools 패널 맨 아래 **Generative Extend Tool**을 고르고 클립 끝을 오른쪽으로 끌면 영상은 2초까지 늘어납니다. 인터넷과 Adobe 계정이 필요하고 생성 크레딧이 들 수 있습니다.
+컷이 조금 모자랄 때는 클립 끝을 AI로 늘립니다. Tools 패널 맨 아래 **Generative Extend Tool**을 고르고 클립 끝을 오른쪽으로 끌면 영상은 2초까지 늘어납니다. 인터넷과 Adobe 계정이 필요하고 생성 크레딧이 들기도 합니다.
 
 > 사진: b6-genextend-c | Tools 패널의 Generative Extend Tool
 
