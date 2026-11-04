@@ -59,6 +59,26 @@
     },
     {
       "chapter": 3,
+      "section": "ch03-s01",
+      "title": "촛불 샷과 박수 샷",
+      "images": [
+        {
+          "src": "shot-candle.webp",
+          "alt": "케이크 앞에 몸을 숙여 촛불을 부는 사람",
+          "label": "샷 1"
+        },
+        {
+          "src": "shot-clap.webp",
+          "alt": "테이블에 앉아 웃으며 박수치는 친구",
+          "label": "샷 2"
+        }
+      ],
+      "look": "샷마다 보여 주는 사람과 행동",
+      "why": "샷 1은 촛불을 부는 순간을, 샷 2는 곁에서 함께 기뻐하는 친구를 보여 줍니다.",
+      "ai": true
+    },
+    {
+      "chapter": 3,
       "section": "ch03-s05",
       "diagram": "three-act",
       "title": "3막과 다섯 단계",
