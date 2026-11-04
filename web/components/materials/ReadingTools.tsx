@@ -39,7 +39,7 @@ export function TermChips({ terms }: { terms: TermInfo[] }) {
   return (
     <div className={styles.termBox}>
       <p className={styles.terms}>
-        <span>용어 <small>눌러서 뜻 보기</small></span> {terms.map((term) => (
+        <span>용어</span> {terms.map((term) => (
           <button key={term.id} type="button" aria-expanded={open === term.id} aria-controls={panelId} onClick={() => setOpen(open === term.id ? null : term.id)}>{term.term}</button>
         ))}
       </p>

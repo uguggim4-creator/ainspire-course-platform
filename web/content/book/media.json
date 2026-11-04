@@ -2,10 +2,10 @@
   "items": {
     "punctum-photo": {
       "id": "punctum-photo",
-      "src": "assets/originals/3rd-p03-2160.jpg",
-      "title": "오래된 사진으로 설명하는 시간과 상실",
+      "src": "assets/site/punctum-photo.webp",
+      "title": "오래된 사진",
       "source": "3기 Part 1 · 36:00",
-      "caption": "강의에서 시간과 사진의 관계를 설명하며 보여 준 화면입니다.",
+      "caption": "오래된 사진 한 장으로 지나간 시간을 떠올리게 하는 화면입니다.",
       "alt": "P1의 시간·푼크툼 사례",
       "keywords": [
         "오래된 사진",
@@ -28,10 +28,10 @@
     },
     "rembrandt": {
       "id": "rembrandt",
-      "src": "assets/originals/3rd-p05-0525.jpg",
-      "title": "렘브란트 조명의 얼굴과 그림자",
+      "src": "assets/site/rembrandt.webp",
+      "title": "렘브란트 조명",
       "source": "3기 Part 3 · 08:45",
-      "caption": "강의가 사용한 조명 설명 화면입니다. 반대쪽 뺨의 빛과 코 그림자를 확인합니다.",
+      "caption": "반대쪽 뺨의 빛과 코 그림자를 확인합니다.",
       "alt": "얼굴 조명 사례",
       "keywords": [
         "렘브란트"
@@ -40,10 +40,10 @@
     },
     "vanishing": {
       "id": "vanishing",
-      "src": "assets/originals/3rd-p06-0390.jpg",
-      "title": "〈최후의 만찬〉으로 보는 소실점",
+      "src": "assets/site/vanishing.webp",
+      "title": "〈최후의 만찬〉의 소실점",
       "source": "3기 Part 4 · 06:30",
-      "caption": "강의 화면에 표시된 선을 따라가며 시선이 모이는 지점을 봅니다.",
+      "caption": "선을 따라가며 시선이 모이는 지점을 봅니다.",
       "alt": "1점 투시 사례",
       "keywords": [
         "최후의 만찬",
@@ -53,10 +53,10 @@
     },
     "layers": {
       "id": "layers",
-      "src": "assets/originals/3rd-p06-0870.jpg",
-      "title": "앞쪽 잎·인물·뒤쪽 산의 공간 층",
+      "src": "assets/site/layers.webp",
+      "title": "앞쪽 잎·인물·뒤쪽 산",
       "source": "3기 Part 4 · 14:30",
-      "caption": "강의의 숲 예제입니다. 가까운 잎과 중간의 인물, 멀리 있는 산을 구분합니다.",
+      "caption": "가까운 잎과 중간의 인물, 멀리 있는 산을 구분해 봅니다.",
       "alt": "전경·중경·후경 사례",
       "keywords": [
         "숲",
@@ -68,10 +68,10 @@
     },
     "speed-wide": {
       "id": "speed-wide",
-      "src": "assets/originals/3rd-p07-0900.jpg",
+      "src": "assets/site/speed-wide.webp",
       "title": "레이싱 장면의 렌즈와 속도감",
       "source": "3기 Part 5 · 15:00",
-      "caption": "강의가 사용한 레이싱 예제의 화면입니다.",
+      "caption": "레이싱 장면으로 렌즈와 속도감을 봅니다.",
       "alt": "렌즈와 속도감 사례",
       "keywords": [
         "레이싱",
@@ -81,10 +81,10 @@
     },
     "pullout": {
       "id": "pullout",
-      "src": "assets/originals/3rd-p07-1260.jpg",
+      "src": "assets/site/pullout.webp",
       "title": "인물에서 공간으로 멀어지는 풀아웃",
       "source": "3기 Part 5 · 21:00",
-      "caption": "강의의 풀아웃 예제입니다. 시작과 끝의 화면 범위가 어떻게 달라지는지 설명합니다.",
+      "caption": "시작과 끝의 화면 범위가 어떻게 달라지는지 봅니다.",
       "alt": "풀아웃 시연",
       "keywords": [
         "풀아웃",
@@ -108,10 +108,10 @@
     },
     "monster": {
       "id": "monster",
-      "src": "assets/originals/3rd-p09-0600.jpg",
-      "title": "위험을 먼저 보여주는 서스펜스 시연",
+      "src": "assets/site/monster.webp",
+      "title": "위험을 먼저 보여 주는 서스펜스",
       "source": "3기 Part 7 · 10:00",
-      "caption": "강의에서 환풍구 속 괴물과 이를 모르는 인물을 연결한 AI 시연 화면입니다.",
+      "caption": "환풍구 속 괴물과 이를 모르는 인물을 함께 보여 줍니다.",
       "alt": "서스펜스 편집 시연",
       "keywords": [
         "환풍구",
@@ -135,9 +135,9 @@
     "curation": {
       "id": "curation",
       "src": "assets/originals/3rd-p02-1330.jpg",
-      "title": "발산·수렴·선택 설명",
+      "title": "발산·수렴·선택",
       "source": "3기 Day 8 · 2부 22:10",
-      "caption": "강의에서 제시한 선택 과정과 큐레이션 점검 항목입니다. 화면의 도구 명령은 당시 시연 표기입니다.",
+      "caption": "넓게 만들고 좁혀 고르는 과정과 점검 항목입니다.",
       "alt": "큐레이션 사례",
       "keywords": [
         "발산",
@@ -149,10 +149,10 @@
     },
     "mashup": {
       "id": "mashup",
-      "src": "assets/originals/3rd-p02-0720.jpg",
-      "title": "수묵 산수와 드론을 결합한 사례",
+      "src": "assets/site/mashup.webp",
+      "title": "수묵 산수와 드론의 결합",
       "source": "3기 Day 8 · 2부 12:00",
-      "caption": "강의가 장르를 섞는 방법을 설명하며 보여 준 화면입니다.",
+      "caption": "서로 다른 장르를 섞은 예입니다.",
       "alt": "장르 매시업 사례",
       "keywords": [
         "수묵",
@@ -164,10 +164,10 @@
     },
     "inpainting": {
       "id": "inpainting",
-      "src": "assets/originals/3rd-p02-1730.jpg",
-      "title": "표정과 구도를 부분 수정하는 시연",
+      "src": "assets/site/inpainting.webp",
+      "title": "표정과 구도를 부분 수정",
       "source": "3기 Day 8 · 2부 28:50",
-      "caption": "강의에서 완성된 결과의 일부를 조정하는 방법을 설명한 화면입니다.",
+      "caption": "완성된 결과의 일부만 고치는 예입니다.",
       "alt": "부분 수정 사례",
       "keywords": [
         "인페인팅",
@@ -314,9 +314,9 @@
     "water-drop": {
       "id": "water-drop",
       "src": "assets/originals/water-drop-demo-poster.jpg",
-      "title": "물방울이 떨어지는 슬로모션 시연 · 5초",
+      "title": "떨어지는 물방울 · 5초",
       "source": "3기 Part 1 · 10:46.2~10:51.2",
-      "caption": "강의에서 재생한 AI 시연을 5초 무음 영상으로 발췌했습니다.",
+      "caption": "소리 없는 5초 영상입니다.",
       "alt": "물방울 시연의 시작 화면",
       "kind": "frame",
       "keywords": [],
@@ -327,10 +327,10 @@
     },
     "driver": {
       "id": "driver",
-      "src": "assets/originals/3rd-p03-1915.jpg",
-      "title": "백미러를 의식하는 운전자 이미지",
+      "src": "assets/site/driver.webp",
+      "title": "백미러를 의식하는 운전자",
       "source": "3기 Part 1 · 31:55",
-      "caption": "강의에서 〈택시 드라이버〉를 언급하며 제시한 화면입니다.",
+      "caption": "보이지 않는 추격자를 시선으로 느끼게 하는 화면입니다.",
       "alt": "백미러를 의식하는 운전자 이미지",
       "kind": "frame",
       "keywords": []
@@ -347,20 +347,20 @@
     },
     "color-contrast": {
       "id": "color-contrast",
-      "src": "assets/originals/3rd-p05-1450.jpg",
-      "title": "차가운 청록과 따뜻한 오렌지의 대비",
+      "src": "assets/site/color-contrast.webp",
+      "title": "차가운 청록과 따뜻한 오렌지",
       "source": "3기 Part 3 · 24:10",
-      "caption": "강의에서 보색 대비를 설명하며 제시한 AI 이미지와 설명입니다.",
+      "caption": "보색이 나란히 놓인 AI 이미지입니다.",
       "alt": "차가운 청록과 따뜻한 오렌지의 대비",
       "kind": "frame",
       "keywords": []
     },
     "film-look": {
       "id": "film-look",
-      "src": "assets/originals/3rd-p05-1650.jpg",
-      "title": "Portra 400 룩을 설명한 강의 화면",
+      "src": "assets/site/film-look.webp",
+      "title": "Portra 400 필름 룩",
       "source": "3기 Part 3 · 27:30",
-      "caption": "강의에서 AI로 만든 필름 룩 예제입니다.",
+      "caption": "AI로 만든 필름 룩 예입니다.",
       "alt": "Portra 400 룩을 설명한 강의 화면",
       "kind": "frame",
       "keywords": []

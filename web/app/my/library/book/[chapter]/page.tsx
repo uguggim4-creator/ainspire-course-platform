@@ -92,17 +92,6 @@ export default async function BookChapterPage({ params }: Props) {
             <span className={styles.eyebrow}>실습</span>
             <h2 id="exercise" className={styles.h2Tight}>{chapter.exercise.title}</h2>
             <p>{chapter.exercise.intro}</p>
-            {chapter.exercise.fields.some((field) => field.example) && (
-              <section className={styles.result} aria-label="완성 예시">
-                <span className={styles.eyebrow}>완성 예시 · {extras.results[String(number)] ?? chapter.exercise.title}</span>
-                <dl>
-                  {chapter.exercise.fields.filter((field) => field.example).map((field) => (
-                    <div key={field.id ?? field.label}><dt>{field.label}</dt><dd>{field.example}</dd></div>
-                  ))}
-                </dl>
-                <small>교재 예제</small>
-              </section>
-            )}
             <p className={styles.note}>적은 내용은 이 기기에만 저장</p>
             <ol className={styles.fields}>
               {chapter.exercise.fields.map((field) => (
@@ -130,13 +119,6 @@ export default async function BookChapterPage({ params }: Props) {
             </dl>
           </details>
         )}
-        {(chapter.sources?.length ?? 0) > 0 && (
-          <details className={styles.more}>
-            <summary>출처</summary>
-            <ul className={styles.sources}>{chapter.sources!.map((source) => <li key={source}>{source}</li>)}</ul>
-            {chapter.sourceNote && <p className={styles.note}>{chapter.sourceNote}</p>}
-          </details>
-        )}
 
         {chapter.bridge && <p className={styles.bridge}>{chapter.bridge}</p>}
         <div className={styles.foot}>
@@ -154,7 +136,6 @@ function Section({ section, media, terms, hidden, extras }: { section: BookSecti
   return (
     <section className={styles.section} aria-labelledby={section.id}>
       <h2 id={section.id}>{section.title}</h2>
-      {sectionTerms.length > 0 && <TermChips terms={sectionTerms.map(({ id, term, definition, caution }) => ({ id, term, definition, caution }))} />}
       <p className={styles.sectionLead}>{section.lead}</p>
       {section.paragraphs.map((text, index) => <p key={index}>{text}</p>)}
       {section.key && <div className={styles.key}>{section.key}</div>}
@@ -172,7 +153,7 @@ function Section({ section, media, terms, hidden, extras }: { section: BookSecti
           {item.videoSrc
             ? <video src={`${TEXTBOOK_PATH}/${item.videoSrc}`} poster={`${TEXTBOOK_PATH}/${item.src}`} controls muted playsInline preload="none" />
             : <ZoomImage src={`${TEXTBOOK_PATH}/${item.src}`} alt={item.alt ?? item.title} />}
-          <figcaption>{item.caption}{item.source && <small>{item.source}</small>}</figcaption>
+          <figcaption>{item.caption}</figcaption>
         </figure>
       ))}
       {(section.rows?.length ?? 0) > 0 && (
@@ -186,6 +167,7 @@ function Section({ section, media, terms, hidden, extras }: { section: BookSecti
           {section.details.paragraphs.map((text, index) => <p key={index}>{text}</p>)}
         </details>
       )}
+      {sectionTerms.length > 0 && <TermChips terms={sectionTerms.map(({ id, term, definition, caution }) => ({ id, term, definition, caution }))} />}
     </section>
   );
 }
