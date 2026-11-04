@@ -134,7 +134,7 @@ function Section({ section, media, terms, hidden, extras }: { section: BookSecti
       <p className={styles.sectionLead}>{section.lead}</p>
       {section.paragraphs.map((text, index) => <p key={index}>{text}</p>)}
       {section.key && <div className={styles.key}>{section.key}</div>}
-      {extras.map((extra) => <ExtraFigure key={extra.title} extra={extra} />)}
+      {extras.map((extra) => <ExtraFigure key={extra.title ?? extra.images?.[0]?.src} extra={extra} />)}
       {section.example && (
         <div className={styles.example}>
           <span className={styles.eyebrow}>예시</span>
@@ -172,10 +172,12 @@ function ExtraFigure({ extra }: { extra: BookExtra }) {
   return (
     <figure className={styles.figure}>
       {/* Student test round 2: know what to look at before the pictures. */}
-      <div className={styles.figHead}>
-        <b>{extra.title}</b>
-        <span className={styles.look}><b className={styles.lookLabel}>볼 곳</b>{extra.look}</span>
-      </div>
+      {extra.title && (
+        <div className={styles.figHead}>
+          <b>{extra.title}</b>
+          {extra.look && <span className={styles.look}><b className={styles.lookLabel}>볼 곳</b>{extra.look}</span>}
+        </div>
+      )}
       {extra.diagram ? <Diagram id={extra.diagram} /> : (
         <div className={styles.stack}>
           {extra.images?.map((image) => (

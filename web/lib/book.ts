@@ -27,7 +27,7 @@ export type BookMedia = { id: string; src: string; title: string; caption?: stri
 export type Book = { title: string; subtitle: string; parts: { id: string; title: string }[]; chapters: { id: string; file: string }[] };
 
 export type BookExtra = {
-  chapter: number; section: string; title: string; look: string; why: string; ai?: boolean;
+  chapter: number; section: string; title?: string; look?: string; why: string; ai?: boolean;
   images?: { src: string; alt: string; label?: string }[]; diagram?: string;
 };
 export type BookExtras = { hide: Record<string, string>; add: BookExtra[]; results: Record<string, string> };
