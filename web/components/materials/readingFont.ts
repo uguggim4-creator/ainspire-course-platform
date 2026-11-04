@@ -1,12 +1,8 @@
 import localFont from 'next/font/local';
 
-/**
- * Body text of the reading pages only (readability round 1, 2026-10-30):
- * Pretendard Regular (SIL OFL), KS X 1001 Hangul + Latin subset, ~200KB.
- * Headings and bold stay in the site font Paperlogy.
- */
+/** Body text of the reading pages: the same regular as the site font (user request 2026-11-04). */
 export const readingFont = localFont({
-  src: '../../app/fonts/Pretendard-Regular-subset.woff2',
+  src: '../../app/fonts/AInspireGothic-Regular.woff2',
   weight: '400',
   style: 'normal',
   display: 'swap',

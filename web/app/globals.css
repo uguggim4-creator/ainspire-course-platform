@@ -1,4 +1,4 @@
-/* Paperlogy is loaded and preloaded by next/font in app/layout.tsx (--font-paperlogy). */
+/* The site font is loaded and preloaded by next/font in app/layout.tsx (--font-site). */
 
 /* A안 Focus Theater palette (design-variations-20261028, data-theme="a"). */
 :root {
@@ -76,8 +76,8 @@ html, body { margin: 0; padding: 0; }
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-paperlogy), 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  line-height: 1.7;
+  font-family: var(--font-site), -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  line-height: 1.6;
   word-break: keep-all;
   min-height: calc(100vh / var(--z));
   display: flex;
@@ -144,7 +144,7 @@ html { zoom: var(--z); }
 .phone-field input { flex: 1; min-width: 0; padding: 12px 0; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 16px; outline: none; }
 .phone-field input::placeholder { color: var(--muted); }
 .keep-note { font-size: 12px !important; margin: 14px 0 0 !important; text-align: center; color: var(--muted) !important; }
-.demo-note { width: min(520px, 100%); font-size: 12px; color: var(--muted); line-height: 1.7; padding: 0 4px; }
+.demo-note { width: min(520px, 100%); font-size: 12px; color: var(--muted); line-height: 1.6; padding: 0 4px; }
 .demo-note strong { color: var(--warn); font-weight: 700; margin-right: 6px; }
 .demo-note ul { margin: 4px 0 0; padding: 0; list-style: none; }
 .demo-note code { color: var(--text-2); margin-right: 6px; }

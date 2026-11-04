@@ -7,19 +7,20 @@ import { SIZE_SCRIPT } from '@/lib/read-size';
 import { THEME_SCRIPT } from '@/lib/theme';
 import './globals.css';
 
+// Nanum Gothic at 97% height (scripts/build-site-font.py, user request 2026-11-04).
 // Preloaded from <head> and served from /_next/static with immutable caching.
 // display: 'block' hides text for the brief load instead of flashing a
-// fallback font, so pages open already in Paperlogy.
-const paperlogy = localFont({
+// fallback font, so pages open already in the site font.
+const siteFont = localFont({
   src: [
-    { path: './fonts/Paperlogy-4Regular.woff2', weight: '400', style: 'normal' },
-    { path: './fonts/Paperlogy-7Bold.woff2', weight: '700', style: 'normal' },
-    { path: './fonts/Paperlogy-8ExtraBold.woff2', weight: '800', style: 'normal' },
+    { path: './fonts/AInspireGothic-Regular.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/AInspireGothic-Bold.woff2', weight: '700', style: 'normal' },
+    { path: './fonts/AInspireGothic-ExtraBold.woff2', weight: '800', style: 'normal' },
   ],
   display: 'block',
   preload: true,
-  variable: '--font-paperlogy',
-  fallback: ['Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'sans-serif'],
+  variable: '--font-site',
+  fallback: ['Apple SD Gothic Neo', 'Malgun Gothic', 'sans-serif'],
 });
 
 export const metadata: Metadata = {
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
 // Pages after login draw the 2안 app frame (app/my/layout.tsx); login and 404 show only the logo.
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko" className={paperlogy.variable} suppressHydrationWarning>
+    <html lang="ko" className={siteFont.variable} suppressHydrationWarning>
       {/* Reading text size and the light/dark theme, applied before paint. */}
       <head><script dangerouslySetInnerHTML={{ __html: SIZE_SCRIPT + THEME_SCRIPT }} /></head>
       <body>{children}<RegisterSw />{editEnabled() && <ScreenNotes />}</body>
