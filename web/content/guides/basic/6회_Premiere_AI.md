@@ -10,7 +10,7 @@
 
 > 사진: b6-transcribe-c | ① Language ② Speaker labeling ③ Transcribe
 
-① Language를 **Korean**으로 바꾸는 게 중요합니다. 기본값 English로 두면 한국어가 엉뚱한 영어로 나와요. 혼자 말한 영상이면 ②는 **No, don't separate speakers**로 두고 ③을 누릅니다. 끝나면 받아쓴 글이 Transcript 탭에 나옵니다.
+① Language를 **Korean**으로 바꾸는 게 중요합니다. 기본값 English로 두면 한국어가 엉뚱한 영어로 나옵니다. 혼자 말한 영상이면 ②는 **No, don't separate speakers**로 두고 ③을 누릅니다. 끝나면 받아쓴 글이 Transcript 탭에 나옵니다.
 
 > 사진: b6-transcript-c | ① Transcript 탭 ② 받아쓴 글 ③ 메뉴(...)
 
@@ -40,7 +40,7 @@
 
 > 사진: b6-reframe-result | 가로(16:9) 원본과 Auto Reframe으로 만든 세로(9:16)
 
-Project 패널에서 가로 영상을 오른쪽 클릭해 **New Sequence From Clip**으로 Sequence를 만들고, 메뉴 **Sequence > Auto Reframe Sequence...**를 엽니다. ① **Vertical 9:16**, ② `1080` x `1920`으로 두고 ③ **Create**를 누르면 새 세로 Sequence가 생깁니다. 원본은 그대로 남아요.
+Project 패널에서 가로 영상을 오른쪽 클릭해 **New Sequence From Clip**으로 Sequence를 만들고, 메뉴 **Sequence > Auto Reframe Sequence...**를 엽니다. ① **Vertical 9:16**, ② `1080` x `1920`으로 두고 ③ **Create**를 누르면 새 세로 Sequence가 생깁니다. 원본은 그대로 남습니다.
 
 > 사진: b6-reframe-c | ① Vertical 9:16 ② 1080 x 1920 ③ Create
 

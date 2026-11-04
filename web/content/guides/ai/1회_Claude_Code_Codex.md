@@ -26,7 +26,7 @@
 | 같은 작업 1개 API 비용 | $13.11 | $1.82 |
 ※ 출처: [Vals AI 순위](https://www.vals.ai/benchmarks/terminal-bench-4), [Opus 5.5 · GPT-6.1 Sol 비교](https://computingforgeeks.com/claude-opus-5-5-vs-gpt-6-1-sol/), [Codex · Claude Code 비교](https://www.morphllm.com/comparisons/codex-vs-claude-code)
 
-Terminal-Bench는 터미널에서 여러 단계 작업을 끝까지 해내는지 재는 시험입니다. 이 강의에서 하는 일과 가장 비슷해요. 구독에서는 돈 대신 한도가 줄기 때문에, 비용이 낮으면 같은 한도로 더 많이 시킵니다.
+Terminal-Bench는 터미널에서 여러 단계 작업을 끝까지 해내는지 재는 시험입니다. 이 강의에서 하는 일과 가장 비슷합니다. 구독에서는 돈 대신 한도가 줄기 때문에, 비용이 낮으면 같은 한도로 더 많이 시킵니다.
 
 ## 고르기 {#s3}
 
@@ -58,7 +58,7 @@ Claude Code를 골랐다면 이 절을, Codex를 골랐다면 다음 절을 따�
 irm https://claude.ai/install.ps1 | iex
 ```
 
-진행 표시 없이 끝나요. **새 PowerShell 창**을 열어 버전을 확인하고, 작업 폴더로 이동해 실행합니다. 브라우저가 열리면 로그인합니다.
+진행 표시 없이 끝납니다. **새 PowerShell 창**을 열어 버전을 확인하고, 작업 폴더로 이동해 실행합니다. 브라우저가 열리면 로그인합니다.
 
 ```PowerShell
 claude --version

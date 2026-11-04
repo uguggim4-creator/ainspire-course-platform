@@ -20,7 +20,7 @@ Project 패널 빈 곳을 한 번 누르고 **Ctrl + I**를 누르면 파일 창
 
 ### Fill Frame {#s4}
 
-사진을 넣으면 위아래에 검은 띠가 생기기도 합니다. Timeline의 사진 클립을 오른쪽 클릭해서 **Fill frame**을 고르면 화면에 꽉 찹니다. 가장자리는 조금 잘려요.
+사진을 넣으면 위아래에 검은 띠가 생기기도 합니다. Timeline의 사진 클립을 오른쪽 클릭해서 **Fill frame**을 고르면 화면에 꽉 찹니다. 가장자리는 조금 잘립니다.
 
 > 사진: b3-menu-c | 클립 오른쪽 클릭 메뉴: ① Speed/Duration... ② Fill frame
 
@@ -28,7 +28,7 @@ Project 패널 빈 곳을 한 번 누르고 **Ctrl + I**를 누르면 파일 창
 
 ### Duration {#s5}
 
-사진은 처음에 5초로 들어오는데, 쇼츠에는 길어요. 2초로 줄이겠습니다. 사진 클립을 오른쪽 클릭해서 **Speed/Duration...**을 열고, ① Duration에 `200`(2초)을 적고 ② **Ripple edit**를 체크한 뒤 ③ **OK**를 누릅니다. Ripple edit를 체크해야 뒤 클립이 당겨 붙습니다.
+사진은 처음에 5초로 들어오는데, 쇼츠에는 깁니다. 2초로 줄이겠습니다. 사진 클립을 오른쪽 클릭해서 **Speed/Duration...**을 열고, ① Duration에 `200`(2초)을 적고 ② **Ripple edit**를 체크한 뒤 ③ **OK**를 누릅니다. Ripple edit를 체크해야 뒤 클립이 당겨 붙습니다.
 
 > 사진: b3-speed-c | ① Duration 200 ② Ripple edit 체크 ③ OK
 
@@ -57,7 +57,7 @@ Timeline의 V1 위 줄(V2)에 보라색 Text 클립이 생깁니다. 글자를 �
 
 Stroke는 기본 색이 흰색이라 체크만 하면 보이지 않습니다. 꼭 검정으로 바꾸세요. 무료 글꼴 설치는 5회에서 다룹니다.
 
-Text 길이도 사진처럼 **Speed/Duration...**에 `200`을 적어 맞춥니다. 이때는 Ripple edit를 체크하지 않습니다. Text는 위 줄에 혼자 있어서 당길 클립이 없어요.
+Text 길이도 사진처럼 **Speed/Duration...**에 `200`을 적어 맞춥니다. 이때는 Ripple edit를 체크하지 않습니다. Text는 위 줄에 혼자 있어서 당길 클립이 없습니다.
 
 ### Copy {#s9}
 
