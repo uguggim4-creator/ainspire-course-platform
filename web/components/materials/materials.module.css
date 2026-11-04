@@ -115,6 +115,8 @@
 .figHead b { color: var(--ink); }
 .figHead .look { margin: 0; color: var(--read-ink); font-weight: 400; }
 .shot { position: relative; }
+/* A vertical picture stays within the screen instead of filling the column's width. */
+.shot .zoom img { display: block; max-height: 72vh; margin-inline: auto; }
 .zoom { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
 /* A cropped capture keeps its own size instead of stretching to the column; wide ones still fit. */
 .zoom img { width: auto !important; max-width: 100%; }
