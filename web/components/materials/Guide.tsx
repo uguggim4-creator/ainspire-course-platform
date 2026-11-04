@@ -27,6 +27,7 @@ function GuideBlock({ block, storageKey, files }: { block: Block; storageKey: st
     case 'p': return <p>{inline(block.text)}</p>;
     case 'call':
       return <p className={`${styles.call} ${styles[block.kind]}`}><span className={styles.sr}>{CALL_LABEL[block.kind]}: </span>{inline(block.text)}</p>;
+    case 'note': return <p className={styles.tableNote}>{inline(block.text)}</p>;
     case 'ol':
     case 'ul': {
       const List = block.t === 'ol' ? 'ol' : 'ul';

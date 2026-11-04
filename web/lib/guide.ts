@@ -7,6 +7,8 @@
  * `> 영상: id | caption` short silent screen clips that loop (…/<id>.mp4) and
  * `> 영상(소리): id | caption` clips with sound, played on request.
  * `> 그림:` lines mark pictures still to be made and are not shown.
+ * A line starting with ※ is a small note under the table or picture above it
+ * (base date, unit, source).
  * ``` fences hold text to copy as is: an instruction for the AI or a command
  * (3강 AI 영상 편집); the word after the opening fence is the label.
  * Every ## / ### heading ends in a fixed name, `## 준비 {#s1}`: the TOC link and
@@ -18,6 +20,7 @@ export type Block =
   | { t: 'h2' | 'h3'; text: string; id: string }
   | { t: 'p'; text: string }
   | { t: 'call'; kind: 'ok' | 'warn' | 'tip'; text: string }
+  | { t: 'note'; text: string }
   | { t: 'ol' | 'ul'; items: Item[]; start?: number }
   | { t: 'checks'; items: string[] }
   | { t: 'table'; head: string[]; rows: string[][] }
@@ -100,6 +103,11 @@ export function parseGuide(markdown: string): Guide {
       if (last?.t === kind) last.items.push({ text: item[2], sub: [] });
       // A numbered list cut by a picture or code block goes on from its own number.
       else blocks.push({ t: kind, items: [{ text: item[2], sub: [] }], ...(kind === 'ol' && Number(item[1]) > 1 ? { start: Number(item[1]) } : {}) });
+      continue;
+    }
+
+    if (line.startsWith('※')) {
+      blocks.push({ t: 'note', text: line.slice(1).trim() });
       continue;
     }
 
