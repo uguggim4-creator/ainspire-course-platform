@@ -18,5 +18,15 @@
     "id": "s2",
     "at": "2026-11-05T02:38:20.810Z",
     "done": false
+  },
+  {
+    "path": "/my/library/book/1",
+    "selector": "div:nth-of-type(2) > div > div > article > section:nth-of-type(4) > figure > div > div:nth-of-type(3) > button > img",
+    "quote": "지하철 좌석에 앉아 빵 봉투를 무릎에 올린 사람",
+    "width": 1875,
+    "text": "감정이 좋다 등의 코멘트 (더 좋게 써서)",
+    "id": "s3",
+    "at": "2026-11-05T02:38:32.835Z",
+    "done": false
   }
 ]
