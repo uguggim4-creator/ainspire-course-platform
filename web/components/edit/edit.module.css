@@ -39,9 +39,7 @@
 .list a { display: flex; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); }
 .count { margin-left: auto; color: var(--warn); font-size: 13px; }
 
-/* Notes on the phone layout (ScreenNotes): phone and tablet widths only. */
-.screenNotes { display: none; }
-@media (max-width: 900px) { .screenNotes { display: block; } }
+/* EDIT on the real page (ScreenNotes). */
 .screenNotes button {
   font: inherit; font-size: 13px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line);
   background: var(--card); color: var(--ink); cursor: pointer;
@@ -61,6 +59,19 @@
 .sheet textarea {
   width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: var(--r-sm);
   border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; resize: none;
+}
+.inline { position: fixed; z-index: 10001; display: grid; gap: 8px; }
+.inline textarea {
+  width: 100%; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: 0; resize: none;
+  field-sizing: content; background: var(--card); outline: 2px solid var(--accent); outline-offset: 4px;
+}
+.inline .bar { margin-top: 4px; padding: 6px; border-radius: 999px; background: var(--card); box-shadow: 0 2px 10px rgb(0 0 0 / .15); }
+.sheet .bar { position: sticky; bottom: 0; padding: 8px 0 0; background: var(--card); }
+.field { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+.field textarea { font-size: 14px; line-height: 1.6; resize: vertical; }
+.saved { align-self: center; padding: 6px 10px; border-radius: 999px; background: var(--card); color: var(--ink); font-size: 13px; }
+@media (min-width: 901px) {
+  .sheet { left: auto; right: 12px; top: 12px; bottom: 56px; width: 440px; max-height: none; align-content: start; padding: 12px; border: 1px solid var(--line); border-radius: var(--r-md); }
 }
 .sheetNote { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; }
 .sheetNote[data-done] { opacity: .5; }

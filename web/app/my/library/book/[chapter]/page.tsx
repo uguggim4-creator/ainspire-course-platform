@@ -70,7 +70,7 @@ export default async function BookChapterPage({ params }: Props) {
 
       <article className={styles.article}>
         <div className={styles.tools}><TextSize /></div>
-        <header className={styles.head}>
+        <header className={styles.head} data-edit="head">
           <span className={styles.eyebrow}>{part ?? '1강 기획편'}</span>
           <h1 className={styles.title}>{chapter.title}</h1>
           <p className={styles.lead}>{chapter.intro}</p>
@@ -115,7 +115,7 @@ export default async function BookChapterPage({ params }: Props) {
           </details>
         )}
 
-        {chapter.bridge && <p className={styles.bridge}>{chapter.bridge}</p>}
+        {chapter.bridge && <p className={styles.bridge} data-edit="bridge">{chapter.bridge}</p>}
         <div className={styles.foot}>
           {prev ? <Link className={styles.pill} href={bookChapterPath(prev.number)}>← {prev.number}장</Link> : <span />}
           {next && <Link className={`${styles.pill} ${styles.primary}`} href={bookChapterPath(next.number)}>{next.number}장 {next.title} →</Link>}

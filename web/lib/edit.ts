@@ -112,6 +112,109 @@ function writeFeedback(id: string, list: unknown[], message: string) {
 }
 
 /**
+ * What can be edited on the real page (user request 2026-11-05): the page's
+ * source, section by section. A guide section is its markdown; a book section
+ * is its text fields, the captions of its site images included.
+ */
+export type EditField = { key: string; label: string; value: string };
+export type EditSection = { id: string; base: string; fields: EditField[] };
+export type EditTarget = { kind: 'guide' | 'book'; id: string; sections: EditSection[] };
+
+const section = (id: string, fields: EditField[]): EditSection => ({ id, base: hashOf(JSON.stringify(fields)), fields });
+
+const CHAPTER_DIR = 'content/book';
+const EXTRAS = `${CHAPTER_DIR}/site-extras.json`;
+const chapterFile = (number: string) => `${CHAPTER_DIR}/chapter-${number.padStart(2, '0')}.json`;
+const readJson = (file: string) => JSON.parse(readFileSync(join(web, file), 'utf8'));
+
+/* eslint-disable @typescript-eslint/no-explicit-any -- the manuscript's JSON, walked by path */
+function bookSections(chapter: any, extras: any): EditSection[] {
+  const field = (key: string, label: string, value: unknown): EditField =>
+    ({ key, label, value: Array.isArray(value) ? value.join('\n\n') : String(value ?? '') });
+  const list: EditSection[] = [section('head', [
+    field('title', '제목', chapter.title), field('intro', '소개', chapter.intro), field('outcome', '이 장을 마치면', chapter.outcome),
+  ])];
+  chapter.sections.forEach((item: any, at: number) => {
+    const path = `sections.${at}`;
+    const fields = [
+      field(`${path}.title`, '제목', item.title), field(`${path}.lead`, '첫 문장', item.lead),
+      field(`${path}.paragraphs`, '본문', item.paragraphs), field(`${path}.key`, '강조', item.key),
+    ];
+    if (item.example) fields.push(field(`${path}.example.title`, '예시 제목', item.example.title), field(`${path}.example.text`, '예시', item.example.text));
+    (item.rows ?? []).forEach((row: string[], n: number) => fields.push(field(`${path}.rows.${n}.0`, `표 ${n + 1} 이름`, row[0]), field(`${path}.rows.${n}.1`, `표 ${n + 1} 내용`, row[1])));
+    if (item.details) fields.push(field(`${path}.details.title`, '접기 제목', item.details.title), field(`${path}.details.paragraphs`, '접기 본문', item.details.paragraphs));
+    extras.add.forEach((extra: any, n: number) => {
+      if (extra.chapter === chapter.number && extra.section === item.id) fields.push(field(`why.${n}`, '이미지 설명', extra.why));
+    });
+    list.push(section(item.id, fields));
+  });
+  if (chapter.exercise) list.push(section('exercise', [field('exercise.title', '제목', chapter.exercise.title), field('exercise.intro', '소개', chapter.exercise.intro)]));
+  if (chapter.bridge) list.push(section('bridge', [field('bridge', '다음 장으로', chapter.bridge)]));
+  return list;
+}
+
+export function editTargetOf(path: string): EditTarget | null {
+  const book = path.match(/^\/my\/library\/book\/(\d{1,2})$/);
+  if (book) {
+    if (!existsSync(join(web, chapterFile(book[1])))) return null;
+    return { kind: 'book', id: book[1], sections: bookSections(readJson(chapterFile(book[1])), readJson(EXTRAS)) };
+  }
+  const id = path.match(/^\/my\/library\/([^/]+)$/)?.[1];
+  const guide = id ? readGuide(id) : null;
+  if (!id || !guide) return null;
+  return {
+    kind: 'guide', id,
+    sections: splitSections(guide.markdown).map((item) => ({ id: item.id, base: hashOf(item.text), fields: [{ key: 'text', label: '', value: item.text.replace(/\n+$/, '') }] })),
+  };
+}
+
+/** Keeps the file's line endings, so a save only shows the lines that changed. */
+function writeJson(file: string, data: unknown) {
+  const before = readFileSync(join(web, file), 'utf8');
+  const eol = before.includes('\r\n') ? '\r\n' : '\n';
+  writeFileSync(join(web, file), JSON.stringify(data, null, 2).replace(/\n/g, eol) + (before.endsWith('\n') ? eol : ''));
+}
+
+/** Saves one section of a book chapter. Only that section's own fields can be written. */
+export function saveBookSection(id: string, { base, section: sectionId, values }: { base: string; section: string; values: Record<string, unknown> }): SaveResult {
+  if (!/^\d{1,2}$/.test(id) || !existsSync(join(web, chapterFile(id)))) return { ok: false, errors: ['장 없음'] };
+  const chapter = readJson(chapterFile(id));
+  const extras = readJson(EXTRAS);
+  const current = bookSections(chapter, extras).find((item) => item.id === sectionId);
+  if (!current) return { ok: false, errors: ['구역 없음'] };
+  if (current.base !== base) return { ok: false, errors: ['다른 곳에서 내용이 바뀜. 새로고침 후 다시 수정'] };
+
+  const errors: string[] = [];
+  const changed = new Set<string>();
+  for (const field of current.fields) {
+    const raw = values[field.key];
+    if (typeof raw !== 'string') continue;
+    const value = raw.replace(/\r\n/g, '\n').trim();
+    if (value === field.value) continue;
+    if (field.key.startsWith('why.')) {
+      extras.add[Number(field.key.slice(4))].why = value;
+      changed.add(EXTRAS);
+      continue;
+    }
+    const path = field.key.split('.');
+    const name = path.pop() as string;
+    const holder = path.reduce((at: any, step) => at[step], chapter);
+    if (name === 'paragraphs') holder[name] = value ? value.split(/\n\s*\n/).map((text) => text.trim()) : [];
+    else if (value) holder[name] = value;
+    else if (['key', 'outcome', 'bridge'].includes(name)) delete holder[name];
+    else { errors.push(`${field.label} 비어 있음`); continue; }
+    changed.add(chapterFile(id));
+  }
+  if (errors.length) return { ok: false, errors };
+  if (!changed.size) return { ok: true };
+  if (changed.has(chapterFile(id))) writeJson(chapterFile(id), chapter);
+  if (changed.has(EXTRAS)) writeJson(EXTRAS, extras);
+  commit([...changed], `교재 수정: ${id}장 {#${sectionId}}`);
+  return { ok: true };
+}
+/* eslint-enable @typescript-eslint/no-explicit-any */
+
+/**
  * Notes on any page at phone size (user request 2026-11-04): the mobile layout
  * is reviewed on screen, and each note keeps where it was left so it can be fixed.
  */

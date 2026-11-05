@@ -1,12 +1,13 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
-import type { ScreenNote } from '@/lib/edit';
+import { usePathname, useRouter } from 'next/navigation';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { EditSection, EditTarget, ScreenNote } from '@/lib/edit';
 import styles from './edit.module.css';
 
 const OWN = '[data-screen-notes]';
 const API = '/api/edit/screen';
+const EDIT_API = '/api/edit';
 
 /** A path to the element that survives a reload: from the nearest id, then position among same tags. */
 function selectorOf(element: Element): string {
@@ -29,6 +30,50 @@ function find(selector: string) {
   try { return selector ? document.querySelector(selector) : null; } catch { return null; }
 }
 
+/** The section of the page's source that holds the element, if the page has one. */
+function sectionOf(element: Element, target: EditTarget | null): EditSection | null {
+  if (!target || !element.closest('article')) return null;
+  const byId = (id: string) => target.sections.find((item) => item.id === id) ?? null;
+  const marked = element.closest('[data-edit]')?.getAttribute('data-edit');
+  if (marked) return byId(marked);
+  if (!element.closest('section')) return null;
+  let found: EditSection | null = null;
+  for (const heading of document.querySelectorAll('article h2[id], article h3[id]')) {
+    if (heading.contains(element) || heading.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING) found = byId(heading.id) ?? found;
+  }
+  return found ?? target.sections[0];
+}
+
+/** A source line: its markup around the words shown on the page. */
+const LINE = /^(#{1,3} |\s*- \[ \] |\s*- |\d+\. |※\s*|(?:✅|⚠️?|💡)\s*|> [^|]*\| )?(.*?)(\s*\{#[a-z0-9-]+\})?$/u;
+const plain = (text: string) => text.replace(/\*\*|`/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\s+/g, '');
+
+type Piece = { element: Element; key: string; line: number; before: string; words: string; after: string };
+
+/** The one source line the clicked text comes from, to edit it where it stands. */
+function pieceOf(start: Element, section: EditSection): Piece | null {
+  if (start.closest('img, video, svg')) return null;
+  for (let element: Element | null = start; element && !element.matches('article, section, header'); element = element.parentElement) {
+    const shown = plain((element as HTMLElement).innerText ?? '');
+    if (!shown) continue;
+    let best: Piece | null = null;
+    let length = 0;
+    for (const field of section.fields) {
+      field.value.split('\n').forEach((line, at) => {
+        const [, before = '', words = '', after = ''] = line.match(LINE) ?? [];
+        const size = plain(words).length;
+        // A little more on the page than in the line: a hidden label or the AI image mark.
+        if (size > length && size >= shown.length * 0.7 && shown.includes(plain(words))) {
+          best = { element: element as Element, key: field.key, line: at, before, words, after };
+          length = size;
+        }
+      });
+    }
+    if (best) return best;
+  }
+  return null;
+}
+
 const Box = ({ element, number }: { element: Element; number?: number }) => {
   const { left, top, width, height } = element.getBoundingClientRect();
   return (
@@ -39,25 +84,58 @@ const Box = ({ element, number }: { element: Element; number?: number }) => {
 };
 
 /**
- * Local-only review of the phone layout (user request 2026-11-04): EDIT turns
- * tapping into picking, and a note is saved with the page and the element.
- * Rendered by the root layout only when lib/edit.ts editEnabled(); shown at phone width.
+ * Local-only editing on the real page (user requests 2026-11-04, 2026-11-05): EDIT
+ * turns a click into picking. Clicked 교안 or 교재 text is edited where it stands;
+ * what is not one source line (an image, a table) opens its section's source, as
+ * does 전체. 저장 writes the file, commits it and refreshes the page. Anything else,
+ * or 메모, leaves a note with the page and the element.
+ * Rendered by the root layout only when lib/edit-enabled.ts editEnabled().
  */
 export function ScreenNotes() {
   const path = usePathname();
+  const router = useRouter();
   const [on, setOn] = useState(false);
   const [notes, setNotes] = useState<ScreenNote[]>([]);
   const [picked, setPicked] = useState<Element | null>(null);
   const [text, setText] = useState('');
   const [listOpen, setListOpen] = useState(false);
   const [, redraw] = useState(0);
+  const [target, setTarget] = useState<EditTarget | null>(null);
+  const [section, setSection] = useState<EditSection | null>(null);
+  const [draft, setDraft] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [piece, setPiece] = useState<Piece | null>(null);
+  const [words, setWords] = useState('');
+  // The click listener below stays put while the source reloads.
+  const sourceRef = useRef(target);
+  useEffect(() => { sourceRef.current = target; }, [target]);
+  // A click elsewhere must not throw away what is being typed.
+  const changed = piece ? words !== piece.words : Boolean(section?.fields.some((field) => draft[field.key] !== field.value)) || Boolean(text.trim());
+  const changedRef = useRef(changed);
+  useEffect(() => { changedRef.current = changed; }, [changed]);
 
   const load = useCallback(async () => {
     const response = await fetch(`${API}?path=${encodeURIComponent(path)}`, { cache: 'no-store' });
     if (response.ok) setNotes(await response.json());
   }, [path]);
 
-  useEffect(() => { if (on) void load(); }, [on, load]);
+  const loadTarget = useCallback(async () => {
+    const response = await fetch(`${EDIT_API}?path=${encodeURIComponent(path)}`, { cache: 'no-store' });
+    if (response.ok) setTarget(await response.json());
+  }, [path]);
+
+  useEffect(() => { if (on) { void load(); void loadTarget(); } }, [on, load, loadTarget]);
+
+  const openSection = (next: EditSection | null) => {
+    setSection(next);
+    setDraft(Object.fromEntries((next?.fields ?? []).map((field) => [field.key, field.value])));
+    setPiece(null);
+    setErrors([]);
+    setSaved(false);
+  };
+  const close = () => { setPicked(null); setText(''); openSection(null); };
 
   useEffect(() => {
     if (!on) return;
@@ -67,8 +145,14 @@ export function ScreenNotes() {
       if (target.closest(OWN)) return;
       event.preventDefault();
       event.stopImmediatePropagation();
+      if (changedRef.current) return;
       setPicked(target);
+      setText('');
       setListOpen(false);
+      const found = sectionOf(target, sourceRef.current);
+      openSection(found);
+      const line = found && pieceOf(target, found);
+      if (line) { setPiece(line); setWords(line.words); }
     };
     const move = () => redraw((tick) => tick + 1);
     document.addEventListener('click', pick, true);
@@ -93,6 +177,29 @@ export function ScreenNotes() {
     setText('');
   }
 
+  async function saveSource() {
+    if (!target || !section) return;
+    setBusy(true);
+    const values = { ...draft };
+    if (piece) {
+      const lines = values[piece.key].split('\n');
+      lines[piece.line] = `${piece.before}${words}${piece.after}`;
+      values[piece.key] = lines.join('\n');
+    }
+    const body = target.kind === 'book'
+      ? { action: 'saveBook', id: target.id, section: section.id, base: section.base, values }
+      : { action: 'save', id: target.id, section: section.id, base: section.base, text: values.text };
+    const result = await fetch(EDIT_API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      .then((response) => response.json() as Promise<{ ok: boolean; errors?: string[] }>)
+      .catch(() => ({ ok: false, errors: ['서버 응답 없음'] }));
+    setBusy(false);
+    if (!result.ok) { setErrors(result.errors ?? ['저장 실패']); return; }
+    await loadTarget();
+    close();
+    setSaved(true);
+    router.refresh();
+  }
+
   const open = notes.filter((note) => !note.done);
 
   return (
@@ -102,9 +209,48 @@ export function ScreenNotes() {
         const element = find(note.selector);
         return element ? <Box key={note.id} element={element} number={at + 1} /> : null;
       })}
-      {on && picked && <Box element={picked} />}
+      {on && picked && !piece && <Box element={picked} />}
 
-      {on && picked && (
+      {on && piece && (() => {
+        const { left, top, width, height } = piece.element.getBoundingClientRect();
+        const look = getComputedStyle(piece.element);
+        return (
+          <form className={styles.inline} style={{ left, top, width }} onSubmit={(event) => { event.preventDefault(); void saveSource(); }}>
+            <textarea value={words} onChange={(event) => setWords(event.target.value)} autoFocus
+              onFocus={(event) => event.target.setSelectionRange(words.length, words.length)}
+              style={{ minHeight: height, fontFamily: look.fontFamily, fontSize: look.fontSize, fontWeight: look.fontWeight, lineHeight: look.lineHeight, letterSpacing: look.letterSpacing, color: look.color }} />
+            {errors.length > 0 && <ul className={styles.errors}>{errors.map((error) => <li key={error}>{error}</li>)}</ul>}
+            <div className={styles.bar}>
+              <button type="button" onClick={() => setPiece(null)}>전체</button>
+              <button type="button" onClick={() => openSection(null)}>메모</button>
+              <span className={styles.grow} />
+              <button type="button" onClick={close} disabled={busy}>취소</button>
+              <button type="submit" className={styles.primary} disabled={busy || !changed}>{busy ? '저장 중' : '저장'}</button>
+            </div>
+          </form>
+        );
+      })()}
+
+      {on && picked && section && !piece && (
+        <form className={styles.sheet} onSubmit={(event) => { event.preventDefault(); void saveSource(); }}>
+          {section.fields.map((field) => (
+            <label key={field.key} className={styles.field}>
+              {field.label && <span>{field.label}</span>}
+              <textarea value={draft[field.key] ?? ''} onChange={(event) => setDraft({ ...draft, [field.key]: event.target.value })}
+                rows={Math.max(field.label ? 1 : 6, Math.min(24, (draft[field.key] ?? '').split('\n').length + Math.floor((draft[field.key] ?? '').length / 45)))} />
+            </label>
+          ))}
+          {errors.length > 0 && <ul className={styles.errors}>{errors.map((error) => <li key={error}>{error}</li>)}</ul>}
+          <div className={styles.bar}>
+            <button type="button" onClick={() => openSection(null)}>메모</button>
+            <span className={styles.grow} />
+            <button type="button" onClick={close} disabled={busy}>취소</button>
+            <button type="submit" className={styles.primary} disabled={busy || !changed}>{busy ? '저장 중' : '저장'}</button>
+          </div>
+        </form>
+      )}
+
+      {on && picked && !section && !piece && (
         <form className={styles.sheet} onSubmit={(event) => { event.preventDefault(); void save(); }}>
           <textarea value={text} onChange={(event) => setText(event.target.value)} placeholder="메모" rows={3} autoFocus />
           <div className={styles.bar}>
@@ -134,8 +280,9 @@ export function ScreenNotes() {
       )}
 
       <div className={styles.dock}>
-        {on && <button type="button" onClick={() => { setPicked(null); setText(''); setListOpen(!listOpen); }}>메모 {open.length}</button>}
-        <button type="button" className={on ? styles.primary : undefined} aria-pressed={on} onClick={() => { setOn(!on); setPicked(null); setText(''); setListOpen(false); }}>EDIT</button>
+        {saved && <span className={styles.saved}>저장됨</span>}
+        {on && <button type="button" onClick={() => { close(); setListOpen(!listOpen); }}>메모 {open.length}</button>}
+        <button type="button" className={on ? styles.primary : undefined} aria-pressed={on} onClick={() => { setOn(!on); close(); setListOpen(false); }}>EDIT</button>
       </div>
     </div>
   );
