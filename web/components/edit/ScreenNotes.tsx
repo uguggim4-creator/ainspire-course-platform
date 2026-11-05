@@ -9,6 +9,7 @@ import styles from './edit.module.css';
 const OWN = '[data-screen-notes]';
 const API = '/api/edit/screen';
 const EDIT_API = '/api/edit';
+const ENTERED = 'gen5:edit';
 
 /** A path to the element that survives a reload: from the nearest id, then position among same tags. */
 function selectorOf(element: Element): string {
@@ -99,7 +100,13 @@ const Box = ({ element, number }: { element: Element; number?: number }) => {
 export function ScreenNotes() {
   const path = usePathname();
   const router = useRouter();
+  // Only a tab that came through the /edit address shows EDIT, and it starts on.
+  const [entered, setEntered] = useState(false);
   const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (path.startsWith('/edit')) sessionStorage.setItem(ENTERED, '1');
+    if (!entered && sessionStorage.getItem(ENTERED)) { setEntered(true); setOn(true); }
+  }, [path, entered]);
   const [notes, setNotes] = useState<ScreenNote[]>([]);
   const [picked, setPicked] = useState<Element | null>(null);
   const [text, setText] = useState('');
@@ -225,6 +232,8 @@ export function ScreenNotes() {
     setSaved(true);
     router.refresh();
   }
+
+  if (!entered) return null;
 
   const open = notes.filter((note) => !note.done);
 

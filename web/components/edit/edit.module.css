@@ -37,7 +37,8 @@
 
 .list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .list a { display: flex; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); }
-.count { margin-left: auto; color: var(--warn); font-size: 13px; }
+.row { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+.row a:last-child { color: var(--muted); font-size: 13px; align-items: center; }
 
 /* EDIT on the real page (ScreenNotes). */
 .screenNotes button {
