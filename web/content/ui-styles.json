@@ -4,5 +4,10 @@
     "selector": "body > div > div > div > article > header > span",
     "font": "site",
     "size": 13
+  },
+  {
+    "path": "/my/library/book/1",
+    "selector": "body > div > div > div > article > section:nth-of-type(1) > figure > figcaption > small",
+    "bottom": -33
   }
 ]
