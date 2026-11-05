@@ -1,7 +1,10 @@
-/* Textbook diagrams: sizes in em so they follow the reading text size. */
-.box { margin: 0; padding: 16px; border-radius: 14px; border: 1px solid var(--line); background: #15101d; font-size: .9em; line-height: 1.55; list-style: none; display: grid; gap: 12px; }
+/* Textbook diagrams: sizes in em so they follow the reading text size; colours follow the site theme. */
+.box {
+  --inner: color-mix(in srgb, var(--ink) 6%, var(--surface));
+  --edge: color-mix(in srgb, var(--ink) 24%, var(--surface));
+  margin: 0; padding: 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); font-size: .9em; line-height: 1.55; list-style: none; display: grid; gap: 12px; }
 .box b { color: var(--ink); }
-.box span, .box small { color: #c8c0d1; }
+.box span, .box small { color: var(--soft-ink); }
 .legend { margin: 0 !important; font-size: .9em; color: var(--muted); }
 
 /* .box svg beats the frame's global `.app svg` icon size. */
@@ -9,49 +12,49 @@
 .curve path { fill: none; stroke: var(--accent); stroke-width: 3; vector-effect: non-scaling-stroke; }
 .curve circle { fill: var(--accent); }
 .steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-.steps li, .layers li, .flow li { display: grid; gap: 2px; padding: 10px 12px; border-radius: 10px; background: #221b2e; }
+.steps li, .layers li, .flow li { display: grid; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--inner); }
 
-.act { display: grid; gap: 8px; padding: 12px; border-radius: 12px; border: 1px solid #4a3f5c; }
+.act { display: grid; gap: 8px; padding: 12px; border-radius: 12px; border: 1px solid var(--edge); }
 .actHead { display: grid; gap: 2px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chips span { padding: 3px 10px; border-radius: 999px; background: var(--accent-bg); color: #e4dbff; font-size: .92em; }
+.chips span { padding: 3px 10px; border-radius: 999px; background: var(--accent-bg); color: var(--accent-ink); font-size: .92em; }
 
 .row { display: grid; grid-template-columns: minmax(96px, 36%) 1fr; gap: 12px; align-items: center; }
 .row > div { display: grid; gap: 2px; }
 .box .frame, .box .wide { width: 100%; height: auto; display: block; stroke-width: 0; }
 .wide { max-width: 420px; }
-.frameLine { fill: #0f0b16; stroke: #6d6380; stroke-width: 1.5; }
+.frameLine { fill: var(--inner); stroke: var(--muted); stroke-width: 1.5; }
 .figure { fill: #8c7bb0; }
-.grid { stroke: #6d6380; stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+.grid { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
 .dot { fill: var(--accent); }
 .layers { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
-.layers li:nth-child(1) { border-left: 4px solid #e4dbff; }
+.layers li:nth-child(1) { border-left: 4px solid var(--accent-ink); }
 .layers li:nth-child(2) { border-left: 4px solid var(--accent); }
-.layers li:nth-child(3) { border-left: 4px solid #5d5070; }
+.layers li:nth-child(3) { border-left: 4px solid var(--muted); }
 
-.move { display: grid; gap: 4px; padding: 10px 12px; border-radius: 10px; background: #221b2e; }
+.move { display: grid; gap: 4px; padding: 10px 12px; border-radius: 10px; background: var(--inner); }
 .fromTo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.fromTo span { padding: 2px 8px; border-radius: 6px; border: 1px solid #4a3f5c; }
+.fromTo span { padding: 2px 8px; border-radius: 6px; border: 1px solid var(--edge); }
 .fromTo i { font-style: normal; color: var(--accent); }
 
 .track { display: grid; grid-template-columns: 5.5em 1fr; gap: 10px; align-items: center; }
-.bar { position: relative; height: 1.1em; border-radius: 6px; background: #221b2e; overflow: hidden; }
+.bar { position: relative; height: 1.1em; border-radius: 6px; background: var(--inner); overflow: hidden; }
 .bar i { position: absolute; top: 0; bottom: 0; background: var(--accent); opacity: .75; }
-.track:last-of-type .bar i { background: #e4dbff; opacity: .5; }
-.silence { position: absolute; top: 0; bottom: 0; left: 40%; width: 20%; border-left: 1px dashed #e4dbff; border-right: 1px dashed #e4dbff; }
+.track:last-of-type .bar i { background: var(--accent-ink); opacity: .5; }
+.silence { position: absolute; top: 0; bottom: 0; left: 40%; width: 20%; border-left: 1px dashed var(--accent-ink); border-right: 1px dashed var(--accent-ink); }
 
 .equation { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.equation span, .equation b { padding: 6px 10px; border-radius: 8px; background: #221b2e; }
-.equation b { background: var(--accent-bg); color: #e4dbff; }
+.equation span, .equation b { padding: 6px 10px; border-radius: 8px; background: var(--inner); }
+.equation b { background: var(--accent-bg); color: var(--accent-ink); }
 .equation i { font-style: normal; color: var(--accent); font-weight: 700; }
 
 .funnel { display: grid; gap: 4px; justify-items: center; text-align: center; }
 .funnelBar { display: flex; justify-content: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: var(--accent-bg); min-width: 6em; }
-.funnelBar span { color: #e4dbff; }
+.funnelBar span { color: var(--accent-ink); }
 
 .flow { counter-reset: flow; }
 .flow li { counter-increment: flow; position: relative; padding-left: 40px; }
-.flow li::before { content: counter(flow); position: absolute; left: 10px; top: 12px; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: #1a1029; font-size: .8em; font-weight: 700; display: grid; place-items: center; }
+.flow li::before { content: counter(flow); position: absolute; left: 10px; top: 12px; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: .8em; font-weight: 700; display: grid; place-items: center; }
 .flow li:not(:last-child)::after { content: ''; position: absolute; left: 19px; bottom: -8px; width: 2px; height: 8px; background: var(--accent); }
 
 @media print { .box { background: none; border-color: #999; } .box span, .box small, .box b { color: #000; } }
