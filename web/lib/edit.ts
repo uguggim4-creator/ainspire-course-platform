@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from 'node:path';
 import { checkGuide, headingIds, splitSections } from './guide';
 import { guideFiles } from './guide-files';
-import { isStyled, type TextStyle, type UiStyle } from './text-style';
+import { isStyled, stripStyle, type TextStyle, type UiStyle } from './text-style';
 
 /**
  * Local guide editor (user request 2026-11-03): edit 2강·3강 guides and leave
@@ -200,7 +200,7 @@ export function saveBookSection(id: string, { base, section: sectionId, values }
     const path = field.key.split('.');
     const name = path.pop() as string;
     const holder = path.reduce((at: any, step) => at[step], chapter);
-    if (name === 'paragraphs') holder[name] = value ? value.split(/\n\s*\n/).map((text) => text.trim()) : [];
+    if (name === 'paragraphs') holder[name] = value ? value.split(/\n\s*\n/).map((text) => text.trim()).filter((text) => stripStyle(text).trim()) : [];
     else if (value) holder[name] = value;
     else if (['key', 'outcome', 'bridge'].includes(name)) delete holder[name];
     else { errors.push(`${field.label} 비어 있음`); continue; }

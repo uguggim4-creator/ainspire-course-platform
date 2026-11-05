@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { UI_STYLES } from '@/components/app/UiStyles';
-import type { EditSection, EditTarget, ScreenNote } from '@/lib/edit';
+import type { EditField, EditSection, EditTarget, ScreenNote } from '@/lib/edit';
 import { formatStyle, parseStyle, stripStyle, styleToCss, TEXT_COLORS, TEXT_FONTS, type TextFont, type TextStyle } from '@/lib/text-style';
 import styles from './edit.module.css';
 
@@ -48,7 +48,9 @@ function sectionOf(element: Element, target: EditTarget | null): EditSection | n
 }
 
 /** A source line: its markup around the words shown on the page. */
-const LINE = /^(#{1,3} |\s*- \[ \] |\s*- |\d+\. |※\s*|(?:✅|⚠️?|💡)\s*|> [^|]*\| )?(.*?)(\s*\{#[a-z0-9-]+\})?$/u;
+const LINE = /^(#{1,3} |\s*- \[ \] |\s*- |\d+\. |※\s*|(?:✅|⚠️?|💡)\s*|> [^|]*\| )?(.*?)(\s*\{#[a-z0-9-]+\})?$/su;
+/** Markdown has a block per line; a 교재 field a block per blank-line-separated paragraph, line breaks inside allowed. */
+const blocksOf = (field: EditField) => field.value.split(field.label ? /\n\s*\n/ : '\n');
 const plain = (text: string) => stripStyle(text).replace(/\*\*|`/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\s+/g, '');
 
 type Piece = { element: Element; key: string; line: number; before: string; style: TextStyle; words: string; after: string };
@@ -66,7 +68,7 @@ function pieceOf(start: Element, section: EditSection, node: Text): Piece | null
     let best: Piece | null = null;
     let length = 0;
     for (const field of section.fields) {
-      field.value.split('\n').forEach((line, at) => {
+      blocksOf(field).forEach((line, at) => {
         const [, before = '', source = '', after = ''] = line.match(LINE) ?? [];
         const { style, text: words } = parseStyle(source);
         const size = plain(words).length;
@@ -383,9 +385,12 @@ export function ScreenNotes() {
     if (!target || !section) return;
     const values = { ...draft };
     if (piece) {
-      const lines = values[piece.key].split('\n');
-      lines[piece.line] = `${piece.before}${formatStyle(look)}${words}${piece.after}`;
-      values[piece.key] = lines.join('\n');
+      const field = section.fields.find((item) => item.key === piece.key) as EditField;
+      const lines = blocksOf(field);
+      // Emptied words take their block along, so no invisible styled block stays behind.
+      if (words.trim() || piece.after) lines[piece.line] = `${piece.before}${formatStyle(look)}${words}${piece.after}`;
+      else lines.splice(piece.line, 1);
+      values[piece.key] = lines.join(field.label ? '\n\n' : '\n');
     }
     const body = target.kind === 'book'
       ? { action: 'saveBook', id: target.id, section: section.id, base: section.base, values }
