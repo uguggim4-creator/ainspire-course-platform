@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from 'node:path';
 import { checkGuide, headingIds, splitSections } from './guide';
 import { guideFiles } from './guide-files';
-import type { TextFont, UiStyle } from './text-style';
+import { isStyled, type TextStyle, type UiStyle } from './text-style';
 
 /**
  * Local guide editor (user request 2026-11-03): edit 2강·3강 guides and leave
@@ -263,7 +263,7 @@ function codeWith(text: string) {
 
 export const literalCount = (text: string) => codeWith(text).found.reduce((sum, item) => sum + item.count, 0);
 
-export function saveUiText({ from, to, path, selector, font, size }: { from: string; to: string; path: string; selector: string; font?: TextFont; size?: number }): SaveResult {
+export function saveUiText({ from, to, path, selector, style, box }: { from: string; to: string; path: string; selector: string; style: TextStyle; box: boolean }): SaveResult {
   const paths: string[] = [];
   if (to !== from) {
     if (!to.trim() || /['"`<>{}\\\n]/.test(to)) return { ok: false, errors: ['쓸 수 없는 글자: \' " ` < > { } \\'] };
@@ -278,7 +278,7 @@ export function saveUiText({ from, to, path, selector, font, size }: { from: str
   if (/[<{}]/.test(selector) || !selector) return { ok: false, errors: ['위치 오류'] };
   const rules: UiStyle[] = readJson(UI_STYLES);
   const others = rules.filter((rule) => rule.path !== path || rule.selector !== selector);
-  const next = font || size ? [...others, { path, selector, ...(font ? { font } : {}), ...(size ? { size } : {}) }] : others;
+  const next = isStyled(style) ? [...others, { path, selector, ...JSON.parse(JSON.stringify(style)), ...(box ? { box } : {}) }] : others;
   if (JSON.stringify(next) !== JSON.stringify(rules)) {
     writeFileSync(join(web, UI_STYLES), `${JSON.stringify(next, null, 2)}\n`);
     paths.push(UI_STYLES);

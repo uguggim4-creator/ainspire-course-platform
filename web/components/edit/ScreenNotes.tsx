@@ -4,7 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { UI_STYLES } from '@/components/app/UiStyles';
 import type { EditSection, EditTarget, ScreenNote } from '@/lib/edit';
-import { formatStyle, parseStyle, stripStyle, TEXT_FONTS, type TextFont, type TextStyle } from '@/lib/text-style';
+import { formatStyle, parseStyle, stripStyle, TEXT_COLORS, TEXT_FONTS, type TextFont, type TextStyle } from '@/lib/text-style';
 import styles from './edit.module.css';
 
 const OWN = '[data-screen-notes]';
@@ -96,6 +96,19 @@ function boxOf(node: Text) {
   return range.getBoundingClientRect();
 }
 
+/** The picture or video under the pointer. An embedded player takes no pointer events while EDIT is on. */
+function mediaAt(target: Element, x: number, y: number): Element | null {
+  const own = target.closest('img, video, svg');
+  if (own) return own;
+  return [...document.querySelectorAll('iframe')].find((frame) => {
+    const box = frame.getBoundingClientRect();
+    return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+  }) ?? null;
+}
+
+/** rgb(1, 2, 3) as #010203, for the colour palette. */
+const hexOf = (color: string) => `#${(color.match(/\d+/g) ?? []).slice(0, 3).map((part) => Number(part).toString(16).padStart(2, '0')).join('')}`;
+
 function backgroundOf(start: Element) {
   for (let at: Element | null = start; at; at = at.parentElement) {
     const color = getComputedStyle(at).backgroundColor;
@@ -105,7 +118,7 @@ function backgroundOf(start: Element) {
 }
 
 /** Text outside the 교안·교재 body: the words in the code and the style of their element. */
-type UiPiece = { element: Element; node: Text; from: string; path: string; selector: string; style: TextStyle; count: number | null };
+type UiPiece = { element: Element; node: Text; from: string; path: string; selector: string; style: TextStyle; box: boolean; count: number | null };
 
 /** The page's zoom (site text size): boxes on screen are in zoomed pixels, fixed positions are not. */
 const zoomOf = () => parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
@@ -123,10 +136,11 @@ const Box = ({ element, number }: { element: Element; number?: number }) => {
 /**
  * Local-only editing on the real page (user requests 2026-11-04, 2026-11-05): with
  * EDIT on, a click still does what it does. A double click on any text edits exactly
- * that text where it stands, words, font and size: 교안·교재 text in its source, other
- * text in the code and content/ui-styles.json. Images and tables of the body open
- * their section's source, as does 전체. 저장 writes the files, commits them and
- * refreshes the page. Empty space does nothing; 메모 leaves a note.
+ * that text where it stands, its words and look: 교안·교재 text in its source, other
+ * text in the code and content/ui-styles.json. Tables of the body open their section's
+ * source, as does 전체. 저장 writes the files, commits them and refreshes the page.
+ * A double click on a picture or video, or the 피드백 button, leaves a note at that
+ * spot (content/feedback/screen.json). Empty space does nothing.
  * Rendered by the root layout only when lib/edit-enabled.ts editEnabled().
  */
 export function ScreenNotes() {
@@ -159,9 +173,28 @@ export function ScreenNotes() {
   const sourceRef = useRef(target);
   useEffect(() => { sourceRef.current = target; }, [target]);
   // A click elsewhere must not throw away what is being typed.
-  const changed = ui ? words !== ui.from || look.font !== ui.style.font || look.size !== ui.style.size : piece ? words !== piece.words || look.font !== piece.style.font || look.size !== piece.style.size : Boolean(section?.fields.some((field) => draft[field.key] !== field.value)) || Boolean(text.trim());
+  const changed = ui ? words !== ui.from || formatStyle(look) !== formatStyle(ui.style) : piece ? words !== piece.words || formatStyle(look) !== formatStyle(piece.style) : Boolean(section?.fields.some((field) => draft[field.key] !== field.value)) || Boolean(text.trim());
   const changedRef = useRef(changed);
   useEffect(() => { changedRef.current = changed; }, [changed]);
+
+  // 여백 moves the text around the one being edited, so it shows on the page at once.
+  const spot = ui?.element ?? piece?.element;
+  const shownBefore = ui ? undefined : piece?.style;
+  useEffect(() => {
+    const element = spot as HTMLElement | undefined;
+    if (!element) return;
+    const look0 = getComputedStyle(element);
+    const place = (name: 'margin-top' | 'margin-bottom', value: number | undefined, saved: number | undefined) => {
+      if (value === undefined && saved === undefined) return;
+      // Body text keeps its margin on the words inside this block, so only the change is shown here.
+      const px = shownBefore ? parseFloat(look0.getPropertyValue(name)) + (value ?? 0) - (saved ?? 0) : value;
+      if (px !== undefined) element.style.setProperty(name, `${px}px`, 'important');
+    };
+    place('margin-top', look.top, shownBefore?.top);
+    place('margin-bottom', look.bottom, shownBefore?.bottom);
+    redraw((tick) => tick + 1);
+    return () => { element.style.removeProperty('margin-top'); element.style.removeProperty('margin-bottom'); };
+  }, [spot, shownBefore, look.top, look.bottom]);
 
   const load = useCallback(async () => {
     const response = await fetch(`${API}?path=${encodeURIComponent(path)}`, { cache: 'no-store' });
@@ -212,17 +245,19 @@ export function ScreenNotes() {
       if (changedRef.current) return;
       window.getSelection()?.removeAllRanges();
       const node = textAt(event.clientX, event.clientY);
-      const media = target.closest('img, video, svg');
+      const media = mediaAt(target, event.clientX, event.clientY);
       if (!node && !media) return;
       const found = sectionOf(target, sourceRef.current);
-      const line = found && node ? pieceOf(target, found) : null;
+      const line = found && node && !media ? pieceOf(target, found) : null;
       setText('');
       setListOpen(false);
       setPicked(media ?? node?.parentElement ?? target);
-      if (line) {
+      if (media) {
+        openSection(null);
+      } else if (line) {
         openSection(found);
         setPiece(line); setWords(line.words); setLook(line.style);
-      } else if (media || (found && target.closest('table'))) {
+      } else if (found && target.closest('table')) {
         openSection(found);
       } else if (node?.parentElement) {
         openSection(null);
@@ -232,8 +267,8 @@ export function ScreenNotes() {
         const full = selector.startsWith('#') ? selector : `body > ${selector}`;
         const scope = element.closest('nav') ? '*' : location.pathname;
         const rule = UI_STYLES.find((item) => item.selector === full && item.path === scope);
-        const style = { font: rule?.font, size: rule?.size };
-        setUi({ element, node, from, path: scope, selector: full, style, count: null });
+        const style: TextStyle = rule ? { font: rule.font, size: rule.size, line: rule.line, space: rule.space, top: rule.top, bottom: rule.bottom, color: rule.color } : {};
+        setUi({ element, node, from, path: scope, selector: full, style, box: Boolean(rule?.box) || getComputedStyle(element).display === 'inline', count: null });
         setWords(from);
         setLook(style);
         void fetch(`${EDIT_API}?literal=${encodeURIComponent(from)}`, { cache: 'no-store' }).then((response) => response.json()).then(({ count }) => {
@@ -282,7 +317,7 @@ export function ScreenNotes() {
 
   async function saveSource() {
     if (ui) {
-      await finish({ action: 'saveUi', from: ui.from, to: words.trim(), path: ui.path, selector: ui.selector, font: look.font, size: look.size });
+      await finish({ action: 'saveUi', from: ui.from, to: words.trim(), path: ui.path, selector: ui.selector, style: look, box: ui.box && (look.line !== undefined || look.top !== undefined || look.bottom !== undefined) });
       return;
     }
     if (!target || !section) return;
@@ -319,17 +354,23 @@ export function ScreenNotes() {
         // Body text keeps a size relative to its block, so 글자 크기 still applies; other text a fixed one.
         const px = ui ? look.size ?? base : base * (look.size ?? 1);
         const zoom = zoomOf();
-        const toolsLeft = -Math.max(0, left + 500 * zoom - window.innerWidth) / zoom;
-        const toolsPlace = bottom + 70 * zoom > window.innerHeight ? { bottom: 'calc(100% + 8px)' } : { top: 'calc(100% + 8px)' };
+        const toolsLeft = -Math.max(0, left + 640 * zoom - window.innerWidth) / zoom;
+        const toolsPlace = bottom + 120 * zoom > window.innerHeight ? { bottom: 'calc(100% + 8px)' } : { top: 'calc(100% + 8px)' };
         // The fonts' variables are set on the page, not on this form.
+        const lineRatio = Math.round(parseFloat(shown.lineHeight) / base * 100) / 100 || 1.2;
+        const spacing = parseFloat(shown.letterSpacing) || 0;
+        const field = (label: string, name: 'line' | 'space' | 'top' | 'bottom', value: number, step: number) => (
+          <label>{label} <input type="number" step={step} value={value}
+            onChange={(event) => setLook({ ...look, [name]: event.target.value === '' ? undefined : Number(event.target.value) })} /></label>
+        );
         const family = look.font ? `${shown.getPropertyValue(TEXT_FONTS[look.font].variable)}, sans-serif` : shown.fontFamily;
         return (
           <form className={styles.inline} style={ui ? { left: left / zoom, top: top / zoom } : { left: left / zoom, top: top / zoom, width: width / zoom }} onSubmit={(event) => { event.preventDefault(); void saveSource(); }}>
             <textarea value={words} onChange={(event) => setWords(event.target.value)} autoFocus readOnly={ui?.count === 0}
               onFocus={(event) => event.target.setSelectionRange(words.length, words.length)}
               style={{
-                minHeight: height / zoom, fontFamily: family, fontSize: px, fontWeight: shown.fontWeight, lineHeight: parseFloat(shown.lineHeight) / base || undefined,
-                letterSpacing: shown.letterSpacing, color: shown.color, background: backgroundOf(element),
+                minHeight: height / zoom, fontFamily: family, fontSize: px, fontWeight: shown.fontWeight, lineHeight: look.line ?? lineRatio,
+                letterSpacing: look.space !== undefined ? look.space : shown.letterSpacing, color: look.color ?? shown.color, background: backgroundOf(element),
                 ...(ui ? { width: 'auto', minWidth: width / zoom + 6, maxWidth: (window.innerWidth - left - 16) / zoom } : {}),
               }} />
             <div className={styles.tools} style={{ left: toolsLeft, ...toolsPlace }}>
@@ -338,7 +379,7 @@ export function ScreenNotes() {
               {piece && <button type="button" onClick={() => setPiece(null)}>전체</button>}
               {ui?.count === 0 && <span>데이터 값</span>}
               {ui && (ui.count ?? 0) > 1 && <span>{ui.count}곳</span>}
-              <button type="button" onClick={() => openSection(null)}>메모</button>
+              <button type="button" onClick={() => openSection(null)}>피드백</button>
               <label>글꼴 <select value={look.font ?? ''} onChange={(event) => setLook({ ...look, font: (event.target.value || undefined) as TextFont | undefined })}>
                 <option value="">기본</option>
                 {Object.entries(TEXT_FONTS).map(([id, font]) => <option key={id} value={id}>{font.label}</option>)}
@@ -350,6 +391,18 @@ export function ScreenNotes() {
                   if (ui) setLook({ ...look, size: next });
                   else setLook({ ...look, size: next === Math.round(base) ? undefined : Math.round(next / base * 1000) / 1000 });
                 }} /></label>
+              {field('행간', 'line', look.line ?? lineRatio, 0.1)}
+              {field('자간', 'space', look.space ?? spacing, 0.1)}
+              {field('여백 위', 'top', look.top ?? 0, 1)}
+              {field('아래', 'bottom', look.bottom ?? 0, 1)}
+              <span className={styles.colors}>색
+                <button type="button" className={styles.swatch} aria-label="기본 색" aria-pressed={!look.color} data-none onClick={() => setLook({ ...look, color: undefined })} />
+                {TEXT_COLORS.map((color) => (
+                  <button key={color.value} type="button" className={styles.swatch} aria-label={color.label} title={color.label} aria-pressed={look.color === color.value}
+                    style={{ background: color.value }} onClick={() => setLook({ ...look, color: color.value })} />
+                ))}
+                <input type="color" aria-label="팔레트" title="팔레트" value={look.color ?? hexOf(shown.color)} onChange={(event) => setLook({ ...look, color: event.target.value })} />
+              </span>
               <span className={styles.grow} />
               <button type="button" onClick={close} disabled={busy}>취소</button>
               <button type="submit" className={styles.primary} disabled={busy || !changed}>{busy ? '저장 중' : '저장'}</button>
@@ -370,7 +423,7 @@ export function ScreenNotes() {
           ))}
           {errors.length > 0 && <ul className={styles.errors}>{errors.map((error) => <li key={error}>{error}</li>)}</ul>}
           <div className={styles.bar}>
-            <button type="button" onClick={() => openSection(null)}>메모</button>
+            <button type="button" onClick={() => openSection(null)}>피드백</button>
             <span className={styles.grow} />
             <button type="button" onClick={close} disabled={busy}>취소</button>
             <button type="submit" className={styles.primary} disabled={busy || !changed}>{busy ? '저장 중' : '저장'}</button>
@@ -378,20 +431,27 @@ export function ScreenNotes() {
         </form>
       )}
 
-      {on && picked && !section && !piece && !ui && (
-        <form className={styles.sheet} onSubmit={(event) => { event.preventDefault(); void save(); }}>
-          <textarea value={text} onChange={(event) => setText(event.target.value)} placeholder="메모" rows={3} autoFocus />
-          <div className={styles.bar}>
-            <span className={styles.grow} />
-            <button type="button" onClick={() => { setPicked(null); setText(''); }}>취소</button>
-            <button type="submit" className={styles.primary} disabled={!text.trim()}>저장</button>
-          </div>
-        </form>
-      )}
+      {on && picked && !section && !piece && !ui && (() => {
+        const box = picked.getBoundingClientRect();
+        const zoom = zoomOf();
+        // Under the picture, or over its top when there is no room below.
+        const top = box.bottom + 150 * zoom > window.innerHeight ? Math.max(box.top, 0) + 8 * zoom : box.bottom + 8 * zoom;
+        const left = Math.min(Math.max(box.left, 8), window.innerWidth - 400 * zoom);
+        return (
+          <form className={styles.noteForm} style={{ left: left / zoom, top: top / zoom }} onSubmit={(event) => { event.preventDefault(); void save(); }}>
+            <textarea value={text} onChange={(event) => setText(event.target.value)} placeholder="피드백" rows={3} autoFocus />
+            <div className={styles.bar}>
+              <span className={styles.grow} />
+              <button type="button" onClick={() => { setPicked(null); setText(''); }}>취소</button>
+              <button type="submit" className={styles.primary} disabled={!text.trim()}>저장</button>
+            </div>
+          </form>
+        );
+      })()}
 
       {on && listOpen && !picked && (
         <div className={styles.sheet}>
-          {notes.length === 0 && <p className={styles.empty}>메모 없음</p>}
+          {notes.length === 0 && <p className={styles.empty}>피드백 없음</p>}
           {notes.map((note) => {
             const element = find(note.selector);
             return (
@@ -409,7 +469,7 @@ export function ScreenNotes() {
 
       <div className={styles.dock}>
         {saved && <span className={styles.saved}>저장됨</span>}
-        {on && <button type="button" onClick={() => { close(); setListOpen(!listOpen); }}>메모 {open.length}</button>}
+        {on && <button type="button" onClick={() => { close(); setListOpen(!listOpen); }}>피드백 {open.length}</button>}
         <button type="button" className={on ? styles.primary : undefined} aria-pressed={on} onClick={() => { setOn(!on); close(); setListOpen(false); }}>EDIT</button>
       </div>
     </div>

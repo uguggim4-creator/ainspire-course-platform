@@ -1,8 +1,8 @@
 import localFont from 'next/font/local';
 
 /**
- * Text of the reading pages only: Nanum Gothic at 97% height, titles and bold too
- * (scripts/build-site-font.py, user request 2026-11-04). The rest of the site stays in Paperlogy.
+ * Nanum Gothic at 97% height (scripts/build-site-font.py), a font to pick in EDIT. The
+ * reading pages went back to Paperlogy by default (user request 2026-11-05).
  */
 export const readingFont = localFont({
   src: [

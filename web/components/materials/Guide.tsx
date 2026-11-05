@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { BOOK_IMAGES_PATH } from '@/lib/book';
 import type { Block, Guide } from '@/lib/guide';
-import { parseStyle, stripStyle, styleToCss } from '@/lib/text-style';
+import { isStyled, parseStyle, stripStyle, styleToCss } from '@/lib/text-style';
 import { BasicDiagram } from './BasicDiagrams';
 import { Checks } from './Checks';
 import { Styled } from './Styled';
@@ -19,7 +19,7 @@ function inline(line: string): ReactNode {
     if (part.startsWith('`')) return <span key={at} className={styles.chip}>{part.slice(1, -1)}</span>;
     return part;
   });
-  return style.font || style.size ? <span data-styled style={styleToCss(style)}>{parts}</span> : parts;
+  return isStyled(style) ? <span data-styled style={styleToCss(style)}>{parts}</span> : parts;
 }
 
 const CALL_LABEL = { ok: '이렇게 보이면 성공', warn: '주의', tip: '도움말' } as const;
