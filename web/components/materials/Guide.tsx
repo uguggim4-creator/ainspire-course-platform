@@ -2,28 +2,32 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { BOOK_IMAGES_PATH } from '@/lib/book';
 import type { Block, Guide } from '@/lib/guide';
+import { parseStyle, stripStyle, styleToCss } from '@/lib/text-style';
 import { BasicDiagram } from './BasicDiagrams';
 import { Checks } from './Checks';
+import { Styled } from './Styled';
 import { ZoomImage } from './ZoomImage';
 import styles from './materials.module.css';
 
 /** **굵게**, `파일 이름` and [링크](https://…) inside a line. */
-function inline(text: string): ReactNode[] {
-  return text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(https?:\/\/[^)\s]+\))/).filter(Boolean).map((part, at) => {
+function inline(line: string): ReactNode {
+  const { style, text } = parseStyle(line);
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(https?:\/\/[^)\s]+\))/).filter(Boolean).map((part, at) => {
     const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/);
     if (link) return <a key={at} className={styles.link} href={link[2]} target="_blank" rel="noopener noreferrer">{link[1]}</a>;
     if (part.startsWith('**')) return <b key={at}>{part.slice(2, -2)}</b>;
     if (part.startsWith('`')) return <span key={at} className={styles.chip}>{part.slice(1, -1)}</span>;
     return part;
   });
+  return style.font || style.size ? <span data-styled style={styleToCss(style)}>{parts}</span> : parts;
 }
 
 const CALL_LABEL = { ok: '이렇게 보이면 성공', warn: '주의', tip: '도움말' } as const;
 
 function GuideBlock({ block, storageKey, files }: { block: Block; storageKey: string; files: string }) {
   switch (block.t) {
-    case 'h2': return <h2 id={block.id} className={styles.subhead}>{block.text}</h2>;
-    case 'h3': return <h3 id={block.id} className={styles.stepHead}>{block.text}</h3>;
+    case 'h2': return <h2 id={block.id} className={styles.subhead}><Styled text={block.text} /></h2>;
+    case 'h3': return <h3 id={block.id} className={styles.stepHead}><Styled text={block.text} /></h3>;
     case 'p': return <p>{inline(block.text)}</p>;
     case 'call':
       return <p className={`${styles.call} ${styles[block.kind]}`}><span className={styles.sr}>{CALL_LABEL[block.kind]}: </span>{inline(block.text)}</p>;
@@ -44,7 +48,7 @@ function GuideBlock({ block, storageKey, files }: { block: Block; storageKey: st
         </List>
       );
     }
-    case 'checks': return <Checks storageKey={storageKey} items={block.items.map((text) => text.replace(/\*\*|`/g, ''))} />;
+    case 'checks': return <Checks storageKey={storageKey} items={block.items.map((text) => stripStyle(text).replace(/\*\*|`/g, ''))} />;
     case 'table':
       return (
         <div className={styles.tableWrap}>
@@ -57,15 +61,15 @@ function GuideBlock({ block, storageKey, files }: { block: Block; storageKey: st
     case 'fig':
       return (
         <figure className={styles.figure}>
-          <div role="img" aria-label={block.caption}><BasicDiagram id={block.diagram} /></div>
-          <figcaption>{block.caption}</figcaption>
+          <div role="img" aria-label={stripStyle(block.caption)}><BasicDiagram id={block.diagram} /></div>
+          <figcaption><Styled text={block.caption} /></figcaption>
         </figure>
       );
     case 'shot':
       return (
         <figure className={styles.figure}>
-          <ZoomImage src={`${files}/${block.src}`} alt={block.caption} />
-          <figcaption>{block.caption}</figcaption>
+          <ZoomImage src={`${files}/${block.src}`} alt={stripStyle(block.caption)} />
+          <figcaption><Styled text={block.caption} /></figcaption>
         </figure>
       );
     case 'code':
@@ -79,9 +83,9 @@ function GuideBlock({ block, storageKey, files }: { block: Block; storageKey: st
       return (
         <figure className={styles.figure}>
           {block.sound
-            ? <video src={`${files}/${block.src}#t=0.5`} controls playsInline preload="metadata" aria-label={block.caption} />
-            : <video src={`${files}/${block.src}`} autoPlay muted loop playsInline controls preload="metadata" aria-label={block.caption} />}
-          <figcaption>{block.caption}</figcaption>
+            ? <video src={`${files}/${block.src}#t=0.5`} controls playsInline preload="metadata" aria-label={stripStyle(block.caption)} />
+            : <video src={`${files}/${block.src}`} autoPlay muted loop playsInline controls preload="metadata" aria-label={stripStyle(block.caption)} />}
+          <figcaption><Styled text={block.caption} /></figcaption>
         </figure>
       );
   }
@@ -99,7 +103,7 @@ export function GuideView({ guide, where, lessonId, files = BOOK_IMAGES_PATH }: 
     <section className={styles.section} aria-labelledby="guide">
       <header className={styles.head}>
         <span className={styles.eyebrow}>{where}</span>
-        <h1 id="guide" className={styles.title}>{guide.title}</h1>
+        <h1 id="guide" className={styles.title}><Styled text={guide.title} /></h1>
         {lead?.t === 'p' && <p className={styles.lead}>{inline(lead.text)}</p>}
       </header>
       {(lead?.t === 'p' ? rest : guide.blocks).map((block, at) => (
@@ -113,8 +117,8 @@ export function GuideView({ guide, where, lessonId, files = BOOK_IMAGES_PATH }: 
 export function guideToc(guide: Guide) {
   const groups: { label: string; id: string; steps: { id: string; text: string }[] }[] = [];
   for (const block of guide.blocks) {
-    if (block.t === 'h2') groups.push({ label: block.text, id: block.id, steps: [] });
-    else if (block.t === 'h3') groups[groups.length - 1]?.steps.push({ id: block.id, text: block.text });
+    if (block.t === 'h2') groups.push({ label: stripStyle(block.text), id: block.id, steps: [] });
+    else if (block.t === 'h3') groups[groups.length - 1]?.steps.push({ id: block.id, text: stripStyle(block.text) });
   }
   return groups;
 }

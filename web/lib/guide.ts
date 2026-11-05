@@ -192,5 +192,5 @@ export function guideSummary(guide: Guide): string[] {
   return guide.blocks
     .filter((block): block is { t: 'p'; text: string } => block.t === 'p')
     .slice(0, 2)
-    .map((block) => block.text.replace(/\*\*/g, ''));
+    .map((block) => block.text.replace(/^\{\{[^}]*\}\}/, '').replace(/\*\*/g, ''));
 }

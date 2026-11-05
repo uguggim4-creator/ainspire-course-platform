@@ -8,10 +8,12 @@ import { CopyNotes, Note, TermChips, TextSize } from '@/components/materials/Rea
 import { partStatuses } from '@/lib/access';
 import { BOOK_IMAGES_PATH, bookChapterPath, loadBook, loadChapter, loadExtras, loadMedia, type BookExtra, type BookMedia, type BookSection, type BookTerm } from '@/lib/book';
 import { Diagram } from '@/components/materials/Diagrams';
+import { Styled } from '@/components/materials/Styled';
 import { ZoomImage } from '@/components/materials/ZoomImage';
 import { course, LIBRARY_PATH, materialPath } from '@/lib/catalog';
 import { getLessonContent } from '@/lib/lesson-content';
 import { getSession } from '@/lib/session';
+import { stripStyle } from '@/lib/text-style';
 import { TEXTBOOK_PATH, textbookContents } from '@/lib/textbook';
 import styles from '@/components/materials/materials.module.css';
 
@@ -22,7 +24,7 @@ const chapterNumber = (value: string) => (/^\d{1,2}$/.test(value) ? Number(value
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const number = chapterNumber((await params).chapter);
   const chapter = Number.isNaN(number) ? null : await loadChapter(number);
-  return { title: chapter ? `${number}장 ${chapter.title} · 교재` : '교재' };
+  return { title: chapter ? `${number}장 ${stripStyle(chapter.title)} · 교재` : '교재' };
 }
 
 /**
@@ -72,9 +74,9 @@ export default async function BookChapterPage({ params }: Props) {
         <div className={styles.tools}><TextSize /></div>
         <header className={styles.head} data-edit="head">
           <span className={styles.eyebrow}>{part ?? '1강 기획편'}</span>
-          <h1 className={styles.title}>{chapter.title}</h1>
-          <p className={styles.lead}>{chapter.intro}</p>
-          {chapter.outcome && <p className={styles.outcome}><b>이 장을 마치면</b>{chapter.outcome}</p>}
+          <h1 className={styles.title}><Styled text={chapter.title} /></h1>
+          <p className={styles.lead}><Styled text={chapter.intro} /></p>
+          {chapter.outcome && <p className={styles.outcome}><b>이 장을 마치면</b><Styled text={chapter.outcome} /></p>}
         </header>
 
         {chapter.sections.map((section) => (
@@ -85,8 +87,8 @@ export default async function BookChapterPage({ params }: Props) {
         {chapter.exercise && (
           <section className={styles.section} aria-labelledby="exercise">
             <span className={styles.eyebrow}>실습</span>
-            <h2 id="exercise" className={styles.h2Tight}>{chapter.exercise.title}</h2>
-            <p>{chapter.exercise.intro}</p>
+            <h2 id="exercise" className={styles.h2Tight}><Styled text={chapter.exercise.title} /></h2>
+            <p><Styled text={chapter.exercise.intro} /></p>
             <p className={styles.note}>적은 내용은 이 기기에만 저장</p>
             <ol className={styles.fields}>
               {chapter.exercise.fields.map((field) => (
@@ -115,7 +117,7 @@ export default async function BookChapterPage({ params }: Props) {
           </details>
         )}
 
-        {chapter.bridge && <p className={styles.bridge} data-edit="bridge">{chapter.bridge}</p>}
+        {chapter.bridge && <p className={styles.bridge} data-edit="bridge"><Styled text={chapter.bridge} /></p>}
         <div className={styles.foot}>
           {prev ? <Link className={styles.pill} href={bookChapterPath(prev.number)}>← {prev.number}장</Link> : <span />}
           {next && <Link className={`${styles.pill} ${styles.primary}`} href={bookChapterPath(next.number)}>{next.number}장 {next.title} →</Link>}
@@ -130,16 +132,16 @@ function Section({ section, media, terms, hidden, extras }: { section: BookSecti
   const sectionTerms = (section.terms ?? []).map((id) => terms.get(id)).filter((term): term is BookTerm => Boolean(term));
   return (
     <section className={styles.section} aria-labelledby={section.id}>
-      <h2 id={section.id}>{section.title}</h2>
-      <p className={styles.sectionLead}>{section.lead}</p>
-      {section.paragraphs.map((text, index) => <p key={index}>{text}</p>)}
-      {section.key && <div className={styles.key}>{section.key}</div>}
+      <h2 id={section.id}><Styled text={section.title} /></h2>
+      <p className={styles.sectionLead}><Styled text={section.lead} /></p>
+      {section.paragraphs.map((text, index) => <p key={index}><Styled text={text} /></p>)}
+      {section.key && <div className={styles.key}><Styled text={section.key} /></div>}
       {extras.map((extra) => <ExtraFigure key={extra.title ?? extra.images?.[0]?.src} extra={extra} />)}
       {section.example && (
         <div className={styles.example}>
           <span className={styles.eyebrow}>예시</span>
-          <b>{section.example.title}</b>
-          <p>{section.example.text}</p>
+          <b><Styled text={section.example.title} /></b>
+          <p><Styled text={section.example.text} /></p>
         </div>
       )}
       {items.map((item) => (
@@ -153,13 +155,13 @@ function Section({ section, media, terms, hidden, extras }: { section: BookSecti
       ))}
       {(section.rows?.length ?? 0) > 0 && (
         <dl className={styles.rows}>
-          {section.rows!.map(([label, text]) => <div key={label}><dt>{label}</dt><dd>{text}</dd></div>)}
+          {section.rows!.map(([label, text]) => <div key={label}><dt><Styled text={label} /></dt><dd><Styled text={text} /></dd></div>)}
         </dl>
       )}
       {section.details && (
         <details className={styles.more}>
-          <summary>{section.details.title}</summary>
-          {section.details.paragraphs.map((text, index) => <p key={index}>{text}</p>)}
+          <summary><Styled text={section.details.title} /></summary>
+          {section.details.paragraphs.map((text, index) => <p key={index}><Styled text={text} /></p>)}
         </details>
       )}
       {sectionTerms.length > 0 && <TermChips terms={sectionTerms.map(({ id, term, definition, caution }) => ({ id, term, definition, caution }))} />}
@@ -189,7 +191,7 @@ function ExtraFigure({ extra }: { extra: BookExtra }) {
         </div>
       )}
       <figcaption>
-        {extra.why}
+        <Styled text={extra.why} />
         {extra.ai && <small>AI 생성 이미지</small>}
       </figcaption>
     </figure>
