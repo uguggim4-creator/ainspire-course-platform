@@ -106,7 +106,8 @@ export function ScreenNotes() {
   useEffect(() => {
     if (path.startsWith('/edit')) sessionStorage.setItem(ENTERED, '1');
     if (!entered && sessionStorage.getItem(ENTERED)) { setEntered(true); setOn(true); }
-  }, [path, entered]);
+    if (path === '/edit') router.replace('/my');
+  }, [path, entered, router]);
   const [notes, setNotes] = useState<ScreenNote[]>([]);
   const [picked, setPicked] = useState<Element | null>(null);
   const [text, setText] = useState('');
