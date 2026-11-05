@@ -2,7 +2,8 @@
  * Look of one line of 교안·교재 text, set from EDIT on the real page (user request
  * 2026-11-05). Kept in the source, at the start of the line: {{font=site;size=1.2;line=1.5}}글자.
  * size there is relative, so the reader's 글자 크기 still applies. line is a ratio of the
- * text size; space (자간), top and bottom (여백) are px; color is #rrggbb.
+ * text size; space (자간), top and bottom (margins, negative when the gap is smaller than
+ * the neighbour's own margin) are px; color is #rrggbb.
  */
 export type TextStyle = { font?: TextFont; size?: number; line?: number; space?: number; top?: number; bottom?: number; color?: string };
 export type TextFont = keyof typeof TEXT_FONTS;
@@ -82,7 +83,7 @@ export function cleanStyle(raw: Record<string, unknown>): TextStyle {
   };
   return {
     font: typeof raw.font === 'string' && Object.hasOwn(TEXT_FONTS, raw.font) ? raw.font as TextFont : undefined,
-    size: number(raw.size, 8, 80), line: number(raw.line, 0.5, 5), space: number(raw.space, -10, 50), top: number(raw.top, 0, 300), bottom: number(raw.bottom, 0, 300),
+    size: number(raw.size, 8, 80), line: number(raw.line, 0.5, 5), space: number(raw.space, -10, 50), top: number(raw.top, -300, 300), bottom: number(raw.bottom, -300, 300),
     color: typeof raw.color === 'string' && COLOR.test(raw.color) ? raw.color : undefined,
   };
 }

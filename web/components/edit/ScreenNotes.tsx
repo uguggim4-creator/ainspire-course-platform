@@ -4,7 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { UI_STYLES } from '@/components/app/UiStyles';
 import type { EditSection, EditTarget, ScreenNote } from '@/lib/edit';
-import { formatStyle, parseStyle, stripStyle, TEXT_COLORS, TEXT_FONTS, type TextFont, type TextStyle } from '@/lib/text-style';
+import { formatStyle, parseStyle, stripStyle, styleToCss, TEXT_COLORS, TEXT_FONTS, type TextFont, type TextStyle } from '@/lib/text-style';
 import styles from './edit.module.css';
 
 const OWN = '[data-screen-notes]';
@@ -54,8 +54,10 @@ const plain = (text: string) => stripStyle(text).replace(/\*\*|`/g, '').replace(
 type Piece = { element: Element; key: string; line: number; before: string; style: TextStyle; words: string; after: string };
 
 /** The one source line the clicked text comes from, to edit it where it stands. */
-function pieceOf(start: Element, section: EditSection): Piece | null {
+function pieceOf(start: Element, section: EditSection, node: Text): Piece | null {
   if (start.closest('img, video, svg')) return null;
+  // Only a line holding the clicked words: a label beside a sentence is not that sentence.
+  const clicked = plain(node.textContent ?? '');
   for (let element: Element | null = start; element && !element.matches('article, section, header'); element = element.parentElement) {
     // The block around the words: its box and its size, not those of the saved style.
     if (element.matches('[data-styled]')) continue;
@@ -69,7 +71,7 @@ function pieceOf(start: Element, section: EditSection): Piece | null {
         const { style, text: words } = parseStyle(source);
         const size = plain(words).length;
         // A little more on the page than in the line: a hidden label or the AI image mark.
-        if (size > length && size >= shown.length * 0.7 && shown.includes(plain(words))) {
+        if (size > length && size >= shown.length * 0.7 && shown.includes(plain(words)) && plain(words).includes(clicked)) {
           best = { element: element as Element, key: field.key, line: at, before, style, words, after };
           length = size;
         }
@@ -95,6 +97,39 @@ function boxOf(node: Text) {
   range.selectNodeContents(node);
   return range.getBoundingClientRect();
 }
+
+type Side = 'top' | 'bottom';
+
+/**
+ * The gap the reader sees on one side of an element. Margins of blocks stacked
+ * in normal flow collapse into the larger one, so the margin that gives a certain
+ * gap depends on the neighbour's: that is why EDIT asks for the gap, not the margin.
+ */
+function gapOf(element: Element, side: Side) {
+  const zoom = zoomOf();
+  const box = element.getBoundingClientRect();
+  const own = parseFloat(getComputedStyle(element).getPropertyValue(`margin-${side}`)) || 0;
+  const neighbour = side === 'top' ? element.previousElementSibling : element.nextElementSibling;
+  const near = neighbour?.getBoundingClientRect();
+  const stacked = near && near.height > 0 && (side === 'top' ? near.bottom <= box.top + 1 : near.top >= box.bottom - 1);
+  if (!neighbour || !near || !stacked) return { gap: own, collapses: 0, parentGap: 0, band: null };
+  const parent = getComputedStyle(element.parentElement as Element);
+  const flows = !/flex|grid/.test(parent.display);
+  return {
+    gap: (side === 'top' ? box.top - near.bottom : near.top - box.bottom) / zoom,
+    collapses: flows ? parseFloat(getComputedStyle(neighbour).getPropertyValue(`margin-${side === 'top' ? 'bottom' : 'top'}`)) || 0 : 0,
+    parentGap: flows ? 0 : parseFloat(parent.rowGap) || 0,
+    band: side === 'top' ? { top: near.bottom, height: box.top - near.bottom } : { top: box.bottom, height: near.top - box.bottom },
+  };
+}
+
+/** The margin that shows this gap, given what collapses with it. */
+const marginFor = (gap: number, collapses: number, parentGap: number) => {
+  if (parentGap) return gap - parentGap;
+  // A negative neighbour margin subtracts; a positive one takes the larger of the two.
+  if (collapses < 0) return gap - collapses;
+  return gap >= collapses ? gap : gap - collapses;
+};
 
 /** The picture or video under the pointer. An embedded player takes no pointer events while EDIT is on. */
 function mediaAt(target: Element, x: number, y: number): Element | null {
@@ -169,6 +204,9 @@ export function ScreenNotes() {
   const [words, setWords] = useState('');
   const [look, setLook] = useState<TextStyle>({});
   const [ui, setUi] = useState<UiPiece | null>(null);
+  // 여백 is its own mode: the editing box and tools step aside so the real gap can be seen.
+  const [marginOpen, setMarginOpen] = useState(false);
+  const [gaps, setGaps] = useState<Partial<Record<Side, number>>>({});
   // The click listener below stays put while the source reloads.
   const sourceRef = useRef(target);
   useEffect(() => { sourceRef.current = target; }, [target]);
@@ -177,24 +215,40 @@ export function ScreenNotes() {
   const changedRef = useRef(changed);
   useEffect(() => { changedRef.current = changed; }, [changed]);
 
-  // 여백 moves the text around the one being edited, so it shows on the page at once.
-  const spot = ui?.element ?? piece?.element;
-  const shownBefore = ui ? undefined : piece?.style;
+  // A changed gap shows on the page at once, and goes when editing ends without saving.
+  const spot = (ui?.element ?? piece?.element) as HTMLElement | undefined;
+  const inner = piece?.element.querySelector<HTMLElement>(':scope > [data-styled]');
+  const inlineBox = ui?.box;
   useEffect(() => {
-    const element = spot as HTMLElement | undefined;
-    if (!element) return;
-    const look0 = getComputedStyle(element);
-    const place = (name: 'margin-top' | 'margin-bottom', value: number | undefined, saved: number | undefined) => {
-      if (value === undefined && saved === undefined) return;
-      // Body text keeps its margin on the words inside this block, so only the change is shown here.
-      const px = shownBefore ? parseFloat(look0.getPropertyValue(name)) + (value ?? 0) - (saved ?? 0) : value;
-      if (px !== undefined) element.style.setProperty(name, `${px}px`, 'important');
-    };
-    place('margin-top', look.top, shownBefore?.top);
-    place('margin-bottom', look.bottom, shownBefore?.bottom);
+    if (!spot) return;
+    for (const side of ['top', 'bottom'] as const) {
+      const gap = gaps[side];
+      if (gap === undefined) continue;
+      // Saved body margins sit on the words inside this block: the block stands in for them here.
+      inner?.style.setProperty(`margin-${side}`, '0', 'important');
+      const { collapses, parentGap } = gapOf(spot, side);
+      spot.style.setProperty(`margin-${side}`, `${marginFor(gap, collapses, parentGap)}px`, 'important');
+    }
+    if (inlineBox && (gaps.top !== undefined || gaps.bottom !== undefined)) spot.style.setProperty('display', 'inline-block', 'important');
     redraw((tick) => tick + 1);
-    return () => { element.style.removeProperty('margin-top'); element.style.removeProperty('margin-bottom'); };
-  }, [spot, shownBefore, look.top, look.bottom]);
+    return () => {
+      for (const element of [spot, inner]) {
+        for (const name of ['margin-top', 'margin-bottom', 'display']) element?.style.removeProperty(name);
+      }
+      // A block with saved words keeps the display the saved style gave it.
+      if (inner && piece) Object.assign(inner.style, styleToCss(piece.style));
+    };
+  }, [spot, inner, inlineBox, piece, gaps]);
+
+  const setGap = (side: Side, gap: number) => {
+    if (!spot || Number.isNaN(gap)) return;
+    const { collapses, parentGap } = gapOf(spot, side);
+    // The body block keeps its own margin, which the saved words' margin collapses with too.
+    const own = piece ? parseFloat(ownMargins.current[side] ?? '0') : 0;
+    setGaps((now) => ({ ...now, [side]: gap }));
+    setLook((now) => ({ ...now, [side]: marginFor(gap, collapses < 0 ? collapses : Math.max(collapses, own), parentGap) }));
+  };
+  const ownMargins = useRef<Partial<Record<Side, string>>>({});
 
   const load = useCallback(async () => {
     const response = await fetch(`${API}?path=${encodeURIComponent(path)}`, { cache: 'no-store' });
@@ -213,6 +267,8 @@ export function ScreenNotes() {
     setDraft(Object.fromEntries((next?.fields ?? []).map((field) => [field.key, field.value])));
     setPiece(null);
     setUi(null);
+    setMarginOpen(false);
+    setGaps({});
     setErrors([]);
     setSaved(false);
   };
@@ -248,7 +304,7 @@ export function ScreenNotes() {
       const media = mediaAt(target, event.clientX, event.clientY);
       if (!node && !media) return;
       const found = sectionOf(target, sourceRef.current);
-      const line = found && node && !media ? pieceOf(target, found) : null;
+      const line = found && node && !media ? pieceOf(target, found, node) : null;
       setText('');
       setListOpen(false);
       setPicked(media ?? node?.parentElement ?? target);
@@ -257,6 +313,8 @@ export function ScreenNotes() {
       } else if (line) {
         openSection(found);
         setPiece(line); setWords(line.words); setLook(line.style);
+        const own = getComputedStyle(line.element);
+        ownMargins.current = { top: own.marginTop, bottom: own.marginBottom };
       } else if (found && target.closest('table')) {
         openSection(found);
       } else if (node?.parentElement) {
@@ -360,7 +418,32 @@ export function ScreenNotes() {
         // The fonts' variables are set on the page, not on this form.
         const lineRatio = Math.round(parseFloat(shown.lineHeight) / base * 100) / 100 || 1.2;
         const spacing = parseFloat(shown.letterSpacing) || 0;
-        const field = (label: string, name: 'line' | 'space' | 'top' | 'bottom', value: number, step: number) => (
+        if (marginOpen) {
+          const panelTop = Math.max(Math.min(top, window.innerHeight - 240 * zoom), 12 * zoom) / zoom;
+          return (
+            <>
+              {(['top', 'bottom'] as const).map((side) => {
+                const { band } = gapOf(element, side);
+                return band && band.height > 0 ? <div key={side} className={styles.gapBand} style={{ left: left / zoom, width: width / zoom, top: band.top / zoom, height: band.height / zoom }} /> : null;
+              })}
+              <div className={styles.markBox} style={{ left: left / zoom, top: top / zoom, width: width / zoom, height: height / zoom }} />
+              <form className={styles.marginPanel} style={{ top: panelTop }} onSubmit={(event) => { event.preventDefault(); void saveSource(); }}>
+                <strong>여백</strong>
+                {(['top', 'bottom'] as const).map((side) => (
+                  <label key={side}>{side === 'top' ? '위' : '아래'} <input type="number" step={1} autoFocus={side === 'top'} value={Math.round((gaps[side] ?? gapOf(element, side).gap) * 10) / 10}
+                    onChange={(event) => setGap(side, Number(event.target.value))} /></label>
+                ))}
+                {errors.length > 0 && <ul className={styles.errors}>{errors.map((error) => <li key={error}>{error}</li>)}</ul>}
+                <div className={styles.bar}>
+                  <button type="button" onClick={() => setMarginOpen(false)}>닫기</button>
+                  <span className={styles.grow} />
+                  <button type="submit" className={styles.primary} disabled={busy || !changed}>{busy ? '저장 중' : '저장'}</button>
+                </div>
+              </form>
+            </>
+          );
+        }
+        const field = (label: string, name: 'line' | 'space', value: number, step: number) => (
           <label>{label} <input type="number" step={step} value={value}
             onChange={(event) => setLook({ ...look, [name]: event.target.value === '' ? undefined : Number(event.target.value) })} /></label>
         );
@@ -394,8 +477,7 @@ export function ScreenNotes() {
                 }} /></label>
               {field('행간', 'line', look.line ?? lineRatio, 0.1)}
               {field('자간', 'space', look.space ?? spacing, 0.1)}
-              {field('여백 위', 'top', look.top ?? 0, 1)}
-              {field('아래', 'bottom', look.bottom ?? 0, 1)}
+              <button type="button" onClick={() => setMarginOpen(true)}>여백</button>
               <span className={styles.colors}>색
                 <button type="button" className={styles.swatch} aria-label="기본 색" aria-pressed={!look.color} data-none onClick={() => setLook({ ...look, color: undefined })} />
                 {TEXT_COLORS.map((color) => (
