@@ -11,6 +11,8 @@ export const readingFont = localFont({
     { path: '../../app/fonts/AInspireGothic-ExtraBold.woff2', weight: '800', style: 'normal' },
   ],
   display: 'swap',
+  // Available on every page for EDIT, downloaded only where the text uses it.
+  preload: false,
   variable: '--font-read',
   fallback: ['Apple SD Gothic Neo', 'Malgun Gothic', 'sans-serif'],
 });

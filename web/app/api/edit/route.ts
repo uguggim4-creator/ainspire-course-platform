@@ -1,15 +1,25 @@
 import { NextResponse } from 'next/server';
-import { addFeedback, editEnabled, editTargetOf, saveBookSection, saveGuide, setFeedbackDone } from '@/lib/edit';
+import { addFeedback, editEnabled, editTargetOf, literalCount, saveBookSection, saveGuide, saveUiText, setFeedbackDone } from '@/lib/edit';
 
 /** Local guide editor (lib/edit.ts). 404 unless editing is on for this PC. */
 export async function GET(request: Request) {
   if (!editEnabled()) return new NextResponse('Not found', { status: 404 });
-  return NextResponse.json(editTargetOf(new URL(request.url).searchParams.get('path') ?? ''));
+  const query = new URL(request.url).searchParams;
+  const literal = query.get('literal');
+  if (literal) return NextResponse.json({ count: literalCount(literal) });
+  return NextResponse.json(editTargetOf(query.get('path') ?? ''));
 }
 
 export async function POST(request: Request) {
   if (!editEnabled()) return new NextResponse('Not found', { status: 404 });
   const body = await request.json().catch(() => null);
+  if (body?.action === 'saveUi') {
+    const size = Number(body.size);
+    return NextResponse.json(saveUiText({
+      from: String(body.from), to: String(body.to), path: String(body.path), selector: String(body.selector),
+      font: body.font === 'read' || body.font === 'site' ? body.font : undefined, size: size >= 8 && size <= 80 ? size : undefined,
+    }));
+  }
   if (!body || typeof body.id !== 'string') return NextResponse.json({ ok: false, errors: ['잘못된 요청'] }, { status: 400 });
 
   switch (body.action) {

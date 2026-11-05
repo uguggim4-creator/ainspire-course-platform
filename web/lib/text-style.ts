@@ -6,6 +6,9 @@
 export type TextStyle = { font?: TextFont; size?: number };
 export type TextFont = keyof typeof TEXT_FONTS;
 
+/** Font and size of text outside the 교안·교재 body, on one element of a page or of every page. */
+export type UiStyle = { path: string; selector: string; font?: TextFont; size?: number };
+
 export const TEXT_FONTS = {
   read: { label: '나눔고딕', css: 'var(--font-read)' },
   site: { label: 'Paperlogy', css: 'var(--font-site)' },

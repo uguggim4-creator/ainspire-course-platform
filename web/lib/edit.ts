@@ -1,10 +1,11 @@
 import 'server-only';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkGuide, headingIds, splitSections } from './guide';
 import { guideFiles } from './guide-files';
+import type { TextFont, UiStyle } from './text-style';
 
 /**
  * Local guide editor (user request 2026-11-03): edit 2강·3강 guides and leave
@@ -213,6 +214,66 @@ export function saveBookSection(id: string, { base, section: sectionId, values }
   return { ok: true };
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
+
+/**
+ * Text outside the 교안·교재 body, edited on the real page (user request 2026-11-05):
+ * the words are literals in the code, so a save changes them there, every place they
+ * appear. Words that are not in the code (a name, a date, data) can't be changed here.
+ */
+const CODE_DIRS = ['app', 'components', 'lib'];
+const NOT_CODE_TEXT = /^(lib\/(basic-guides|edit|edit-enabled|text-style)\.ts|components\/edit\/|app\/edit\/|app\/api\/edit\/)/;
+// A comparison or an import uses the same letters but is not text on screen.
+const NOT_TEXT_LINE = /===|!==|\bcase\b|^\s*import\b|console\.|^\s*(\*|\/\/|\/\*)/;
+const UI_STYLES = 'content/ui-styles.json';
+
+function literalIn(text: string) {
+  const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?<=['"\`>}]\\s*|^\\s*)${escaped}(?=\\s*(?:['"\`<{]|\\$\\{|$))`, 'g');
+}
+
+function codeWith(text: string) {
+  const pattern = literalIn(text);
+  const found: { file: string; count: number }[] = [];
+  // Numbers, marks and single English words are too likely to be something else in the code.
+  if (!/[가-힣]|[A-Za-z]\s+\S/.test(text)) return found;
+  for (const dir of CODE_DIRS) {
+    for (const name of readdirSync(join(web, dir), { recursive: true, encoding: 'utf8' })) {
+      const file = `${dir}/${name.replace(/\\/g, '/')}`;
+      if (!/\.tsx?$/.test(file) || NOT_CODE_TEXT.test(file)) continue;
+      const count = readFileSync(join(web, file), 'utf8').split('\n')
+        .filter((line) => !NOT_TEXT_LINE.test(line)).reduce((sum, line) => sum + (line.match(pattern)?.length ?? 0), 0);
+      if (count) found.push({ file, count });
+    }
+  }
+  return found;
+}
+
+export const literalCount = (text: string) => codeWith(text).reduce((sum, item) => sum + item.count, 0);
+
+export function saveUiText({ from, to, path, selector, font, size }: { from: string; to: string; path: string; selector: string; font?: TextFont; size?: number }): SaveResult {
+  const paths: string[] = [];
+  if (to !== from) {
+    if (!to.trim() || /['"`<>{}\\\n]/.test(to)) return { ok: false, errors: ['쓸 수 없는 글자: \' " ` < > { } \\'] };
+    const hits = codeWith(from);
+    if (!hits.length) return { ok: false, errors: ['코드에 없는 글자'] };
+    const pattern = literalIn(from);
+    for (const { file } of hits) {
+      const lines = readFileSync(join(web, file), 'utf8').split('\n');
+      writeFileSync(join(web, file), lines.map((line) => (NOT_TEXT_LINE.test(line) ? line : line.replace(pattern, () => to))).join('\n'));
+      paths.push(file);
+    }
+  }
+  if (/[<{}]/.test(selector) || !selector) return { ok: false, errors: ['위치 오류'] };
+  const rules: UiStyle[] = readJson(UI_STYLES);
+  const others = rules.filter((rule) => rule.path !== path || rule.selector !== selector);
+  const next = font || size ? [...others, { path, selector, ...(font ? { font } : {}), ...(size ? { size } : {}) }] : others;
+  if (JSON.stringify(next) !== JSON.stringify(rules)) {
+    writeFileSync(join(web, UI_STYLES), `${JSON.stringify(next, null, 2)}\n`);
+    paths.push(UI_STYLES);
+  }
+  if (paths.length) commit(paths, `화면 글자 수정: ${from.slice(0, 30)}`);
+  return { ok: true };
+}
 
 /**
  * Notes on any page at phone size (user request 2026-11-04): the mobile layout
