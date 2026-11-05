@@ -99,7 +99,13 @@
 .meta { margin: 10px 0 0 !important; font-size: .76em; color: var(--muted); }
 .outcome { margin: 16px 0 0 !important; padding: 12px 16px; border-radius: 12px; background: var(--surface); font-size: .88em; }
 .outcome b { display: block; margin-bottom: 6px; font-size: 12px; color: var(--accent); font-weight: 700; }
-.sectionLead { font-size: 1.06em; color: var(--ink); }
+.sectionLead { font-size: 1em; color: var(--ink); }
+/* 교재 간격: 사용자가 1장에서 맞춘 값(2026-11-05). */
+.section > h2:has(+ .sectionLead) { margin: 23px 0 5px; padding-top: 22px; }
+.head[data-edit] + .section > h2:first-child { margin-top: 18px; padding-top: 0; }
+.section > .sectionLead, .section > .sectionLead ~ p { margin-bottom: 5px; }
+.section > .sectionLead + .key, .section > .sectionLead ~ p + .key, .section > .sectionLead + .figure, .section > .sectionLead ~ p + .figure { margin-top: 15px; }
+.head[data-edit] .lead { margin-top: 4px !important; font-size: 1em; }
 .h2Tight { margin-top: 4px !important; }
 .h3 { margin: 28px 0 8px; font-size: 18px; font-weight: 700; }
 .example { margin: 24px 0 20px; padding: 2px 0 2px 16px; border-left: 3px solid color-mix(in srgb, var(--accent) 45%, var(--line)); font-size: .94em; }
@@ -129,7 +135,7 @@
   .zoomed img { width: 230vw; max-width: none !important; max-height: none; margin-top: 30dvh; }
 }
 .zoomHint { position: fixed; bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); padding: 4px 12px; border-radius: 999px; background: #0c0913cc; color: #f4f0fa; font-size: 13px; }
-.tag { position: absolute; left: 8px; top: 8px; padding: 2px 10px; border-radius: 999px; background: #0c0913d9; color: #f4f0fa; font-size: .8em; font-weight: 700; }
+.tag { position: absolute; left: 8px; top: 8px; max-width: calc(100% - 16px); box-sizing: border-box; padding: 2px 10px; border-radius: 12px; background: #0c0913d9; color: #f4f0fa; font-size: .8em; font-weight: 700; }
 .look { display: block; margin: 2px 0 4px; color: var(--accent-ink); font-weight: 700; }
 .result { margin: 16px 0; padding: 16px 18px; border-radius: 14px; border: 1px solid var(--line); background: var(--raise-2); font-size: .9em; }
 .result dl { margin: 10px 0 8px; display: grid; gap: 10px; }

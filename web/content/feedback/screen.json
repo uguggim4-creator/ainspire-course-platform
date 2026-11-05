@@ -7,7 +7,7 @@
     "text": "조명이 좋다 등의 코멘트 (더 좋게 써서)",
     "id": "s1",
     "at": "2026-11-05T02:38:14.006Z",
-    "done": false
+    "done": true
   },
   {
     "path": "/my/library/book/1",
@@ -17,7 +17,7 @@
     "text": "구도가 좋다 등의 코멘트 (더 좋게 써서)",
     "id": "s2",
     "at": "2026-11-05T02:38:20.810Z",
-    "done": false
+    "done": true
   },
   {
     "path": "/my/library/book/1",
@@ -27,6 +27,6 @@
     "text": "감정이 좋다 등의 코멘트 (더 좋게 써서)",
     "id": "s3",
     "at": "2026-11-05T02:38:32.835Z",
-    "done": false
+    "done": true
   }
 ]
