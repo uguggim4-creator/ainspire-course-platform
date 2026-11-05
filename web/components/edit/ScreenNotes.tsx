@@ -124,11 +124,12 @@ function gapOf(element: Element, side: Side) {
 }
 
 /** The margin that shows this gap, given what collapses with it. */
-const marginFor = (gap: number, collapses: number, parentGap: number) => {
+const marginFor = (gap: number, neighbour: number, own: number, parentGap: number) => {
   if (parentGap) return gap - parentGap;
-  // A negative neighbour margin subtracts; a positive one takes the larger of the two.
-  if (collapses < 0) return gap - collapses;
-  return gap >= collapses ? gap : gap - collapses;
+  // Collapsed margins: the largest positive one plus the most negative one.
+  const negative = Math.min(0, neighbour);
+  const positive = Math.max(0, neighbour, own);
+  return gap - negative >= positive ? gap - negative : gap - positive;
 };
 
 /** The picture or video under the pointer. An embedded player takes no pointer events while EDIT is on. */
@@ -227,7 +228,7 @@ export function ScreenNotes() {
       // Saved body margins sit on the words inside this block: the block stands in for them here.
       inner?.style.setProperty(`margin-${side}`, '0', 'important');
       const { collapses, parentGap } = gapOf(spot, side);
-      spot.style.setProperty(`margin-${side}`, `${marginFor(gap, collapses, parentGap)}px`, 'important');
+      spot.style.setProperty(`margin-${side}`, `${marginFor(gap, collapses, 0, parentGap)}px`, 'important');
     }
     if (inlineBox && (gaps.top !== undefined || gaps.bottom !== undefined)) spot.style.setProperty('display', 'inline-block', 'important');
     redraw((tick) => tick + 1);
@@ -246,7 +247,7 @@ export function ScreenNotes() {
     // The body block keeps its own margin, which the saved words' margin collapses with too.
     const own = piece ? parseFloat(ownMargins.current[side] ?? '0') : 0;
     setGaps((now) => ({ ...now, [side]: gap }));
-    setLook((now) => ({ ...now, [side]: marginFor(gap, collapses < 0 ? collapses : Math.max(collapses, own), parentGap) }));
+    setLook((now) => ({ ...now, [side]: marginFor(gap, collapses, own, parentGap) }));
   };
   const ownMargins = useRef<Partial<Record<Side, string>>>({});
 
