@@ -29,7 +29,7 @@ export const course: Course = {
   cohort: '5기',
   lessons: [
     // 예시 영상(2026-10-29, 운영자 제공 테스트 영상) — 1강에만. 실제 1강 영상이 오면 교체.
-    { id: 'l1', title: '1장 오퍼레이터에서 비전 디렉터로', question: '누구나 만드는 시대에 왜 내 영상을 봐야 하나?', video: 'https://vimeo.com/1213775307?fl=ip&fe=ec&share=copy' },
+    { id: 'l1', title: '1장 오퍼레이터에서 비전 디렉터로', question: '제작자의 시대, 나만의 영상을 만드는 법', video: 'https://vimeo.com/1213775307?fl=ip&fe=ec&share=copy' },
     { id: 'l2', title: '2장 감정을 먼저 설계한다', question: '관객은 영상이 끝났을 때 무엇을 느껴야 하나?' },
     { id: 'l3', title: '3장 렌즈와 샷, 시선의 권력', question: '같은 장면이 렌즈 하나로 왜 다른 감정이 되나?' },
     { id: 'l4', title: '4장 빛과 색, 감정의 온도', question: 'AI 이미지는 왜 싸 보이나?' },
