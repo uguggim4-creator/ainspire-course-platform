@@ -1,0 +1,12 @@
+[
+  {
+    "path": "/my/library/book/1",
+    "selector": "div:nth-of-type(2) > div > div > article > section:nth-of-type(4) > figure > div > div:nth-of-type(1) > button > img",
+    "quote": "밤 거리에서 혼자 빛나는 빵집",
+    "width": 1875,
+    "text": "조명이 좋다 등의 코멘트 (더 좋게 써서)",
+    "id": "s1",
+    "at": "2026-11-05T02:38:14.006Z",
+    "done": false
+  }
+]
