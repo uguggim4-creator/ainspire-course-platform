@@ -76,7 +76,7 @@ export default async function BookChapterPage({ params }: Props) {
           <span className={styles.eyebrow}>{part ?? '1강 기획편'}</span>
           <h1 className={styles.title}><Styled text={chapter.title} /></h1>
           <p className={styles.lead}><Styled text={chapter.intro} /></p>
-          {chapter.outcome && <p className={styles.outcome}><b>이 장을 마치면</b><Styled text={chapter.outcome} /></p>}
+          {chapter.outcome && <p className={styles.outcome}><b>핵심 포인트</b><Styled text={chapter.outcome} /></p>}
         </header>
 
         {chapter.sections.map((section) => (
