@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
+import { extraFontVariables } from '@/components/app/extraFonts';
 import { RegisterSw } from '@/components/app/RegisterSw';
 import { UiStyles } from '@/components/app/UiStyles';
 import { ScreenNotes } from '@/components/edit/ScreenNotes';
@@ -34,7 +35,7 @@ export const metadata: Metadata = {
 // Pages after login draw the 2안 app frame (app/my/layout.tsx); login and 404 show only the logo.
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko" className={`${siteFont.variable} ${readingFont.variable}`} suppressHydrationWarning>
+    <html lang="ko" className={`${siteFont.variable} ${readingFont.variable} ${extraFontVariables}`} suppressHydrationWarning>
       {/* Reading text size and the light/dark theme, applied before paint. */}
       <head><script dangerouslySetInnerHTML={{ __html: SIZE_SCRIPT + THEME_SCRIPT }} /></head>
       <body>{children}<RegisterSw /><UiStyles />{editEnabled() && <ScreenNotes />}</body>

@@ -322,7 +322,7 @@ export function ScreenNotes() {
         const toolsLeft = -Math.max(0, left + 500 * zoom - window.innerWidth) / zoom;
         const toolsPlace = bottom + 70 * zoom > window.innerHeight ? { bottom: 'calc(100% + 8px)' } : { top: 'calc(100% + 8px)' };
         // The fonts' variables are set on the page, not on this form.
-        const family = look.font ? `${shown.getPropertyValue(look.font === 'read' ? '--font-read' : '--font-site')}, sans-serif` : shown.fontFamily;
+        const family = look.font ? `${shown.getPropertyValue(TEXT_FONTS[look.font].variable)}, sans-serif` : shown.fontFamily;
         return (
           <form className={styles.inline} style={ui ? { left: left / zoom, top: top / zoom } : { left: left / zoom, top: top / zoom, width: width / zoom }} onSubmit={(event) => { event.preventDefault(); void saveSource(); }}>
             <textarea value={words} onChange={(event) => setWords(event.target.value)} autoFocus readOnly={ui?.count === 0}

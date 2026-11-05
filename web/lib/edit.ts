@@ -231,11 +231,8 @@ function literalIn(text: string) {
   return new RegExp(`(?<=['"\`>}]\\s*|^\\s*)${escaped}(?=\\s*(?:['"\`<{]|\\$\\{|$))`, 'g');
 }
 
-function codeWith(text: string) {
-  const pattern = literalIn(text);
+function scanCode(pattern: RegExp) {
   const found: { file: string; count: number }[] = [];
-  // Numbers, marks and single English words are too likely to be something else in the code.
-  if (!/[가-힣]|[A-Za-z]\s+\S/.test(text)) return found;
   for (const dir of CODE_DIRS) {
     for (const name of readdirSync(join(web, dir), { recursive: true, encoding: 'utf8' })) {
       const file = `${dir}/${name.replace(/\\/g, '/')}`;
@@ -248,16 +245,31 @@ function codeWith(text: string) {
   return found;
 }
 
-export const literalCount = (text: string) => codeWith(text).reduce((sum, item) => sum + item.count, 0);
+/**
+ * The words as a whole literal; failing that, as part of a longer one, since some
+ * screens show one sentence of a longer text. Short words must match whole.
+ */
+function codeWith(text: string) {
+  const none = { pattern: /$^/g, found: [] as { file: string; count: number }[] };
+  // Numbers, marks and single English words are too likely to be something else in the code.
+  if (!/[가-힣]|[A-Za-z]\s+\S/.test(text)) return none;
+  const pattern = literalIn(text);
+  const found = scanCode(pattern);
+  if (found.length) return { pattern, found };
+  if (text.replace(/\s/g, '').length < 6 || !/[가-힣]/.test(text)) return none;
+  const inside = new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+  return { pattern: inside, found: scanCode(inside) };
+}
+
+export const literalCount = (text: string) => codeWith(text).found.reduce((sum, item) => sum + item.count, 0);
 
 export function saveUiText({ from, to, path, selector, font, size }: { from: string; to: string; path: string; selector: string; font?: TextFont; size?: number }): SaveResult {
   const paths: string[] = [];
   if (to !== from) {
     if (!to.trim() || /['"`<>{}\\\n]/.test(to)) return { ok: false, errors: ['쓸 수 없는 글자: \' " ` < > { } \\'] };
-    const hits = codeWith(from);
-    if (!hits.length) return { ok: false, errors: ['코드에 없는 글자'] };
-    const pattern = literalIn(from);
-    for (const { file } of hits) {
+    const { pattern, found } = codeWith(from);
+    if (!found.length) return { ok: false, errors: ['코드에 없는 글자'] };
+    for (const { file } of found) {
       const lines = readFileSync(join(web, file), 'utf8').split('\n');
       writeFileSync(join(web, file), lines.map((line) => (NOT_TEXT_LINE.test(line) ? line : line.replace(pattern, () => to))).join('\n'));
       paths.push(file);

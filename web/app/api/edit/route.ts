@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { TEXT_FONTS } from '@/lib/text-style';
 import { addFeedback, editEnabled, editTargetOf, literalCount, saveBookSection, saveGuide, saveUiText, setFeedbackDone } from '@/lib/edit';
 
 /** Local guide editor (lib/edit.ts). 404 unless editing is on for this PC. */
@@ -17,7 +18,7 @@ export async function POST(request: Request) {
     const size = Number(body.size);
     return NextResponse.json(saveUiText({
       from: String(body.from), to: String(body.to), path: String(body.path), selector: String(body.selector),
-      font: body.font === 'read' || body.font === 'site' ? body.font : undefined, size: size >= 8 && size <= 80 ? size : undefined,
+      font: typeof body.font === 'string' && Object.hasOwn(TEXT_FONTS, body.font) ? body.font : undefined, size: size >= 8 && size <= 80 ? size : undefined,
     }));
   }
   if (!body || typeof body.id !== 'string') return NextResponse.json({ ok: false, errors: ['잘못된 요청'] }, { status: 400 });

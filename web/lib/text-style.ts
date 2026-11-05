@@ -9,12 +9,24 @@ export type TextFont = keyof typeof TEXT_FONTS;
 /** Font and size of text outside the 교안·교재 body, on one element of a page or of every page. */
 export type UiStyle = { path: string; selector: string; font?: TextFont; size?: number };
 
-export const TEXT_FONTS = {
-  read: { label: '나눔고딕', css: 'var(--font-read)' },
-  site: { label: 'Paperlogy', css: 'var(--font-site)' },
-} as const;
+const font = (label: string, variable: string) => ({ label, variable, css: `var(${variable})` });
 
-const MARK = /^\{\{(?:font=(read|site))?;?(?:size=(\d+(?:\.\d+)?))?\}\}/;
+export const TEXT_FONTS = {
+  read: font('나눔고딕', '--font-read'),
+  site: font('Paperlogy', '--font-site'),
+  'noto-sans': font('Noto Sans', '--font-noto-sans'),
+  plex: font('IBM Plex Sans', '--font-plex'),
+  'gowun-dodum': font('고운돋움', '--font-gowun-dodum'),
+  'noto-serif': font('Noto Serif', '--font-noto-serif'),
+  'nanum-myeongjo': font('나눔명조', '--font-nanum-myeongjo'),
+  'gowun-batang': font('고운바탕', '--font-gowun-batang'),
+  'black-han': font('검은고딕', '--font-black-han'),
+  'do-hyeon': font('도현', '--font-do-hyeon'),
+  jua: font('주아', '--font-jua'),
+  'nanum-pen': font('나눔손글씨 펜', '--font-nanum-pen'),
+};
+
+const MARK = /^\{\{(?:font=([a-z-]+))?;?(?:size=(\d+(?:\.\d+)?))?\}\}/;
 
 export function parseStyle(line: string): { style: TextStyle; text: string } {
   const found = line.match(MARK);
@@ -30,6 +42,6 @@ export function formatStyle({ font, size }: TextStyle) {
 export const stripStyle = (line: string) => line.replace(MARK, '');
 
 export const styleToCss = ({ font, size }: TextStyle) => ({
-  ...(font ? { fontFamily: `${TEXT_FONTS[font].css}, sans-serif` } : {}),
+  ...(font && TEXT_FONTS[font] ? { fontFamily: `${TEXT_FONTS[font].css}, sans-serif` } : {}),
   ...(size ? { fontSize: `${size}em` } : {}),
 });
