@@ -1,7 +1,7 @@
 [
   {
     "path": "/my/library/book/1",
-    "selector": "body > div:nth-of-type(2) > div > div > article > header > span",
+    "selector": "body > div > div > div > article > header > span",
     "font": "site",
     "size": 13
   }

@@ -264,7 +264,8 @@ export function ScreenNotes() {
         const element = node.parentElement;
         const from = (node.textContent ?? '').trim();
         const selector = selectorOf(element);
-        const full = selector.startsWith('#') ? selector : `body > ${selector}`;
+        // The page's own div has no fixed number among body's children: the framework adds others.
+        const full = selector.startsWith('#') ? selector : `body > ${selector}`.replace(/^body > div:nth-of-type\(\d+\)/, 'body > div');
         const scope = element.closest('nav') ? '*' : location.pathname;
         const rule = UI_STYLES.find((item) => item.selector === full && item.path === scope);
         const style: TextStyle = rule ? { font: rule.font, size: rule.size, line: rule.line, space: rule.space, top: rule.top, bottom: rule.bottom, color: rule.color } : {};
