@@ -24,3 +24,6 @@ docs/design-qa/**/*.png
 .vercel/
 
 .vercel
+
+# 에이전트 개인 설정
+.claude/settings.local.json

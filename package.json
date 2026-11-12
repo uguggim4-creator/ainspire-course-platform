@@ -2,7 +2,7 @@
   "name": "ainspire-course-platform",
   "version": "0.1.0",
   "private": true,
-  "description": "AInspire dual-checkout course entitlement project starter. Offline domain model and Codex handoff.",
+  "description": "AInspire 5기 강의실: 수강권 코어와 테스트. 사이트는 web/.",
   "type": "module",
   "engines": { "node": ">=22" },
   "scripts": {

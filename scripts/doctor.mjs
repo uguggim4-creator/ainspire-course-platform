@@ -5,9 +5,9 @@ import { resolve } from 'node:path';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const major = Number(process.versions.node.split('.')[0]);
 const required = [
-  'AGENTS.md', 'README.md', 'CODEX_START.md', 'package.json',
-  'docs/IMPLEMENTATION_PLAN.md', 'docs/IMWEB_VALIDATION.md',
-  'docs/ACCEPTANCE_TESTS.md', 'docs/ARCHITECTURE.md', 'docs/STATUS.md',
+  'AGENTS.md', 'CLAUDE.md', 'GEMINI.md', 'README.md', 'package.json',
+  'docs/STATUS.md', 'docs/WORKBOARD.md', 'docs/DECISIONS.md',
+  'docs/reference/IMWEB_VALIDATION.md', 'docs/reference/ARCHITECTURE.md',
   'config/courses.example.json', 'config/imweb-capability-evidence.example.json',
   'src/entitlements.mjs', 'src/group-plan.mjs',
 ];
@@ -31,7 +31,7 @@ const result = {
   liveGroupWritesAvailable: false,
   livePaymentsAvailable: false,
   capabilityTemplateStatus: templateStatus,
-  nextStep: 'CODEX_START.md를 읽고 P0의 실제 상품 대응과 공식 API 검증 준비를 진행하세요.',
+  nextStep: 'AGENTS.md, docs/WORKBOARD.md, docs/STATUS.md 순서로 읽고 시작하세요.',
 };
 console.log(JSON.stringify(result, null, 2));
 if (major < 22 || missing.length > 0) process.exitCode = 1;

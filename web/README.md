@@ -1,19 +1,16 @@
-# AInspire 5기 강의실
+# AInspire 5기 강의실 (web)
 
-아임웹(ainspire.co.kr)에서 5기를 결제한 사람만 강의 영상과 강의 자료를 보는 사이트. 결제·회원가입은 아임웹에서 한다.
+공통 지침은 저장소 루트의 `AGENTS.md`. 여기에는 실행 방법만 둔다.
 
 ```bash
 npm install
-npm run dev
-npm run build
+npm run dev -- --port 3105   # 로컬. APP_MODE=mock이면 데모 로그인(화면에 데모 번호 표시)
 npm run typecheck
+npm run build                # 교안 빌드(prebuild) 포함
+node scripts/check-book.mjs  # 교재 원고 검사
 ```
 
-- `/` 와 `/my` → 5기 강의실(`/my/courses/gen5-planning`)로 이동. 로그인이 없으면 `/login`.
-- 강의실: 오른쪽 목차(1050px 이하 서랍), [강의] [강의 자료] 탭, Vimeo 영상, 이전/다음 강의.
-- 강의 영상: `lib/catalog.ts`의 강의에 Vimeo 공유 링크를 `video`로 넣는다.
-- 강의 자료: `lib/lesson-content.ts` (현재 4강만).
-- 수강 판단: `lib/access.ts` → `../src/entitlements.mjs`.
-- 데모 로그인: 개발 모드 또는 `ALLOW_PREVIEW_DEMO_LOGIN=1`인 Vercel 미리보기에서만. `demo1@example.com`(5기 결제), `010-0000-0002`(입금 대기).
-
-지시 밖 기능은 `../docs/PROPOSALS.txt`에 적고 먼저 보고한다.
+- 로컬 EDIT: `.env.local`에 `CONTENT_EDIT=1`을 두고 `http://localhost:3105/edit`를 연다. 운영 빌드에서는 꺼진다.
+- 강의 목록과 Vimeo 링크: `lib/catalog.ts`
+- 교재 원고: `content/book/`, 교안: `content/guides/`
+- 수강 판단: `lib/access.ts` → `../src/entitlements.mjs`
