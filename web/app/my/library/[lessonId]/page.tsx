@@ -1,15 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { Checks } from '@/components/materials/Checks';
-import { GuideTocTree, GuideView } from '@/components/materials/Guide';
-import { ReadingNav } from '@/components/materials/ReadingNav';
-import { readingFont } from '@/components/materials/readingFont';
-import { TextSize } from '@/components/materials/ReadingTools';
-import { partStatuses } from '@/lib/access';
 import { LibraryIndex } from '@/components/library/LibraryIndex';
-import { classPath, course, partBySlug, lessonLabel, lessonName, LIBRARY_PATH, materialPath } from '@/lib/catalog';
+import { Checks } from '@/components/materials/Checks';
+import { GuideView } from '@/components/materials/Guide';
+import { ReadingLayout, type OutlineItem } from '@/components/materials/ReadingLayout';
+import { partStatuses } from '@/lib/access';
+import { course, lessonLabel, lessonName, LIBRARY_PATH, materialPath, partBySlug } from '@/lib/catalog';
 import { getLessonContent, isPractice, type Material } from '@/lib/lesson-content';
+import { buildGuideOutline, buildLessonDocGroups, loadPlanningDocGroups } from '@/lib/reading-toc';
 import { getSession } from '@/lib/session';
 import styles from '@/components/materials/materials.module.css';
 
@@ -23,11 +22,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: lesson ? `${lessonName(lesson)} · 강의 자료` : '강의 자료' };
 }
 
-/**
- * 자료만 따로 보기 (design/materials-layouts-20261030/combined.html ②): every
- * material of one lesson as a single reading page with a table of contents.
- * Only for members whose part holds the lesson.
- */
 export default async function MaterialPage({ params }: Props) {
   const { lessonId } = await params;
   // /my/library/<part slug>: the 강의 자료 cards of that part only.
@@ -45,62 +39,57 @@ export default async function MaterialPage({ params }: Props) {
   const part = statuses.find((status) => status.part.lessonIds.includes(lessonId));
   if (!part?.open) redirect('/my/library');
 
-  // Prev/next among lessons of open parts that have materials.
-  const withMaterials = statuses.filter((status) => status.open)
-    .flatMap((status) => status.part.lessonIds)
-    .filter((id) => { const other = getLessonContent(course.courseId, id); return other?.materials.length || other?.guide; });
-  const at = withMaterials.indexOf(lessonId);
-  const step = (id: string | undefined) => id && course.lessons.find((item) => item.id === id);
-  const prev = step(withMaterials[at - 1]);
-  const next = step(withMaterials[at + 1]);
-  const where = `${part.part.name} · ${lessonLabel(lesson)}`;
-  // Left TOC: the other 회 (or 강) of this part that have something to read.
+  // Prev/next within the same part so navigation stays coherent.
   const siblings = part.part.lessonIds
-    .filter((id) => { const other = getLessonContent(course.courseId, id); return other?.materials.length || other?.guide; })
+    .filter((id) => {
+      const other = getLessonContent(course.courseId, id);
+      return Boolean(other?.materials.length || other?.guide);
+    })
     .map((id) => course.lessons.find((item) => item.id === id))
     .filter((item): item is NonNullable<typeof item> => Boolean(item));
 
-  return (
-    <div className={`${styles.read} ${readingFont.variable}`}>
-      <nav className={styles.toc} aria-label="자료 목차">
-        <ReadingNav tocLabel="자료 목차" back={guide ? { href: LIBRARY_PATH, label: '← 강의 자료' } : { href: classPath(lessonId), label: '← 영상으로' }} unit={guide ? '단계' : '자료'} />
-        {guide && <GuideTocTree guide={guide} rounds={siblings} currentId={lessonId} hrefOf={materialPath} />}
-        {materials.map((material) => (
-          <div key={material.id} className={styles.tocGroup}>
-            <span className={styles.tocLabel}>{material.kind}</span>
-            <a href={`#${material.id}`} data-step>{material.title}</a>
-            {!isPractice(material) && <a href={`#${material.id}-observe`}>{material.observe.heading}</a>}
-            {isPractice(material) && <a href={`#${material.id}-check`}>확인할 것</a>}
-          </div>
-        ))}
-        {!guide && siblings.length > 1 && (
-          <details className={`${styles.tocGroup} ${styles.others} ${styles.wideOnly}`} open={false}>
-            <summary className={styles.tocLabel}>다른 자료 보기</summary>
-            {siblings.map((item) => (
-              <Link key={item.id} href={materialPath(item.id)} aria-current={item.id === lessonId ? 'page' : undefined}>{item.title}</Link>
-            ))}
-          </details>
-        )}
-      </nav>
+  const at = siblings.findIndex((item) => item.id === lessonId);
+  const prev = siblings[at - 1];
+  const next = siblings[at + 1];
+  const label = lessonLabel(lesson).replace(/\.$/, '');
+  const where = label ? `${part.part.name} · ${label}` : part.part.name;
 
-      <article className={styles.article}>
-        <div className={styles.tools}><TextSize /></div>
-        {guide && <GuideView guide={guide} where={part.part.name} lessonId={lessonId} />}
-        {materials.map((material, index) => (
-          <MaterialSection key={material.id} material={material} where={where} first={index === 0} lessonId={lessonId} />
-        ))}
-        <div className={styles.foot}>
-          {prev ? <Link className={styles.pill} href={materialPath(prev.id)}>← {lessonLabel(prev)} 자료</Link> : <span />}
-          {next && <Link className={`${styles.pill} ${styles.primary}`} href={materialPath(next.id)}>{lessonLabel(next)} 자료 →</Link>}
-        </div>
-      </article>
-    </div>
+  const docGroups = part.part.id === course.courseId
+    ? await loadPlanningDocGroups({ lessonId })
+    : buildLessonDocGroups(siblings, lessonId, materialPath, guide ? '교안' : '자료');
+
+  const outline: OutlineItem[] = guide
+    ? buildGuideOutline(guide)
+    : materials.map((material, idx) => ({
+        id: material.id,
+        badge: String(idx + 1).padStart(2, '0'),
+        label: material.title,
+        sub: isPractice(material)
+          ? [{ id: `${material.id}-check`, label: '확인할 것' }]
+          : [{ id: `${material.id}-observe`, label: material.observe.heading }],
+      }));
+
+  return (
+    <ReadingLayout
+      back={{ href: LIBRARY_PATH, label: '← 강의 자료' }}
+      partTitle={part.part.name}
+      groups={docGroups}
+      outline={outline}
+    >
+      {guide && <GuideView guide={guide} where={where} lessonId={lessonId} />}
+      {materials.map((material, index) => (
+        <MaterialSection key={material.id} material={material} where={where} first={index === 0} lessonId={lessonId} />
+      ))}
+      <div className={styles.foot}>
+        {prev ? <Link className={styles.pill} href={materialPath(prev.id)}>← {lessonLabel(prev).replace(/\.$/, '')} {lessonName(prev)}</Link> : <span />}
+        {next && <Link className={`${styles.pill} ${styles.primary}`} href={materialPath(next.id)}>{lessonLabel(next).replace(/\.$/, '')} {lessonName(next)} →</Link>}
+      </div>
+    </ReadingLayout>
   );
 }
 
 function MaterialSection({ material, where, first, lessonId }: { material: Material; where: string; first: boolean; lessonId: string }) {
   const practice = isPractice(material);
-  // One h1 per page: the first material's inner headings are h2, later materials (h2) get h3.
   const Sub = first ? 'h2' : 'h3';
   return (
     <section className={first ? styles.section : `${styles.section} ${styles.next}`} aria-labelledby={material.id}>
@@ -112,7 +101,6 @@ function MaterialSection({ material, where, first, lessonId }: { material: Mater
         <p className={styles.lead}>{material.blurb}</p>
       </header>
 
-      {/* Skip a heading that only repeats the title (example materials do). */}
       {(practice || material.read.heading !== material.title.replace(/\s*\(예시\)$/, '')) && (
         <Sub className={styles.subhead}>{practice ? '순서' : material.read.heading}</Sub>
       )}

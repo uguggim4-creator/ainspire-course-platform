@@ -43,9 +43,9 @@
 .iconButton { width: 34px; height: 34px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
 .iconButton:hover { color: var(--ink); background: var(--hover); }
 
-/* Reading pages: no site menu, only the page and its own table of contents. */
-.app.focus { grid-template-columns: minmax(0, 1fr); }
-.app.focus .panel { margin: 8px; padding-top: 16px; }
+/* Reading pages: clean single canvas (no double inset border or overflow clip, so sticky TOCs stay pinned). */
+.app.focus { margin: 0; border: 0; border-radius: 0; box-shadow: none; background: var(--bg); grid-template-columns: minmax(0, 1fr); min-height: calc(100vh / var(--z)); }
+.app.focus .panel { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; overflow: visible; }
 
 /* The page sits on its own inset panel. */
 .panel { min-width: 0; margin: 8px 8px 8px 0; background: var(--bg); border: 1px solid var(--line); border-radius: 18px; overflow: clip; }
