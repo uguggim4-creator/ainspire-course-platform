@@ -8,6 +8,7 @@
 
 | 에이전트 | 할 일 | 파일·폴더 | 가지 | 시작 |
 | --- | --- | --- | --- | --- |
+| Gemini | 강의 자료 내부 화이트·다크 전환 보기 추가, AI 기획·AI 연출 구간 구분 및 목차 제목 양식 통일 | web/content/book/*, web/components/materials/*, web/lib/reading-toc.ts, web/app/my/library/book/[chapter]/page.tsx | main | 2026-11-13 13:43 |
 
 ## 다음에 할 일 (사용자가 정한 것만)
 
