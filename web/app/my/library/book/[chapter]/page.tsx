@@ -58,7 +58,7 @@ export default async function BookChapterPage({ params }: Props) {
       label: stripStyle(section.title),
     })),
     ...(chapter.exercise ? [{ id: 'exercise', badge: '실습', label: stripStyle(chapter.exercise.title) }] : []),
-    ...((chapter.glossary?.length ?? 0) > 0 ? [{ id: 'glossary', badge: '용어', label: `용어 ${chapter.glossary!.length}개` }] : []),
+    ...((chapter.glossary?.length ?? 0) > 0 ? [{ id: 'glossary', badge: '용어', label: '핵심 용어' }] : []),
   ];
 
   return (
@@ -70,7 +70,11 @@ export default async function BookChapterPage({ params }: Props) {
       resumeLabel={`${number}장`}
     >
       <header className={styles.head} data-edit="head">
-        <span className={styles.eyebrow}>{part ?? '1강 기획편'} · {String(number).padStart(2, '0')}장</span>
+        <div className={styles.eyebrowRow}>
+          <span className={styles.eyebrow}>1강 기획편</span>
+          {part && <span className={styles.phasePill}>{part}</span>}
+          <span className={styles.chapNum}>{String(number).padStart(2, '0')}장</span>
+        </div>
         <h1 className={styles.title}><Styled text={chapter.title} /></h1>
         <p className={styles.lead}><Styled text={chapter.intro} /></p>
         {chapter.outcome && <p className={styles.outcome}><b>핵심 포인트</b><Styled text={chapter.outcome} /></p>}

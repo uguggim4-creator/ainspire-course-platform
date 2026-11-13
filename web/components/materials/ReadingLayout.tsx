@@ -1,9 +1,8 @@
 import Link from 'next/link';
-import type { ReactNode } from 'react';
-import { ThemeToggle } from '@/components/frame/ThemeToggle';
+import { Fragment, type ReactNode } from 'react';
 import { readingFont } from './readingFont';
 import { ReadingTracker } from './ReadingNav';
-import { TextSize } from './ReadingTools';
+import { TextSize, ThemeSwitch } from './ReadingTools';
 import styles from './materials.module.css';
 
 export type DocNavItem = {
@@ -17,6 +16,8 @@ export type DocNavItem = {
 
 export type DocNavGroup = {
   label?: string;
+  range?: string;
+  accent?: boolean;
   foldWhenInactive?: boolean;
   items: DocNavItem[];
 };
@@ -83,13 +84,14 @@ function DocGroupList({ items }: { items: DocNavItem[] }) {
 
 /**
  * Editorial 3-column reading layout shared across 1강 교재, 1강 영상별 자료, and 2강·3강 교안:
- * - Left rail: part header + consistent chapter/lesson list
- * - Center column: focused 680px reading column
- * - Right rail: reading tools (font size, theme) + live scroll-spy section outline
+ * - Left rail: part header + phase-grouped chapter/lesson list (e.g. AI 기획 01–04 / AI 연출 05–10)
+ * - Center column: focused reading column
+ * - Right rail: reading view switches (화이트/다크, 글자 크기) + live scroll-spy section outline
  */
 export function ReadingLayout({ back, partTitle, groups, outline, resumeLabel, children }: Props) {
-  const activeGroup = groups.find((group) => group.items.some((item) => item.current)) ?? groups[0];
-  const chipItems = activeGroup?.items ?? [];
+  const inFoldedGroup = groups.find((group) => group.foldWhenInactive && group.items.some((item) => item.current));
+  const chipGroups = inFoldedGroup ? [inFoldedGroup] : groups.filter((group) => !group.foldWhenInactive);
+  const showPhaseTags = chipGroups.length > 1;
 
   return (
     <div className={`${styles.read} ${readingFont.variable}`}>
@@ -100,7 +102,7 @@ export function ReadingLayout({ back, partTitle, groups, outline, resumeLabel, c
           <Link className={styles.back} href={back.href}>{back.label}</Link>
         </div>
 
-        {/* Desktop left TOC: consistent part title + numbered chapter/round groups */}
+        {/* Desktop left TOC: consistent part title + phase-separated chapter/round groups */}
         <div className={styles.tocDesktop}>
           <p className={styles.partHead}>{partTitle}</p>
           {groups.map((group, index) => {
@@ -114,8 +116,13 @@ export function ReadingLayout({ back, partTitle, groups, outline, resumeLabel, c
               );
             }
             return (
-              <div key={group.label ?? index} className={styles.tocGroup}>
-                {group.label && <span className={styles.tocLabel}>{group.label}</span>}
+              <div key={group.label ?? index} className={styles.tocGroup} data-phase={group.accent ? '' : undefined}>
+                {group.label && (
+                  <div className={styles.groupBar} data-active={hasCurrent ? '' : undefined}>
+                    <span className={styles.groupTitle}>{group.label}</span>
+                    {group.range && <span className={styles.groupRange}>{group.range}</span>}
+                  </div>
+                )}
                 <DocGroupList items={group.items} />
               </div>
             );
@@ -124,10 +131,15 @@ export function ReadingLayout({ back, partTitle, groups, outline, resumeLabel, c
 
         {/* Mobile horizontal chip row */}
         <div className={styles.chipRow} data-chip-row>
-          {chipItems.map((item) => (
-            <Link key={item.id} href={item.href} className={styles.docChip} aria-current={item.current ? 'page' : undefined}>
-              {item.chipLabel ?? (item.badge ? `${item.badge} ${item.title}` : item.title)}
-            </Link>
+          {chipGroups.map((group, index) => (
+            <Fragment key={group.label ?? index}>
+              {showPhaseTags && group.label && <span className={styles.phaseChipTag}>{group.label}</span>}
+              {group.items.map((item) => (
+                <Link key={item.id} href={item.href} className={styles.docChip} aria-current={item.current ? 'page' : undefined}>
+                  {item.chipLabel ?? (item.badge ? `${item.badge} ${item.title}` : item.title)}
+                </Link>
+              ))}
+            </Fragment>
           ))}
         </div>
 
@@ -137,7 +149,7 @@ export function ReadingLayout({ back, partTitle, groups, outline, resumeLabel, c
       </nav>
 
       <div className={styles.centerCol}>
-        {/* Compact toolbar + collapsible outline shown when the right rail is hidden (<= 1160px) */}
+        {/* Compact toolbar + collapsible outline shown when the right rail collapses (<= 980px) */}
         <div className={styles.inlineBar}>
           {outline.length > 0 ? (
             <details className={styles.mobileOutline} data-outline data-mobile-outline>
@@ -148,8 +160,8 @@ export function ReadingLayout({ back, partTitle, groups, outline, resumeLabel, c
             </details>
           ) : <span />}
           <div className={styles.toolGroup}>
+            <ThemeSwitch />
             <TextSize />
-            <ThemeToggle className={styles.themeBtn} iconOnly />
           </div>
         </div>
 
@@ -159,9 +171,9 @@ export function ReadingLayout({ back, partTitle, groups, outline, resumeLabel, c
       </div>
 
       <aside className={styles.outline} aria-label="페이지 목차" data-outline>
-        <div className={styles.toolRow}>
+        <div className={styles.toolStack}>
+          <ThemeSwitch />
           <TextSize />
-          <ThemeToggle className={styles.themeBtn} iconOnly />
         </div>
         <div className={styles.progress} aria-hidden="true">
           <div data-read-progress />

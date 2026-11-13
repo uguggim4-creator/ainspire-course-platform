@@ -4,10 +4,22 @@ import { useEffect, useState } from 'react';
 import { THEME_KEY } from '@/lib/theme';
 import { InlineIcon } from './Icon';
 
+const THEME_EVENT = 'gen5:theme-change';
+
 /** Switches between the dark default and the light theme, remembered on this device. */
 export function ThemeToggle({ className, iconOnly = false }: { className?: string; iconOnly?: boolean }) {
   const [light, setLight] = useState(false);
-  useEffect(() => { setLight(document.documentElement.dataset.theme === 'light'); }, []);
+
+  useEffect(() => {
+    const sync = () => setLight(document.documentElement.dataset.theme === 'light');
+    sync();
+    window.addEventListener(THEME_EVENT, sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener(THEME_EVENT, sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
 
   const toggle = () => {
     const next = !light;
@@ -15,6 +27,7 @@ export function ThemeToggle({ className, iconOnly = false }: { className?: strin
     if (next) document.documentElement.dataset.theme = 'light';
     else delete document.documentElement.dataset.theme;
     try { localStorage.setItem(THEME_KEY, next ? 'light' : 'dark'); } catch { /* storage blocked */ }
+    window.dispatchEvent(new Event(THEME_EVENT));
   };
 
   return (

@@ -14,6 +14,17 @@ export function formatNavBadge(raw: string): string {
   return cleaned;
 }
 
+/** Normalizes TOC title punctuation (e.g., "따라 하기: Image" -> "따라 하기 · Image"). */
+export function cleanTocTitle(raw: string): string {
+  return stripStyle(raw).replace(/:\s+/g, ' · ').trim();
+}
+
+function computeNumericRange(badges: (string | undefined)[]): string | undefined {
+  const nums = badges.filter((b): b is string => Boolean(b && /^\d+$/.test(b)));
+  if (nums.length < 2) return undefined;
+  return `${nums[0]}–${nums[nums.length - 1]}`;
+}
+
 /** Builds a uniform left-rail DocNavGroup for a list of lessons (2강·3강 교안, etc.). */
 export function buildLessonDocGroups(
   lessons: Lesson[],
@@ -21,29 +32,34 @@ export function buildLessonDocGroups(
   hrefOf: (id: string) => string,
   label = '교안',
 ): DocNavGroup[] {
+  const items = lessons.map((lesson, idx) => {
+    const raw = lessonLabel(lesson);
+    const badge = raw ? formatNavBadge(raw) : String(idx + 1).padStart(2, '0');
+    const chipLabel = raw ? raw.replace(/\.$/, '') : `${idx + 1}장`;
+    return {
+      id: lesson.id,
+      badge,
+      chipLabel,
+      title: cleanTocTitle(lessonName(lesson)),
+      href: hrefOf(lesson.id),
+      current: lesson.id === currentId,
+    };
+  });
+
   return [
     {
       label,
-      items: lessons.map((lesson, idx) => {
-        const raw = lessonLabel(lesson);
-        const badge = raw ? formatNavBadge(raw) : String(idx + 1).padStart(2, '0');
-        const chipLabel = raw ? raw.replace(/\.$/, '') : `${idx + 1}장`;
-        return {
-          id: lesson.id,
-          badge,
-          chipLabel,
-          title: lessonName(lesson),
-          href: hrefOf(lesson.id),
-          current: lesson.id === currentId,
-        };
-      }),
+      range: computeNumericRange(items.map((item) => item.badge)),
+      accent: true,
+      items,
     },
   ];
 }
 
 /**
  * Shared left-rail navigation for all 1강 기획편 reading pages
- * (both /my/library/book/[chapter] and /my/library/l1..sp).
+ * (both /my/library/book/[chapter] and /my/library/l1..sp),
+ * clearly separated into "AI 기획" (01–04) and "AI 연출" (05–10).
  */
 export async function loadPlanningDocGroups(active: { chapter?: number; lessonId?: string }): Promise<DocNavGroup[]> {
   const contents = await textbookContents();
@@ -53,19 +69,27 @@ export async function loadPlanningDocGroups(active: { chapter?: number; lessonId
     (lesson) => planningIds.has(lesson.id) && (getLessonContent(course.courseId, lesson.id)?.materials.length ?? 0) > 0,
   );
 
-  const groups: DocNavGroup[] = [
-    {
-      label: '교재',
-      items: chapters.map((item) => ({
-        id: `ch-${item.number}`,
-        badge: String(item.number).padStart(2, '0'),
-        chipLabel: `${item.number}장`,
-        title: stripStyle(item.title),
-        href: bookChapterPath(item.number),
-        current: active.chapter === item.number,
-      })),
-    },
-  ];
+  // Group chapters in order by their phase (AI 기획 / AI 연출)
+  const groups: DocNavGroup[] = [];
+  for (const item of chapters) {
+    const phase = item.part || '교재';
+    let group = groups.find((g) => g.label === phase);
+    if (!group) {
+      group = { label: phase, accent: true, items: [] };
+      groups.push(group);
+    }
+    group.items.push({
+      id: `ch-${item.number}`,
+      badge: String(item.number).padStart(2, '0'),
+      chipLabel: `${item.number}장`,
+      title: cleanTocTitle(item.title),
+      href: bookChapterPath(item.number),
+      current: active.chapter === item.number,
+    });
+  }
+  for (const group of groups) {
+    group.range = computeNumericRange(group.items.map((item) => item.badge));
+  }
 
   if (lessonMaterials.length > 0) {
     groups.push({
@@ -76,8 +100,8 @@ export async function loadPlanningDocGroups(active: { chapter?: number; lessonId
         return {
           id: lesson.id,
           badge: raw ? formatNavBadge(raw) : String(idx + 1).padStart(2, '0'),
-          chipLabel: raw ? raw.replace(/\.$/, '') : lessonName(lesson),
-          title: lessonName(lesson),
+          chipLabel: raw ? raw.replace(/\.$/, '') : cleanTocTitle(lessonName(lesson)),
+          title: cleanTocTitle(lessonName(lesson)),
           href: materialPath(lesson.id),
           current: active.lessonId === lesson.id,
         };
@@ -96,13 +120,13 @@ export function buildGuideOutline(guide: Guide): OutlineItem[] {
       items.push({
         id: block.id,
         badge: String(items.length + 1).padStart(2, '0'),
-        label: stripStyle(block.text),
+        label: cleanTocTitle(block.text),
         sub: [],
       });
     } else if (block.t === 'h3' && items.length > 0) {
       items[items.length - 1].sub!.push({
         id: block.id,
-        label: stripStyle(block.text),
+        label: cleanTocTitle(block.text),
       });
     }
   }

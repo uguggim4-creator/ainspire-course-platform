@@ -3,7 +3,16 @@
   "brand": "AInspire",
   "title": "5기 영상 기획",
   "subtitle": "AI와 기획하고 연출하는 법",
-  "parts": [],
+  "parts": [
+    {
+      "id": "ai-planning",
+      "title": "AI 기획"
+    },
+    {
+      "id": "ai-directing",
+      "title": "AI 연출"
+    }
+  ],
   "chapters": [
     {
       "id": "chapter-01",
