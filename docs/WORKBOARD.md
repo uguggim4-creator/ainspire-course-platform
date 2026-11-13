@@ -8,6 +8,7 @@
 
 | 에이전트 | 할 일 | 파일·폴더 | 가지 | 시작 |
 | --- | --- | --- | --- | --- |
+| Gemini | 교재·교안 에디토리얼 3단 레이아웃(방향 1) 개편 및 전체 자료 목차 일관화 | web/components/frame/frame.module.css, web/components/materials/*, web/app/my/library/**, web/app/basic/[lessonId]/page.tsx | main | 2026-11-13 13:16 |
 
 ## 다음에 할 일 (사용자가 정한 것만)
 
