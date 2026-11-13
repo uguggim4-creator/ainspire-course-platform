@@ -31,6 +31,8 @@
 
 새 항목을 맨 위에 추가한다. 형식: `- 날짜 [에이전트] 한 일 / 확인한 것 / 남은 것`
 
+- 2026-11-13 [gemini] 강의 자료 내부 화이트·다크 모드 전환 세그먼트 보기(`ThemeSwitch`) 추가, 1강 교재를 `AI 기획(01–04)`·`AI 연출(05–10)` 구간으로 구분 표시, 1~10장 장·절·실습 제목을 꾸밈없는 명사형 양식으로 통일 / `typecheck`, `npm test`(29개), `npm run check`, `check-book.mjs` 통과 / 운영 배포 대기
+
 - 2026-11-13 [gemini] 교재·교안 읽기 화면을 에디토리얼 3단 레이아웃(좌측 편·장/회 목록 + 중앙 680px 본문·비교 사진 다단 그리드 + 우측 글자 크기·테마·절 목차)으로 개편하고 1강·2강·3강 자료 목차 규격을 `ReadingLayout`·`reading-toc.ts`로 일관화 / `typecheck`, `npm test`(29개), `npm run check` 통과 / 로컬 화면 확인 및 운영 배포 대기
 
 - 2026-11-13 [gemini] 1강 기획편 단일 흐름 10장 전면 개편(`course.json`, `chapter-01~10.json`, `chapter-11·12.json` 삭제, `site-extras.json` 재작성), 교재 목차 로컬 원고 연동(`web/lib/textbook.ts`) 및 `ExtraFigure` 영상 재생 지원(`web/lib/book.ts`, `web/app/my/library/book/[chapter]/page.tsx`), Higgsfield CLI로 참고 이미지 8장·영상 5편 생성 후 기존 누락분 포함 17개 파일 Supabase `gen5-materials/book/images/` 업로드 / 10장·40절·68개 스토리지 파일 무결성 검증, `typecheck`, `npm test`(29개), `npm run check` 통과 / 운영 배포 전(`npm run build` 확인 대기)
