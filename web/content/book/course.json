@@ -2,25 +2,8 @@
   "schemaVersion": 1,
   "brand": "AInspire",
   "title": "5기 영상 기획",
-  "subtitle": "보이지 않는 것을 설계하는 법",
-  "parts": [
-    {
-      "id": "part-1",
-      "title": "1부. 전하고 싶은 것을 이야기로"
-    },
-    {
-      "id": "part-2",
-      "title": "2부. 한 컷에 담을 것을 정하기"
-    },
-    {
-      "id": "part-3",
-      "title": "3부. 시간과 소리로 장면을 잇기"
-    },
-    {
-      "id": "part-4",
-      "title": "4부. 고른 장면을 작품과 일로 잇기"
-    }
-  ],
+  "subtitle": "AI와 기획하고 연출하는 법",
+  "parts": [],
   "chapters": [
     {
       "id": "chapter-01",
@@ -71,17 +54,7 @@
       "id": "chapter-10",
       "file": "chapter-10.json",
       "href": "chapter-10.html"
-    },
-    {
-      "id": "chapter-11",
-      "file": "chapter-11.json",
-      "href": "chapter-11.html"
-    },
-    {
-      "id": "chapter-12",
-      "file": "chapter-12.json",
-      "href": "chapter-12.html"
     }
   ],
-  "assetVersion": "12"
+  "assetVersion": "13"
 }

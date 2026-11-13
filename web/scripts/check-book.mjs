@@ -6,7 +6,8 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
-const numbers = process.argv.slice(2).length ? process.argv.slice(2) : Array.from({ length: 12 }, (_, at) => String(at + 1));
+const course = JSON.parse(readFileSync('content/book/course.json', 'utf8'));
+const numbers = process.argv.slice(2).length ? process.argv.slice(2) : Array.from({ length: course.chapters.length }, (_, at) => String(at + 1));
 const textOf = (value) => (typeof value === 'string' ? value.length : Array.isArray(value) ? value.reduce((sum, item) => sum + textOf(item), 0) : value && typeof value === 'object' ? Object.values(value).reduce((sum, item) => sum + textOf(item), 0) : 0);
 const body = (chapter) => textOf([chapter.intro, chapter.outcome, chapter.bridge, chapter.sections.map(({ title, lead, paragraphs, key, example, rows, details }) => ({ title, lead, paragraphs, key, example: example && { title: example.title, text: example.text }, rows, details })), chapter.exercise?.intro]);
 let failed = false;

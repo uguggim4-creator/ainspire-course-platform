@@ -136,7 +136,7 @@ function Section({ section, media, terms, hidden, extras }: { section: BookSecti
       <p className={styles.sectionLead}><Styled text={section.lead} /></p>
       {section.paragraphs.map((text, index) => <p key={index}><Styled text={text} /></p>)}
       {section.key && <div className={styles.key}><Styled text={section.key} /></div>}
-      {extras.map((extra) => <ExtraFigure key={extra.title ?? extra.images?.[0]?.src} extra={extra} />)}
+      {extras.map((extra, index) => <ExtraFigure key={extra.title ?? extra.diagram ?? extra.images?.[0]?.src ?? index} extra={extra} />)}
       {section.example && (
         <div className={styles.example}>
           <span className={styles.eyebrow}>예시</span>
@@ -169,8 +169,10 @@ function Section({ section, media, terms, hidden, extras }: { section: BookSecti
   );
 }
 
-/** Site-only figure (이미지_계획.md): stacked images or a diagram, with a "볼 곳" caption. */
+/** Site-only figure (이미지_계획.md): stacked images/videos or a diagram, with a "볼 곳" caption. */
 function ExtraFigure({ extra }: { extra: BookExtra }) {
+  const isVideo = (src: string) => /\.(mp4|webm)$/i.test(src);
+  const hasVideo = extra.images?.some((image) => isVideo(image.src)) ?? false;
   return (
     <figure className={styles.figure}>
       {/* Student test round 2: know what to look at before the pictures. */}
@@ -184,7 +186,20 @@ function ExtraFigure({ extra }: { extra: BookExtra }) {
         <div className={styles.stack}>
           {extra.images?.map((image) => (
             <div key={image.src} className={styles.shot}>
-              <ZoomImage src={`${BOOK_IMAGES_PATH}/${image.src}`} alt={image.alt} />
+              {isVideo(image.src) ? (
+                <video
+                  src={`${BOOK_IMAGES_PATH}/${image.src}`}
+                  poster={image.poster ? `${BOOK_IMAGES_PATH}/${image.poster}` : undefined}
+                  controls
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  aria-label={image.alt}
+                />
+              ) : (
+                <ZoomImage src={`${BOOK_IMAGES_PATH}/${image.src}`} alt={image.alt} />
+              )}
               {image.label && <span className={styles.tag}>{image.label}</span>}
             </div>
           ))}
@@ -192,7 +207,7 @@ function ExtraFigure({ extra }: { extra: BookExtra }) {
       )}
       <figcaption>
         <Styled text={extra.why} />
-        {extra.ai && <small>AI 생성 이미지</small>}
+        {extra.ai && <small>{hasVideo ? 'AI 생성 영상' : 'AI 생성 이미지'}</small>}
       </figcaption>
     </figure>
   );

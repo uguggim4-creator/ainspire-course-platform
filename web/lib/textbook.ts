@@ -1,8 +1,9 @@
 import 'server-only';
+import { loadBook, loadChapter } from './book';
 
 /**
- * Table of contents of the 5기 textbook, uploaded with the book by
- * tools/textbook/sync.mjs to the private bucket (textbook/contents.json).
+ * Table of contents of the 5기 textbook, built directly from the manuscript in
+ * content/book so chapter titles and counts stay in sync without bucket uploads.
  */
 export type TextbookChapter = { number: number; title: string; part: string; intro: string; file: string };
 export type Textbook = { title: string; subtitle: string; chapters: TextbookChapter[] };
@@ -10,17 +11,18 @@ export type Textbook = { title: string; subtitle: string; chapters: TextbookChap
 export const TEXTBOOK_PATH = '/my/textbook';
 
 export async function textbookContents(): Promise<Textbook | null> {
-  const base = process.env.SUPABASE_URL?.replace(/\/$/, '');
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!base || !key) return null;
-  try {
-    const response = await fetch(`${base}/storage/v1/object/gen5-materials/textbook/contents.json`, {
-      headers: { apikey: key, Authorization: `Bearer ${key}` },
-      next: { revalidate: 300 },
-    });
-    return response.ok ? ((await response.json()) as Textbook) : null;
-  } catch (error) {
-    console.error(JSON.stringify({ scope: 'textbook', event: 'contents_failed', error: String(error) }));
-    return null;
-  }
+  const book = await loadBook();
+  if (!book) return null;
+  const partMap = new Map(book.parts.map((part) => [part.id, part.title]));
+  const loaded = await Promise.all(book.chapters.map((_, index) => loadChapter(index + 1)));
+  const chapters: TextbookChapter[] = loaded
+    .filter((chapter): chapter is NonNullable<typeof chapter> => Boolean(chapter))
+    .map((chapter) => ({
+      number: chapter.number,
+      title: chapter.title,
+      part: (chapter.partId && partMap.get(chapter.partId)) ?? '',
+      intro: chapter.intro,
+      file: `chapter-${String(chapter.number).padStart(2, '0')}.json`,
+    }));
+  return { title: book.title, subtitle: book.subtitle, chapters };
 }
