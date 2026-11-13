@@ -8,6 +8,7 @@
 
 | 에이전트 | 할 일 | 파일·폴더 | 가지 | 시작 |
 | --- | --- | --- | --- | --- |
+| Gemini | 1강 기획편 단일 흐름 10장 전면 개편 및 Higgsfield 참고 이미지·영상 제작·반영 | web/content/book/*, web/lib/book.ts, web/lib/textbook.ts, web/app/my/library/book/[chapter]/page.tsx, web/scripts/check-book.mjs | main | 2026-11-13 11:55 |
 
 ## 다음에 할 일 (사용자가 정한 것만)
 
