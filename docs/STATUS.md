@@ -31,5 +31,7 @@
 
 새 항목을 맨 위에 추가한다. 형식: `- 날짜 [에이전트] 한 일 / 확인한 것 / 남은 것`
 
+- 2026-11-13 [gemini] 1강 기획편 교재(chapter-01~12.json) 초보자 관점 피드백 반영 및 문체·분량 다듬기 / `check-book.mjs`, `typecheck`, `npm test`(29개), `npm run check` 통과 / 운영 배포 전
+
 - 2026-11-12 [claude] 세 에이전트 공동 작업용 정리: 공통 지침 `AGENTS.md` 재작성, `CLAUDE.md`·`GEMINI.md`가 이를 불러오게 연결, `docs/WORKBOARD.md` 추가, 시작 패키지 문서를 `docs/archive/`, 아임웹 조사 자료를 `docs/reference/`로 이동 / `npm test`, `npm run doctor` 통과 / push는 사용자 결정 대기
 - 2026-11-05 [claude] EDIT(더블 클릭 수정·글꼴·크기·행간·자간·여백·색, 사진 피드백), 교재 전체 다듬기, 도식 색 수정 / 교재 12장 열림 확인, 테스트 29개 통과 / 운영 배포 전
