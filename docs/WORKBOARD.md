@@ -8,6 +8,7 @@
 
 | 에이전트 | 할 일 | 파일·폴더 | 가지 | 시작 |
 | --- | --- | --- | --- | --- |
+| Gemini | 1부 예시 사진·영상 메타데이터 피드백 반영 | web/content/book/media.json, site-extras.json, chapter-02.json | main | 2026-11-13 10:45 |
 
 ## 다음에 할 일 (사용자가 정한 것만)
 
