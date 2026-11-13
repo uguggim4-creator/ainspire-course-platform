@@ -31,6 +31,8 @@
 
 새 항목을 맨 위에 추가한다. 형식: `- 날짜 [에이전트] 한 일 / 확인한 것 / 남은 것`
 
+- 2026-11-13 [gemini] 1강 기획편 단일 흐름 10장 전면 개편(`course.json`, `chapter-01~10.json`, `chapter-11·12.json` 삭제, `site-extras.json` 재작성), 교재 목차 로컬 원고 연동(`web/lib/textbook.ts`) 및 `ExtraFigure` 영상 재생 지원(`web/lib/book.ts`, `web/app/my/library/book/[chapter]/page.tsx`), Higgsfield CLI로 참고 이미지 8장·영상 5편 생성 후 기존 누락분 포함 17개 파일 Supabase `gen5-materials/book/images/` 업로드 / 10장·40절·68개 스토리지 파일 무결성 검증, `typecheck`, `npm test`(29개), `npm run check` 통과 / 운영 배포 전(`npm run build` 확인 대기)
+
 - 2026-11-13 [gemini] 1강 기획편 4~12장 2차 가독성 다듬기(`chapter-04~12.json`) / `check-book.mjs 4..12`, `typecheck`, `npm test`(29개), `npm run check` 통과 / 4~12장 예시 이미지 점검 필요 시 진행, 새 이미지 Supabase 동기화 및 운영 배포 대기
 
 - 2026-11-13 [gemini] 1부(1~3장) 본문 가독성 다듬기(`chapter-01~03.json`) 및 1부 예시 이미지 4장 생성·등록(`ch01-s08-a.webp`, `ch01-s09-t1a.webp`, `ch01-s09-t1b.webp`, `ch02-s08-a.webp`, `site-extras.json`) / `check-book.mjs 1 2 3`, `typecheck`, `npm test`(29개), `npm run check` 통과 / 새 이미지 Supabase 버킷 동기화 및 4~12장 가독성 추가 점검 필요 시 진행
