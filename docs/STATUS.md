@@ -1,35 +1,31 @@
 # 현재 상태
 
-마지막 정리: 2026-11-12 (Claude). 10월 기록 전체는 `docs/archive/STATUS_2026-10.md`.
+마지막 정리: 2026-11-14 (Claude). 10월 기록 전체는 `docs/archive/STATUS_2026-10.md`.
 
 ## 운영 중인 것
 
-- 운영 주소 https://class5.ainspire.co.kr — 마지막 운영 배포 2026-11-04 (Claude, 배포 `ainspire-course-platform-7eip4hqh6`)
+- 운영 주소 https://class5.ainspire.co.kr — 마지막 운영 배포 2026-11-14 (Claude, 배포 `ainspire-course-platform-2nm2ruzvi`, 커밋 `51873ca`까지)
 - 로그인: 아임웹 회원 휴대폰 번호 → SENS 인증번호 → 세션 360일. 수강 권한은 페이지마다 다시 판단
 - 화면: 홈(`/my`), 강의실(`/my/class/...`, Vimeo), 강의 자료(`/my/library`)
-  - 1강 기획편: 교재 12장(`/my/library/book/N`), 사진·도식 포함
+  - 1강 기획편: 교재 10장(`/my/library/book/N`), AI 기획(1~4장)·AI 연출(5~10장), 사진·영상·도식 포함
   - 2강 기본 영상 편집, 3강 AI 영상 편집: 교안(`/my/library/b1` 등)
 - 데이터: Supabase `gen5_*` 표, 비공개 버킷 `gen5-materials`(교재 이미지·교안 파일)
 
-## 배포 안 된 변경 (로컬 `main`에만 있음, 2026-11-05)
+## 배포 안 된 변경
 
-배포하면 수강생 화면에 나온다. 배포 직전에 `web/`에서 `npm run build`로 확인한다.
-
-- 교재 전체 다듬기: 핵심 포인트 문구, 긴 첫 문장 53곳 줄임, 긴 문단 47곳 나눔, 1장 일부 표·접기 항목 삭제
-- 교재 간격 규칙(문단 5px, 절 사이 23px 등)과 본문 기본 글꼴 Paperlogy
-- 교재 도식 색: 라이트·다크 모드 모두 읽히게
-- 1장 `아이디어 찾기` 사진 코멘트(피드백 3개 반영)
-- 원고의 줄별 스타일 표시(`{{...}}`)와 화면 글자 스타일(`ui-styles.json`) 표시, 고를 수 있는 글꼴 12개
-- 로컬 EDIT(운영 빌드에서는 꺼짐)
+없음 (2026-11-14 운영 배포 기준). 이후 변경은 여기에 적는다.
 
 ## 알아 둘 것
 
-- GitHub(`origin/main`)에 아직 올리지 않은 커밋이 많다(2026-11-12 기준 185개). 다른 PC의 에이전트와 함께 쓰려면 사용자 승인 후 `git push`가 필요하다.
+- `git push`는 사용자가 시킬 때만 한다. 다른 PC의 에이전트는 GitHub에 올라간 내용만 본다.
+- 교재 11·12장은 2026-11-13 개편으로 없어졌다. 예전 주소 `/my/library/book/11`, `/12`로 들어오면 없는 페이지가 된다.
 - 교재 이미지 생성은 Higgsfield CLI(`seedream_v5_pro`)로 했다. 비용이 드니 사용자 승인 후에만 한다.
 
 ## 최근 작업
 
 새 항목을 맨 위에 추가한다. 형식: `- 날짜 [에이전트] 한 일 / 확인한 것 / 남은 것`
+
+- 2026-11-14 [claude] 운영 배포(`2nm2ruzvi`, 11-05 이후 Claude·Gemini 변경 전체) / 배포 전 `npm test`(29개)·`typecheck`·`check-book` 통과, Vercel 빌드 성공, class5와 vercel.app 두 주소 연결, `/login` 200·`/edit` 404·보호 경로 307 확인 / 로그인 후 화면은 사용자 확인 필요, push는 사용자 결정 대기
 
 - 2026-11-13 [gemini] 강의 자료 내부 화이트·다크 모드 전환 세그먼트 보기(`ThemeSwitch`) 추가, 1강 교재를 `AI 기획(01–04)`·`AI 연출(05–10)` 구간으로 구분 표시, 1~10장 장·절·실습 제목을 꾸밈없는 명사형 양식으로 통일 / `typecheck`, `npm test`(29개), `npm run check`, `check-book.mjs` 통과 / 운영 배포 대기
 
