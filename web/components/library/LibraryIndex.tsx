@@ -13,10 +13,11 @@ import styles from '@/components/dashboard/dashboard.module.css';
  * 영상 기본편 교안). The card opens the first page; chapters and 회 are in the
  * reading page's left table of contents. Locked parts get no link.
  */
-/** Card text for the parts read as 회 guides (2강, 3강). */
+/** Card text for the parts read as 회 guides (2강, 3강, 4강). */
 const GUIDE_CARDS: Record<string, Pick<LibraryPart, 'tone' | 'points'>> = {
   'gen5-basic': { tone: 'teal', points: ['컷 · 화면 → 움직임 · 색 · 소리', '다듬기 → AI · Export'] },
   'gen5-part3': { tone: 'amber', points: ['Claude Code · Codex · 지시문', 'FFmpeg · FilmCraft · CapCut · Premiere MCP'] },
+  'gen5-part4': { tone: 'violet', points: ['Text to Image · Reference · 부분 수정', 'Image to Video · Upscale · 음성 · 음악'] },
 };
 
 /** `only`: a part id, for /my/library/<slug> (the 강의 자료 sub menu). */

@@ -56,6 +56,13 @@ export const course: Course = {
     { id: 'a5', title: '4장 FilmCraft MCP', question: 'FilmCraft · Sequence · Fill frame · Export' },
     { id: 'a6', title: '5장 CapCut', question: 'draft · capcut-cli · 자막 · Export' },
     { id: 'a3', title: '6장 Premiere MCP', question: '사례 읽기 · 템플릿 교체 · 상태 기록' },
+    // 4강 AI 생성 기본 — 이미지·영상·소리를 만들어 편집용 소스 묶음으로 남긴다(사용자 지시 2026-11-16, 목차는 DECISIONS D-2026-11-16).
+    { id: 'g1', title: '1장 도구 · 요금 · Credit', question: '역할별 도구 · Plan · Credit · 사용 조건 · 폴더' },
+    { id: 'g2', title: '2장 Text to Image', question: 'Aspect Ratio · Prompt 4요소 · 기준 이미지' },
+    { id: 'g3', title: '3장 Reference · 부분 수정', question: 'Reference · 샷 크기 · 앵글 · 부분 수정' },
+    { id: 'g4', title: '4장 Image to Video', question: 'Start Frame · End Frame · 동작 · 카메라 · Duration' },
+    { id: 'g5', title: '5장 재생성 · 선별 · Upscale', question: '문제 하나 · 조건 하나 · 선별 · Upscale' },
+    { id: 'g6', title: '6장 음성 · 음악 · 효과음', question: 'Text to Speech · 배경음악 · Sound Effects' },
   ],
 };
 
@@ -77,7 +84,9 @@ export const parts: Part[] = [
   { id: 'gen5-basic', name: '2강 기본 영상 편집', slug: 'basic', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'bc'] },
   // 3강도 같은 5기 그룹으로 연다(2강과 같은 결정). /basic처럼 공개하지는 않는다.
   { id: 'gen5-part3', name: '3강 AI 영상 편집', slug: 'ai', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['a1', 'a2', 'a4', 'a5', 'a6', 'a3'] },
-  ...[4, 5, 6, 7, 8, 9].map((n) => ({ id: `gen5-part${n}`, name: `${n}강`, imwebGroups: [], lessonIds: [] })),
+  // 4강도 같은 5기 그룹으로 연다(2·3강과 같은 결정).
+  { id: 'gen5-part4', name: '4강 AI 생성 기본', slug: 'gen', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['g1', 'g2', 'g3', 'g4', 'g5', 'g6'] },
+  ...[5, 6, 7, 8, 9].map((n) => ({ id: `gen5-part${n}`, name: `${n}강`, imwebGroups: [], lessonIds: [] })),
   { id: 'gen5-secret', name: '시크릿강의', imwebGroups: [], lessonIds: [] },
 ];
 
