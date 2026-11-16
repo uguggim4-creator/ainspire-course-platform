@@ -8,6 +8,8 @@
 
 | 에이전트 | 할 일 | 파일·폴더 | 가지 | 시작 |
 | --- | --- | --- | --- | --- |
+| Gemini | 4강 AI 생성 기본 교안 6장 본문 작성 | `web/content/guides/gen/` | main | 2026-11-16 |
+| Claude | 4강 사이트 연결(교안 폴더 등록, 목록, 자료 카드) | `web/lib/guide-files.ts`, `web/lib/catalog.ts`, `web/components/library/LibraryIndex.tsx` | main | 2026-11-16 |
 
 ## 다음에 할 일 (사용자가 정한 것만)
 
