@@ -15,7 +15,7 @@ import styles from '@/components/dashboard/dashboard.module.css';
  */
 /** Card text for the parts read as 회 guides (2강, 3강). */
 const GUIDE_CARDS: Record<string, Pick<LibraryPart, 'tone' | 'points'>> = {
-  'gen5-basic': { tone: 'teal', points: ['편집 기술 → 좋은 편집', '화면 디자인 → AI'] },
+  'gen5-basic': { tone: 'teal', points: ['컷 → 화면', '움직임 · 색 · 소리 → AI · Export'] },
   'gen5-part3': { tone: 'amber', points: ['Claude Code · Codex 설치', 'Premiere MCP · FFmpeg · ArtCraft · CapCut'] },
 };
 
