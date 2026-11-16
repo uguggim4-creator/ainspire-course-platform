@@ -8,7 +8,7 @@
 /* Four cards a row (user request 2026-11-03). */
 .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 32px; }
 @media (max-width: 1279px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } }
-.card { position: relative; display: flex; flex-direction: column; aspect-ratio: 128 / 136; padding: 22px; border-radius: 10px; border: 1px solid transparent; background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; box-shadow: 0 1px 2px #1018280a, 0 1px 3px #1018280f; transition: box-shadow .15s, transform .15s; }
+.card { position: relative; display: flex; flex-direction: column; min-height: 240px; padding: 22px; border-radius: 10px; border: 1px solid transparent; background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; box-shadow: 0 1px 2px #1018280a, 0 1px 3px #1018280f; transition: box-shadow .15s, transform .15s; }
 :global(:root:not([data-theme='light'])) .card { border-color: var(--line); box-shadow: none; }
 .card:hover, .card:focus-visible { box-shadow: 0 10px 28px #10182824; transform: translateY(-2px); }
 :global(:root:not([data-theme='light'])) .card:hover { border-color: var(--accent); }
@@ -18,12 +18,11 @@
 .ic.violet { background: #6b3ff2; color: #fff; }
 .ic.teal { background: #129cb2; color: #fff; }
 .ic.amber { background: #d9822b; color: #fff; }
-.more { color: var(--muted); font-size: 14px; letter-spacing: 1px; line-height: 1; }
-.title { margin-top: 18px; font-size: 15px; font-weight: 700; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.points { display: grid; gap: 2px; margin-top: 8px; font-size: 12px; line-height: 1.55; color: var(--muted); }
+.title { margin-top: 18px; font-size: 17px; font-weight: 700; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.points { display: grid; gap: 2px; margin-top: 8px; font-size: 14px; line-height: 1.55; color: var(--muted); }
 .points span::before { content: '· '; }
 .progress { display: grid; gap: 6px; margin-top: auto; padding-top: 12px; }
-.percent { justify-self: end; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.percent { justify-self: end; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .track { height: 3px; border-radius: 3px; background: var(--track); overflow: hidden; }
 .track span { display: block; height: 100%; background: var(--ink); }
 .foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; }
@@ -36,7 +35,7 @@
 :global(:root:not([data-theme='light'])) .tag.violet { background: #bba1ff26; color: #cdb8ff; }
 :global(:root:not([data-theme='light'])) .tag.teal { background: #4fd1e626; color: #8fe3f0; }
 :global(:root:not([data-theme='light'])) .tag.amber { background: #f0a24a26; color: #f5c58c; }
-.footText { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--muted); }
+.footText { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--muted); }
 .locked { opacity: .55; }
 
 .primary { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 16px; border-radius: 999px; border: 0; background: var(--accent); color: var(--on-accent); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
@@ -48,9 +47,11 @@
 .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
 @media (max-width: 760px) {
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  .card { padding: 16px; }
+  /* Phones: one card a row so the lines are not broken into short pieces (2026-11-16). */
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .card { min-height: 0; padding: 18px; }
   .title { margin-top: 14px; }
+  .points + .foot, .progress { margin-top: 16px; }
 }
 @media (max-width: 640px) {
   .backdrop { place-items: end stretch; padding: 0; }

@@ -8,7 +8,6 @@
 
 | 에이전트 | 할 일 | 파일·폴더 | 가지 | 시작 |
 | --- | --- | --- | --- | --- |
-| Claude | 강의 자료 화면 4가지(메뉴 직결, 모바일 장 목록, 버튼·글자 크기, 카드 정리) | `web/components/library/`, `web/components/materials/`, `web/components/frame/`, `web/lib/reading-toc.ts` | main | 2026-11-16 |
 
 ## 다음에 할 일 (사용자가 정한 것만)
 

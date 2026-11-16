@@ -55,7 +55,6 @@ export function LibraryView({ parts, imwebHref }: Props) {
             <>
               <span className={styles.cardTop} aria-hidden="true">
                 <span className={`${styles.ic} ${styles[part.tone]}`}><Icon name={part.open ? 'read' : 'lock'} /></span>
-                <span className={styles.more}>···</span>
               </span>
               <strong className={styles.title}>{part.title}</strong>
               <span className={styles.points}>{part.points.map((point) => <span key={point}>{point}</span>)}</span>

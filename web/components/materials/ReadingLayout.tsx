@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Fragment, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { readingFont } from './readingFont';
 import { ReadingTracker } from './ReadingNav';
 import { TextSize, ThemeSwitch } from './ReadingTools';
@@ -89,9 +89,9 @@ function DocGroupList({ items }: { items: DocNavItem[] }) {
  * - Right rail: reading view switches (화이트/다크, 글자 크기) + live scroll-spy section outline
  */
 export function ReadingLayout({ back, partTitle, groups, outline, resumeLabel, children }: Props) {
-  const inFoldedGroup = groups.find((group) => group.foldWhenInactive && group.items.some((item) => item.current));
-  const chipGroups = inFoldedGroup ? [inFoldedGroup] : groups.filter((group) => !group.foldWhenInactive);
-  const showPhaseTags = chipGroups.length > 1;
+  const docs = groups.flatMap((group) => group.items);
+  const currentDoc = docs.find((item) => item.current);
+  const docCount = docs.length;
 
   return (
     <div className={`${styles.read} ${readingFont.variable}`}>
@@ -129,19 +129,21 @@ export function ReadingLayout({ back, partTitle, groups, outline, resumeLabel, c
           })}
         </div>
 
-        {/* Mobile horizontal chip row */}
-        <div className={styles.chipRow} data-chip-row>
-          {chipGroups.map((group, index) => (
-            <Fragment key={group.label ?? index}>
-              {showPhaseTags && group.label && <span className={styles.phaseChipTag}>{group.label}</span>}
-              {group.items.map((item) => (
-                <Link key={item.id} href={item.href} className={styles.docChip} aria-current={item.current ? 'page' : undefined}>
-                  {item.chipLabel ?? (item.badge ? `${item.badge} ${item.title}` : item.title)}
-                </Link>
-              ))}
-            </Fragment>
-          ))}
-        </div>
+        {/* Phones: every chapter (or 회) in one fold-out list; the row of chips cut off after the fourth (2026-11-16). */}
+        <details className={styles.docMenu} data-doc-menu>
+          <summary className={styles.docMenuBtn}>
+            <span className={styles.docMenuNow}>{currentDoc ? [currentDoc.badge, currentDoc.title].filter(Boolean).join(' ') : partTitle}</span>
+            <span className={styles.docMenuCount}>{docCount}</span>
+          </summary>
+          <div className={styles.docMenuBody}>
+            {groups.map((group, index) => (
+              <div key={group.label ?? index} className={styles.tocGroup}>
+                {group.label && <p className={styles.tocLabel}>{group.label}</p>}
+                <DocGroupList items={group.items} />
+              </div>
+            ))}
+          </div>
+        </details>
 
         <div className={`${styles.progress} ${styles.mobileProgress}`} aria-hidden="true">
           <div data-read-progress />

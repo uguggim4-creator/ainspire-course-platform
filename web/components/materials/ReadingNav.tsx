@@ -21,15 +21,8 @@ export function ReadingTracker({ resumeLabel }: { resumeLabel?: string }) {
       } catch { /* storage unavailable */ }
     }
 
-    // Center the active document chip in the mobile horizontal bar when needed.
-    const docNav = document.querySelector<HTMLElement>('nav[data-doc-nav]');
-    const hereChip = docNav?.querySelector<HTMLElement>('[data-chip-row] a[aria-current="page"]');
-    const chipRow = docNav?.querySelector<HTMLElement>('[data-chip-row]');
-    if (chipRow && hereChip && chipRow.scrollWidth > chipRow.clientWidth) {
-      const box = chipRow.getBoundingClientRect();
-      const place = hereChip.getBoundingClientRect();
-      chipRow.scrollLeft += place.left - box.left - box.width / 3;
-    }
+    // A new page: fold the phone chapter list again.
+    document.querySelector<HTMLDetailsElement>('details[data-doc-menu]')?.removeAttribute('open');
 
     const outlines = [...document.querySelectorAll<HTMLElement>('[data-outline]')];
     const allLinks = outlines.flatMap((el) => [...el.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')]);

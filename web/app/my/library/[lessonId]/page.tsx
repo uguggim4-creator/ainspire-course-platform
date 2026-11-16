@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { bookChapterPath } from '@/lib/book';
 import { LibraryIndex } from '@/components/library/LibraryIndex';
 import { Checks } from '@/components/materials/Checks';
 import { GuideView } from '@/components/materials/Guide';
@@ -26,9 +27,15 @@ export default async function MaterialPage({ params }: Props) {
   const { lessonId } = await params;
   // /my/library/<part slug>: the 강의 자료 cards of that part only.
   const partOnly = partBySlug(lessonId);
-  if (partOnly) return <LibraryIndex only={partOnly.id} />;
   const session = await getSession();
   if (!session) redirect('/login');
+  if (partOnly) {
+    // Open part: straight to its first page (menu → reading in one press, 2026-11-16). Locked part: its card.
+    const open = (await partStatuses(session.userId)).find(({ part }) => part.id === partOnly.id)?.open;
+    const first = partOnly.id === course.courseId ? bookChapterPath(1) : partOnly.lessonIds[0] && materialPath(partOnly.lessonIds[0]);
+    if (open && first) redirect(first);
+    return <LibraryIndex only={partOnly.id} />;
+  }
   const lesson = course.lessons.find((item) => item.id === lessonId);
   const content = getLessonContent(course.courseId, lessonId);
   const materials = content?.materials ?? [];
