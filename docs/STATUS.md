@@ -16,6 +16,7 @@
 2026-11-14 배포 이후 바뀐 것:
 
 - 2강 교안(2026-11-16, Claude·Gemini): 장 순서는 원래대로(1 Project · Timeline · Cut → 2 Image · Text → 3 Keyframe · Color · Audio → 4 컷 순서와 박자 → 5 Safe Margins · 자막 배치 → 6 Premiere AI · Export). 4·5장 제목 변경, Export 구역을 3장에서 6장 끝으로 이동, 세 에이전트 검수에서 나온 문제 반영. Premiere 실동작 확인 필요 2건은 `docs/DECISIONS.md` D-2026-11-16 참고. 사용자 확인 뒤 배포.
+- 강의실 1강 목록을 교재 10장에 맞춤, 영상별 예시 자료 내림 (2026-11-16, Claude).
 
 ## 알아 둘 것
 
@@ -26,6 +27,8 @@
 ## 최근 작업
 
 새 항목을 맨 위에 추가한다. 형식: `- 날짜 [에이전트] 한 일 / 확인한 것 / 남은 것`
+
+- 2026-11-16 [claude] 강의실 1강 목록을 교재 10장 제목으로 맞춤(id l1~l10, 옛 `sp` 없음). 강의 옆 자료 영역은 그 장의 교재 절 목록과 "교재에서 읽기" 링크. 예전 9강 주제의 예시 자료(영상별 자료)는 화면에서 내림(`lib/lesson-examples.ts`와 `gen5Lesson4`는 파일에 남음) / `typecheck`, `npm test`(29개), 로컬 `/my/class/l1`·`l10`·`b4` 화면, `/my/library/l1` 404 확인 / 운영 배포 전. 1강 영상은 아직 1장의 테스트 영상뿐
 
 - 2026-11-16 [gemini] 세 에이전트 검수 결과를 반영해 2강 순서를 b1→b2→b3→b4(컷 순서와 박자)→b5(Safe Margins·자막 배치)→b6(Premiere AI·Export)로 조정하고 검수 문제 1~11(교안 7개·3강 참조 2곳·목록 문구·부록) 수정 / 건드린 파일 전체 줄 단위 대조(`{#sN}`·미디어 파일명·표 칸 수·장 번호 3곳 일치·`STYLE.md` 문체 육안 검증) / 셸 명령 미실행(`build-basic-guides.mjs`, `typecheck`, `npm test`, 커밋은 Claude 진행), Premiere 실동작 확인 필요 항목 보고, 운영 배포 전
 

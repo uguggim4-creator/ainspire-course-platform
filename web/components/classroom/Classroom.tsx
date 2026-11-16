@@ -21,6 +21,8 @@ type Props = {
   parts: ClassroomPart[];
   currentId: string;
   content: LessonContent | null;
+  /** 1강: this lesson's book chapter (section titles and its address). */
+  book?: { href: string; sections: string[] } | null;
   /** Vimeo player URL for this lesson, or null while no video is attached. */
   videoEmbed: string | null;
   tab: Tab;
@@ -38,7 +40,7 @@ const num = (lesson: Lesson, position: number) => {
 };
 
 /** 2안 classroom: lesson card, video with this lesson's materials beside it, prev/next across open parts, lesson list by part. */
-export function Classroom({ courseSlug, cohort, parts, currentId, content, videoEmbed, tab, imwebHref, resumeAt }: Props) {
+export function Classroom({ courseSlug, cohort, parts, currentId, content, book, videoEmbed, tab, imwebHref, resumeAt }: Props) {
   const href = (id: string) => classPath(id);
   const sequence = parts.filter((part) => part.open).flatMap((part) => part.lessons.map((lesson, position) => ({ part, lesson, position })));
   const at = sequence.findIndex((entry) => entry.lesson.id === currentId);
@@ -96,7 +98,14 @@ export function Classroom({ courseSlug, cohort, parts, currentId, content, video
                 <Link className={styles.more} href={materialPath(lesson.id)}>교안 페이지에서 읽기 →</Link>
               </details>
             )}
-            {guide ? null : materials.length ? materials.map((material, index) => (
+            {book && (
+              <details className={styles.mat} open>
+                <summary><span className={styles.tag}>교재</span><b>{lessonName(lesson)}</b></summary>
+                <ul className={styles.sum}>{book.sections.map((title) => <li key={title}>{title}</li>)}</ul>
+                <Link className={styles.more} href={book.href}>교재에서 읽기 →</Link>
+              </details>
+            )}
+            {guide || book ? null : materials.length ? materials.map((material, index) => (
               <details key={material.id} className={styles.mat} open={index === 0 || tab === 'materials'}>
                 <summary><span className={styles.tag}>{material.kind}</span><b>{material.title}</b></summary>
                 <ul className={styles.sum}>{summaryLines(material).slice(0, 2).map((line, at) => <li key={at}>{line}</li>)}</ul>

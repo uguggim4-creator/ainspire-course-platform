@@ -28,17 +28,17 @@ export const course: Course = {
   title: '5기 기획 강의 — 비전 디렉터의 연출',
   cohort: '5기',
   lessons: [
-    // 예시 영상(2026-10-29, 운영자 제공 테스트 영상) — 1강에만. 실제 1강 영상이 오면 교체.
-    { id: 'l1', title: '1장 오퍼레이터에서 비전 디렉터로', question: '제작자의 시대, 나만의 영상을 만드는 법', video: 'https://vimeo.com/1213775307?fl=ip&fe=ec&share=copy' },
-    { id: 'l2', title: '2장 감정을 먼저 설계한다', question: '관객은 영상이 끝났을 때 무엇을 느껴야 하나?' },
-    { id: 'l3', title: '3장 렌즈와 샷, 시선의 권력', question: '같은 장면이 렌즈 하나로 왜 다른 감정이 되나?' },
-    { id: 'l4', title: '4장 빛과 색, 감정의 온도', question: 'AI 이미지는 왜 싸 보이나?' },
-    { id: 'l5', title: '5장 미장센, 공간을 지배하기', question: '무엇을 어디에 둘 것인가?' },
-    { id: 'l6', title: '6장 움직임과 시간', question: '카메라는 왜, 얼마나 빨리 움직이나?' },
-    { id: 'l7', title: '7장 소리와 침묵, 보이지 않는 것', question: '화면 밖과 소리로 어떻게 감정을 키우나?' },
-    { id: 'l8', title: '8장 몽타주와 편집', question: '컷과 컷 사이에서 의미는 어떻게 생기나?' },
-    { id: 'l9', title: '9장 작가가 되는 법', question: '100장 중 1장을 고르는 기준은 무엇인가?' },
-    { id: 'sp', title: '특강. 돈이 되는 기획', question: '이 기획력을 어떻게 일로 바꾸나?' },
+    // 2026-11-16: 강의 목록을 교재 10장(content/book)과 같은 제목으로 맞춤. 예시 영상(운영자 제공 테스트 영상)은 1장에만.
+    { id: 'l1', title: '1장 기획의 대상과 목적', video: 'https://vimeo.com/1213775307?fl=ip&fe=ec&share=copy' },
+    { id: 'l2', title: '2장 자료조사와 씨앗 찾기' },
+    { id: 'l3', title: '3장 클리셰 탈피와 고도화' },
+    { id: 'l4', title: '4장 실전 기획 사례' },
+    { id: 'l5', title: '5장 컷 분할과 구성' },
+    { id: 'l6', title: '6장 시선과 공간 연출' },
+    { id: 'l7', title: '7장 빛과 색 연출' },
+    { id: 'l8', title: '8장 움직임과 소리 연출' },
+    { id: 'l9', title: '9장 결과 선별과 부분 수정' },
+    { id: 'l10', title: '10장 한 장 기획서와 실무' },
     // 2강 기본 영상 편집 — 영문 Premiere 용어·자료 중심으로 다시 짠 6회(사용자 지시 2026-10-31, 영상기본편/실제교안).
     { id: 'b1', title: '1장 Project · Timeline · Cut', question: 'New Project · Import · Q · W · Ripple Delete' },
     // 2026-11-16 검수 반영: 1~3장에서 한 편을 먼저 완성하고 4~5장에서 컷·화면을 다듬은 뒤 6장 끝에서 Export.
@@ -71,7 +71,7 @@ export type Part = { id: string; name: string; imwebGroups: string[]; lessonIds:
 
 export const parts: Part[] = [
   // 아임웹 그룹 "5기 강의 수강생" (2026-10-29 생성).
-  { id: course.courseId, name: '1강 기획편', slug: 'planning', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'sp'] },
+  { id: course.courseId, name: '1강 기획편', slug: 'planning', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'] },
   // 당분간 기획편과 같은 그룹으로 연다(사용자 결정 2026-10-30 "일단 다 열어봐"). 전용 그룹이 생기면 바꾼다.
   { id: 'gen5-basic', name: '2강 기본 영상 편집', slug: 'basic', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'bc'] },
   // 3강도 같은 5기 그룹으로 연다(2강과 같은 결정). /basic처럼 공개하지는 않는다.

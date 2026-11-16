@@ -125,8 +125,7 @@ const gen5Lesson4: LessonContent = {
 };
 
 const CONTENT: Record<string, LessonContent> = {
-  ...EXAMPLE_CONTENT, // 예시 — remove with lib/lesson-examples.ts
-  'gen5-planning/l4': gen5Lesson4,
+  // 1강은 교재(content/book)가 자료다. 예전 9강 주제의 예시 자료(EXAMPLE_CONTENT, gen5Lesson4)는 2026-11-16 목록을 교재 10장에 맞추며 내렸다.
   ...BASIC_CONTENT, // 2강 영상 기본편
 };
 

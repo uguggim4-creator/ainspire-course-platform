@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { Classroom } from '@/components/classroom/Classroom';
 import { partStatuses } from '@/lib/access';
+import { bookChapterPath, loadChapter } from '@/lib/book';
 import { course, SITE_LINKS } from '@/lib/catalog';
 import { getLessonContent } from '@/lib/lesson-content';
 import { lessonProgress, resumeAt } from '@/lib/progress';
@@ -46,6 +47,12 @@ export default async function ClassroomPage({ params }: Props) {
   const videoEmbed = vimeoEmbedUrl(videoOf(current.id));
   const resume = videoEmbed ? resumeAt(await lessonProgress(session.userId, current.id)) : null;
 
+  // 1강 기획편: the lesson's own book chapter (same number) is its material.
+  const planning = statuses.find(({ part }) => part.id === course.courseId)?.part.lessonIds ?? [];
+  const chapterNumber = planning.indexOf(current.id) + 1;
+  const chapter = chapterNumber ? await loadChapter(chapterNumber) : null;
+  const book = chapter ? { href: bookChapterPath(chapterNumber), sections: chapter.sections.map((section) => section.title) } : null;
+
   return (
     <Classroom
       key={current.id}
@@ -54,6 +61,7 @@ export default async function ClassroomPage({ params }: Props) {
       parts={parts}
       currentId={current.id}
       content={getLessonContent(course.courseId, current.id)}
+      book={book}
       videoEmbed={videoEmbed}
       tab="lecture"
       imwebHref={SITE_LINKS.imweb}
