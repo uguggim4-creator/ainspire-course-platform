@@ -4,6 +4,8 @@
 
 ## 따라 하기 {#s2}
 
+여기에 나오는 일곱 가지 AI 기능은 말소리나 가로 영상처럼 필요한 재료가 있을 때만 골라 씁니다. 5장까지 다듬은 영상을 바로 내보내려면 아래 **따라 하기: Export**로 내려갑니다.
+
 ### Transcribe {#s3}
 
 자막부터 시작하겠습니다. 말소리를 글로 받아쓰고, 그 글로 자막을 만듭니다. Timeline에 말소리 클립을 놓고 메뉴 **Window > Text**를 엽니다. Project 패널에서 그 클립을 오른쪽 클릭해서 **Transcribe...**를 누르면 창이 나옵니다.
@@ -20,17 +22,17 @@
 
 > 사진: b6-captions-c | ① Captions 목록 ② Timeline의 자막 줄 ③ Program Monitor의 자막
 
-① 문장을 두 번 눌러 틀린 글자를 고칩니다. 기본 자막은 작고 아래쪽에 있어서 앱 글자에 가립니다. 자막 줄의 첫 자막을 누르고 Shift를 누른 채 마지막 자막을 눌러 모두 고른 뒤, Properties에서 크기(60~70)와 위치를 4장 기준대로 바꿉니다.
+① 문장을 두 번 눌러 틀린 글자를 고칩니다. 기본 자막은 작고 아래쪽에 있어서 앱 글자에 가립니다. 자막 줄의 첫 자막을 누르고 Shift를 누른 채 마지막 자막을 눌러 모두 고른 뒤, Properties에서 크기(60~70)와 위치를 5장 기준대로 바꿉니다.
 
 ### Enhance Speech {#s5}
 
-자막을 만들었으면 그 목소리도 다듬겠습니다. 핸드폰으로 녹음해 울리거나 잡음이 있을 때 씁니다. 말소리 클립을 고르고 **Essential Sound** 탭에서 ① **Dialogue**를 누른 뒤 ② **Enhance**를 누릅니다.
+자막을 만들었으면 그 목소리도 다듬겠습니다. 핸드폰으로 녹음해 울리거나 잡음이 있을 때 씁니다. 말소리 클립을 고르고 **Essential Sound** 탭(안 보이면 메뉴 **Window > Essential Sound**)에서 ① **Dialogue**를 누른 뒤 ② **Enhance**를 누릅니다.
 
 > 사진: b6-enhance-c | ① Dialogue ② Enhance 버튼
 
 ### Remix {#s6}
 
-음악 길이도 맡기겠습니다. 5장에서는 음악 끝을 잘랐지만, Remix는 곡의 끝부분까지 자연스럽게 이어 영상 길이에 맞춥니다. 음악 클립을 고르고 Essential Sound 탭에서 ① **Music**을 누른 뒤 ② **Duration**을 켜고 ③ Method를 **Remix**로 두고, Target Duration에 영상 길이를 적습니다.
+음악 길이도 맡기겠습니다. 3장에서는 음악 끝을 잘랐지만, Remix는 곡의 끝부분까지 자연스럽게 이어 영상 길이에 맞춥니다. 음악 클립을 고르고 Essential Sound 탭에서 ① **Music**을 누른 뒤 ② **Duration**을 켜고 ③ Method를 **Remix**로 두고, Target Duration에 영상 길이를 적습니다.
 
 > 사진: b6-remix-c | ① Music ② Duration 켜기 ③ Method: Remix
 
@@ -58,7 +60,7 @@ Project 패널에서 가로 영상을 오른쪽 클릭해 **New Sequence From Cl
 
 ## 바깥 AI와 함께 쓰기 {#s10}
 
-Premiere 밖의 AI는 편집 전 준비에 씁니다. ChatGPT나 Claude에 클립 목록을 주면 순서와 화면 글자를 뽑아 줍니다. 결과는 그대로 쓰지 말고 2장 점검 목록으로 한 번 거릅니다.
+Premiere 밖의 AI는 편집 전 준비에 씁니다. ChatGPT나 Claude에 클립 목록을 주면 순서와 화면 글자를 뽑아 줍니다. 결과는 그대로 쓰지 말고 4장 점검 목록으로 한 번 거릅니다.
 
 ```요청 예시
 빵집 15초 쇼츠. 클립: 반죽, 케이크, 제빵사, 진열대, 가게 전경.
@@ -69,7 +71,7 @@ Premiere 밖의 AI는 편집 전 준비에 씁니다. ChatGPT나 Claude에 클�
 
 ### Export {#s12}
 
-편집과 점검을 마친 Sequence를 영상 파일(mp4)로 내보내겠습니다. 화면 맨 위에서 **Export**를 누르면 설정 화면이 나옵니다.
+편집과 점검을 마친 Sequence를 영상 파일(mp4)로 내보내겠습니다. Auto Reframe 등으로 다른 Sequence가 열려 있으면 Timeline 위쪽 탭에서 내보낼 Sequence를 먼저 누른 뒤, 화면 맨 위에서 **Export**를 누릅니다.
 
 > 사진: b7-export-c | ① File Name ② Location ③ Preset ④ Output ⑤ Export
 

@@ -41,11 +41,11 @@ export const course: Course = {
     { id: 'sp', title: '특강. 돈이 되는 기획', question: '이 기획력을 어떻게 일로 바꾸나?' },
     // 2강 기본 영상 편집 — 영문 Premiere 용어·자료 중심으로 다시 짠 6회(사용자 지시 2026-10-31, 영상기본편/실제교안).
     { id: 'b1', title: '1장 Project · Timeline · Cut', question: 'New Project · Import · Q · W · Ripple Delete' },
-    // 2026-11-16 순서 변경(사용자 결정, 세 에이전트 안): 기능을 배운 직후 기준을 붙이고 Export를 맨 끝으로. id와 파일 이름은 그대로(b4가 2장).
-    { id: 'b4', title: '2장 컷 순서와 박자', question: 'Hook · 컷 길이 · 박자 · 순서 · 빼기' },
-    { id: 'b2', title: '3장 Image · Text', question: 'Insert · Fill frame · Duration · Type Tool · Properties' },
-    { id: 'b5', title: '4장 Safe Margins · 자막 배치', question: 'Safe Margins · 위치 · 크기 · Stroke · 무료 글꼴' },
-    { id: 'b3', title: '5장 Keyframe · Color · Audio', question: 'Scale Keyframe · Temperature · Add Edit · Level' },
+    // 2026-11-16 검수 반영: 1~3장에서 한 편을 먼저 완성하고 4~5장에서 컷·화면을 다듬은 뒤 6장 끝에서 Export.
+    { id: 'b2', title: '2장 Image · Text', question: 'Insert · Fill frame · Duration · Type Tool · Properties' },
+    { id: 'b3', title: '3장 Keyframe · Color · Audio', question: 'Scale Keyframe · Temperature · Add Edit · Level' },
+    { id: 'b4', title: '4장 컷 순서와 박자', question: 'Hook · 컷 길이 · 박자 · 순서 · 빼기' },
+    { id: 'b5', title: '5장 Safe Margins · 자막 배치', question: 'Safe Margins · 위치 · 크기 · Stroke · 무료 글꼴' },
     { id: 'b6', title: '6장 Premiere AI · Export', question: 'Transcribe · Captions · Enhance Speech · Remix · Auto Reframe · Export' },
     { id: 'bc', title: '부록 단축키 · 용어', question: '키 · 메뉴 경로 · 용어 · 키가 안 먹을 때' },
     // 3강 AI 영상 편집 — AI Agent에게 편집을 맡기는 법(사용자 지시 2026-11-03, AI영상편집/실제교안).
@@ -73,7 +73,7 @@ export const parts: Part[] = [
   // 아임웹 그룹 "5기 강의 수강생" (2026-10-29 생성).
   { id: course.courseId, name: '1강 기획편', slug: 'planning', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'sp'] },
   // 당분간 기획편과 같은 그룹으로 연다(사용자 결정 2026-10-30 "일단 다 열어봐"). 전용 그룹이 생기면 바꾼다.
-  { id: 'gen5-basic', name: '2강 기본 영상 편집', slug: 'basic', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['b1', 'b4', 'b2', 'b5', 'b3', 'b6', 'bc'] },
+  { id: 'gen5-basic', name: '2강 기본 영상 편집', slug: 'basic', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'bc'] },
   // 3강도 같은 5기 그룹으로 연다(2강과 같은 결정). /basic처럼 공개하지는 않는다.
   { id: 'gen5-part3', name: '3강 AI 영상 편집', slug: 'ai', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'] },
   ...[4, 5, 6, 7, 8, 9].map((n) => ({ id: `gen5-part${n}`, name: `${n}강`, imwebGroups: [], lessonIds: [] })),

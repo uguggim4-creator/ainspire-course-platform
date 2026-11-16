@@ -7,11 +7,11 @@ export const metadata: Metadata = { title: '기본 영상 편집', robots: { ind
 
 // The course in four stages: what each stage leaves the learner able to do.
 const STAGES = [
-  { name: '1단계 · 컷', goal: '영상을 자르고, 컷 길이와 순서를 정해요.', ids: ['b1', 'b4'] },
-  { name: '2단계 · 화면', goal: '사진과 글자를 넣고, 핸드폰에서 잘 읽히게 놓아요.', ids: ['b2', 'b5'] },
-  { name: '3단계 · 움직임 · 색 · 소리', goal: '화면에 움직임을 넣고, 색을 맞추고, 음악을 깔아요.', ids: ['b3'] },
-  { name: '4단계 · AI · Export', goal: '자막, 목소리, 음악 길이를 AI로 줄이고 파일로 내보내요.', ids: ['b6'] },
-  { name: '부록', goal: '단축키, 메뉴 경로, 용어 한 장.', ids: ['bc'] },
+  { name: '1단계 · 컷 · 화면', goal: '영상 자르기 · 사진과 글자 넣기', ids: ['b1', 'b2'] },
+  { name: '2단계 · 움직임 · 색 · 소리', goal: 'Scale Keyframe · 색 온도 · 음악 깔기', ids: ['b3'] },
+  { name: '3단계 · 다듬기', goal: '컷 순서와 박자 · Safe Margins와 글꼴', ids: ['b4', 'b5'] },
+  { name: '4단계 · AI · Export', goal: '자동 자막 · 목소리 보정 · mp4 내보내기', ids: ['b6'] },
+  { name: '부록', goal: '단축키 · 메뉴 경로 · 용어', ids: ['bc'] },
 ];
 
 /** Public table of contents for 영상 기본편 (see app/basic/[lessonId]). */
@@ -29,7 +29,7 @@ export default function BasicIndexPage() {
         <figure style={{ margin: '14px 0 0' }}>
           <video src="/basic/files/basic/v4-after.mp4#t=0.5" controls playsInline preload="metadata"
             style={{ display: 'block', width: 'auto', maxWidth: '100%', maxHeight: '60vh', borderRadius: 12 }} aria-label="완성 예시 영상" />
-          <figcaption className={styles.muted} style={{ marginTop: 6, fontSize: 13 }}>완성 예시: 2장에서 만드는 B편(13.7초, 소리 있음)</figcaption>
+          <figcaption className={styles.muted} style={{ marginTop: 6, fontSize: 13 }}>완성 예시: 4장에서 비교하는 B편 · 13.7초, 소리 있음</figcaption>
         </figure>
       </section>
       {STAGES.map((stage) => (

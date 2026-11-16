@@ -140,3 +140,4 @@
 - 사이트는 아직 "1~9강 + 시크릿강의" 칸 그대로다(`web/lib/catalog.ts`). 11강 반영과 4강 교안 작성은 사용자 지시 후에 한다.
 - 2026-11-16에 Antigravity(Gemini)와 Codex에서 받은 1~3강 목차 다듬기 안(1강 2·3장 제목, 2강 순서, 3강 순서)은 사용자가 고르지 않았다. 보류.
 - 2강 목차 순서 변경(사용자 2026-11-16 "2강 목차부터 에이전트들 의견으로 수정"): 1장 Project · Timeline · Cut → 2장 컷 순서와 박자(전 4장 좋은 편집) → 3장 Image · Text → 4장 Safe Margins · 자막 배치(전 5장 화면 디자인) → 5장 Keyframe · Color · Audio → 6장 Premiere AI · Export. Export 구역은 5장에서 6장 끝으로 옮겼다. 주소 id(b1~b6)와 파일 이름, 구역 이름은 바꾸지 않아 b4가 2장이다. 공개 목차(`/basic`)의 4단계는 컷 / 화면 / 움직임 · 색 · 소리 / AI · Export로 바꿨다. 본문 내용 수정은 Gemini에 이관.
+- 2강 순서 재조정(2026-11-16 세 에이전트 검수 반영, Gemini): 1장 Project · Timeline · Cut(b1) → 2장 Image · Text(b2) → 3장 Keyframe · Color · Audio(b3) → 4장 컷 순서와 박자(b4) → 5장 Safe Margins · 자막 배치(b5) → 6장 Premiere AI · Export(b6)로 확정(Export 6장 끝 배치는 유지). 예시 영상(`v2-insert` 맨 앞 사진 삽입, `v4-before/after` 사진·음악 포함 비교)과 초보의 "1~3장 한 편 조립 → 4~5장 컷·화면 다듬기 → 6장 내보내기" 흐름이 충돌 없이 이어지기 때문.

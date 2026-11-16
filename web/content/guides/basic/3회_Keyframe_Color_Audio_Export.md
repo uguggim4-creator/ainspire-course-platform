@@ -1,6 +1,6 @@
-# 5장 Keyframe · Color · Audio
+# 3장 Keyframe · Color · Audio
 
-컷과 글자가 자리를 잡았으니 화면에 움직임을 넣고, 튀는 색을 맞추고, 음악을 깔겠습니다.
+2장까지 영상과 글자를 놓았으니 화면에 움직임을 넣고, 튀는 색을 맞추고, 음악을 깔겠습니다.
 
 ## 따라 하기: Keyframe {#s1}
 
@@ -15,7 +15,7 @@ Keyframe은 "이 시간에 이 값"이라는 표시입니다. 처음에 100, 끝
 > 사진: b5-keyframes-c | ① Toggle animation(시계) ② 첫 Keyframe ③ 끝 Keyframe
 
 1. Playhead를 클립의 첫 프레임에 두고, 클립을 고른 뒤 **Effect Controls > Motion > Scale** 왼쪽 시계 아이콘을 누릅니다. 첫 Keyframe이 생깁니다.
-2. **↓**를 누르고 **←**를 누르면 그 클립의 마지막 프레임입니다. 클립을 다시 고르고 Scale 숫자를 눌러 `115`를 적습니다. 끝 Keyframe이 생깁니다.
+2. **↓**를 누르고 **←**를 누르면 그 클립의 마지막 프레임입니다. 클립을 다시 고르고 Scale 숫자를 눌러 `115`를 적습니다. Fill frame을 쓴 사진처럼 처음 숫자가 100보다 크면 그 숫자에 `15`를 더한 값을 적습니다. 끝 Keyframe이 생깁니다.
 
 시계를 한 번 더 누르면 Keyframe이 모두 지워집니다. 그러면 Ctrl + Z로 되돌립니다.
 
@@ -45,8 +45,6 @@ Playhead를 맨 앞에 두고 **Ctrl + I**로 음악을 가져옵니다. Project
 
 > 사진: b6-music-c | A1에 깔린 음악(초록). 영상보다 길어서 오른쪽으로 남습니다
 
-컷 위치를 박자에 맞추려면 2장에서 본 대로 재생하며 **M**으로 Marker를 찍어 맞춥니다.
-
 ### Add Edit {#s8}
 
 음악이 영상보다 길면 끝을 자릅니다. **↓**를 눌러 마지막 영상이 끝나는 자리, 즉 Program Monitor가 처음 검게 되는 자리에 Playhead를 두고 **Ctrl + K**를 누르면 음악에 세로 금이 생깁니다. 금 오른쪽에 남은 음악을 골라 **Delete**합니다.
@@ -59,7 +57,7 @@ Playhead를 맨 앞에 두고 **Ctrl + I**로 음악을 가져옵니다. Project
 
 > 사진: b6-level-c | Effect Controls > Volume > Level
 
-끝에서 음악이 뚝 끊기지 않게 서서히 줄이려면, Playhead가 음악 끝에 있는 상태로 Timeline 빈 곳을 한 번 누르고 **Ctrl + Shift + D**를 누릅니다. 음악 끝에 작은 네모가 붙으면 됩니다.
+끝에서 음악이 뚝 끊기지 않게 서서히 줄이려면, Playhead가 음악 끝에 있는 상태로 Timeline 빈 곳을 한 번 누르고 **Ctrl + Shift + D**를 누릅니다. 음악 끝에 작은 네모가 붙으면 **Ctrl + S**로 저장합니다.
 
 ## 다 됐는지 {#s12}
 
