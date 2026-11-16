@@ -15,7 +15,7 @@
 
 2026-11-14 배포 이후 바뀐 것:
 
-- 2강 목차 순서·제목 변경, Export 구역 6장으로 이동 (2026-11-16, Claude). 본문 내용 수정은 Gemini 진행 예정이라 그 뒤에 함께 배포하는 것이 맞다.
+- 2강 목차 순서·제목 변경, Export 구역 6장으로 이동 (2026-11-16, Claude). 본문도 새 순서에 맞춰 고쳤다(2026-11-16, Gemini). 사용자 확인 뒤 배포.
 
 ## 알아 둘 것
 
@@ -26,6 +26,8 @@
 ## 최근 작업
 
 새 항목을 맨 위에 추가한다. 형식: `- 날짜 [에이전트] 한 일 / 확인한 것 / 남은 것`
+
+- 2026-11-16 [gemini] 2강 기본 영상 편집 교안(`web/content/guides/basic/*.md`) 본문·점검 목록·부록 장 번호를 새 목차 순서(1장 Cut → 2장 컷 순서와 박자 → 3장 Image·Text → 4장 Safe Margins·자막 배치 → 5장 Keyframe·Color·Audio → 6장 Premiere AI·Export)에 맞춰 정리, 박자 절은 2장에 유지하고 실제 음악 적용 시점을 5장 Audio와 연결 / `basic/*.md` 7개·`ai/*.md` 6개 전문 대조(`{#sN}`·미디어 파일 이름 보존, `STYLE.md` 문체·`checkGuide` 형식 육안 검증) / 셸 명령 미실행(`build-basic-guides.mjs`, `typecheck`, 커밋은 Claude 진행 예정), 운영 배포 전
 
 - 2026-11-16 [claude] 2강 목차 순서·제목 변경(b1 → b4 → b2 → b5 → b3 → b6), Export 구역을 6장 끝으로 이동, 본문과 3강 교안의 장 번호 언급 수정, 공개 목차 4단계와 강의 자료 목록 문구 수정 / `typecheck`, `npm test`(29개), `npm run check`, 교안 빌드 통과, 로컬 `/basic`·`/basic/b4`·`/basic/b3`·`/basic/b6`에서 새 제목과 Export 위치 확인 / 본문 내용 수정은 Gemini 이관(`docs/WORKBOARD.md`), 운영 배포 전
 
