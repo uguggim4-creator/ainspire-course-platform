@@ -4,7 +4,7 @@
 
 ## 운영 중인 것
 
-- 운영 주소 https://class5.ainspire.co.kr — 마지막 운영 배포 2026-11-14 (Claude, 배포 `ainspire-course-platform-2nm2ruzvi`, 커밋 `51873ca`까지)
+- 운영 주소 https://class5.ainspire.co.kr — 마지막 운영 배포 2026-11-16 (Claude, 배포 `ainspire-course-platform-4nl25b0mx`, 커밋 `4de475b`까지)
 - 로그인: 아임웹 회원 휴대폰 번호 → SENS 인증번호 → 세션 360일. 수강 권한은 페이지마다 다시 판단
 - 화면: 홈(`/my`), 강의실(`/my/class/...`, Vimeo), 강의 자료(`/my/library`)
   - 1강 기획편: 교재 10장(`/my/library/book/N`), AI 기획(1~4장)·AI 연출(5~10장), 사진·영상·도식 포함
@@ -13,11 +13,7 @@
 
 ## 배포 안 된 변경
 
-2026-11-14 배포 이후 바뀐 것:
-
-- 2강 교안(2026-11-16, Claude·Gemini): 장 순서는 원래대로(1 Project · Timeline · Cut → 2 Image · Text → 3 Keyframe · Color · Audio → 4 컷 순서와 박자 → 5 Safe Margins · 자막 배치 → 6 Premiere AI · Export). 4·5장 제목 변경, Export 구역을 3장에서 6장 끝으로 이동, 세 에이전트 검수에서 나온 문제 반영. Premiere 실동작 확인 필요 2건은 `docs/DECISIONS.md` D-2026-11-16 참고. 사용자 확인 뒤 배포.
-- 강의실 1강 목록을 교재 10장에 맞춤, 영상별 예시 자료 내림 (2026-11-16, Claude).
-- 강의 자료 화면 4가지 수정 (2026-11-16, Claude).
+없음 (2026-11-16 운영 배포 기준). 이후 변경은 여기에 적는다.
 
 ## 알아 둘 것
 
@@ -28,6 +24,8 @@
 ## 최근 작업
 
 새 항목을 맨 위에 추가한다. 형식: `- 날짜 [에이전트] 한 일 / 확인한 것 / 남은 것`
+
+- 2026-11-16 [claude] 운영 배포(`4nl25b0mx`: 2강 교안 수정, 강의실 1강 목록, 강의 자료 화면) / 배포 전 `npm test`(29개)·`check`·`typecheck`·`check-book`·교안 빌드 통과, Vercel 빌드 성공, class5와 vercel.app에서 `/login` 200·`/edit` 404·보호 경로 307, 공개 교안 `/basic`에 새 목차와 6장 Export 확인 / 로그인 후 화면은 사용자 확인 필요. 2강 교안의 Premiere 동작 2건(Q·W의 Sync Lock 영향, Overwrite 직후 Playhead·A1 소리)은 미확인. push는 사용자 결정 대기
 
 - 2026-11-16 [claude] 강의 자료 화면 4가지(세 에이전트 UI 검수 반영): 메뉴의 편 이름을 그 편 첫 장으로 직결(`/my/library/planning` → 교재 1장), 자료 카드의 `···` 삭제·글자 키움·모바일 1열, 모바일 읽기 화면의 가로 장 버튼을 전체 장 펼침 목록으로 교체, 읽기 화면 버튼 높이(26→36px)와 목차·보조 글자 키움, 소제목이 글자 크기 설정을 따르게 / `typecheck`, `npm test`(29개), 로컬 PC·모바일(390px) 캡처로 강의 자료·교재·교안 화면 확인, 모바일 가로 넘침 0 / 화이트 모드 화면은 확인하지 못함, 운영 배포 전
 
