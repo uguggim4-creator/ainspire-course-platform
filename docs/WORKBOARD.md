@@ -8,6 +8,7 @@
 
 | 에이전트 | 할 일 | 파일·폴더 | 가지 | 시작 |
 | --- | --- | --- | --- | --- |
+| Claude | 2강 목차 순서·제목 변경, Export 구역 6장으로 이동 | `web/lib/catalog.ts`, `web/app/basic/page.tsx`, `web/content/guides/basic/`, `web/content/guides/ai/4회·5회`(장 번호만) | main | 2026-11-16 |
 
 ## 다음에 할 일 (사용자가 정한 것만)
 
