@@ -13,7 +13,10 @@
 
 ## 배포 안 된 변경
 
-없음 (2026-11-16 운영 배포 기준). 이후 변경은 여기에 적는다.
+2026-11-16 배포(`4nl25b0mx`) 이후 바뀐 것:
+
+- 3강 교안(2026-11-16, Gemini): 장 순서 변경(1 Claude Code · Codex → 2 AI Agent · 지시 → 3 FFmpeg → 4 FilmCraft MCP → 5 CapCut → 6 Premiere MCP 사례), 실습 폴더·재료 연결, 1장의 요금표·성능표 삭제, 각 장 체크를 본문과 맞춤. 사용자 확인 필요 항목은 `docs/DECISIONS.md` D-2026-11-16 참고.
+- 2강 교안의 Premiere 동작 2건(Sync Lock, Overwrite 직후 Playhead)은 더 확인하지 않기로 함(사용자 2026-11-16).
 
 ## 알아 둘 것
 
@@ -24,6 +27,8 @@
 ## 최근 작업
 
 새 항목을 맨 위에 추가한다. 형식: `- 날짜 [에이전트] 한 일 / 확인한 것 / 남은 것`
+
+- 2026-11-16 [gemini] 3강 AI 영상 편집 세 에이전트 검수 반영: 순서를 a1→a2→a4(3장 FFmpeg)→a5(4장 FilmCraft MCP)→a6(5장 CapCut)→a3(6장 Premiere MCP 사례 읽기)로 조정하고 검수 문제 1~9(`web/content/guides/ai/*.md` 6개, `catalog.ts`, `LibraryIndex.tsx`) 수정 / 건드린 파일 전체 줄 단위 대조(`{#sN}`·미디어 파일명 4개 보존, 표 칸 수·코드 블록·장 번호 3곳 일치, `STYLE.md` 문체 육안 검증) / 셸 명령 미실행(`build-basic-guides.mjs`, `typecheck`, `npm test`, 커밋은 Claude 진행), 설치 명령·배포 위치 등 사용자 확인 필요 항목 보고, 운영 배포 전
 
 - 2026-11-16 [claude] 운영 배포(`4nl25b0mx`: 2강 교안 수정, 강의실 1강 목록, 강의 자료 화면) / 배포 전 `npm test`(29개)·`check`·`typecheck`·`check-book`·교안 빌드 통과, Vercel 빌드 성공, class5와 vercel.app에서 `/login` 200·`/edit` 404·보호 경로 307, 공개 교안 `/basic`에 새 목차와 6장 Export 확인 / 로그인 후 화면은 사용자 확인 필요. 2강 교안의 Premiere 동작 2건(Q·W의 Sync Lock 영향, Overwrite 직후 Playhead·A1 소리)은 미확인. push는 사용자 결정 대기
 

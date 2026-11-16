@@ -8,7 +8,6 @@
 
 | 에이전트 | 할 일 | 파일·폴더 | 가지 | 시작 |
 | --- | --- | --- | --- | --- |
-| Gemini | 3강 교안 검수 결과 반영(수정안 작성 후 적용). 명령 권한이 없어 등록·검사·커밋은 Claude가 대신 | `web/content/guides/ai/`, `web/lib/catalog.ts`(3강 줄), `web/components/library/LibraryIndex.tsx`(3강 줄) | main | 2026-11-16 |
 
 ## 다음에 할 일 (사용자가 정한 것만)
 

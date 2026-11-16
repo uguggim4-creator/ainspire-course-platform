@@ -1,54 +1,41 @@
 # 1장 Claude Code · Codex
 
-3강에서는 AI가 내 컴퓨터의 파일과 프로그램을 직접 다뤄 편집합니다. 그 일을 하는 도구가 Claude Code와 Codex입니다. 이번 장에서 둘을 비교해 하나를 골라 설치하고, 첫 지시까지 해 보겠습니다.
+3강에서는 AI가 내 컴퓨터의 파일과 프로그램을 직접 다뤄 편집합니다. 그 일을 하는 도구가 Claude Code와 Codex입니다. 먼저 공통 준비 도구를 깔고, 둘 중 하나를 골라 설치한 뒤 첫 지시까지 해 보겠습니다.
 
-## 요금 {#s1}
+## 준비 {#s4}
 
-먼저 비용부터 보겠습니다. 둘 다 월 20달러 플랜입니다.
+이후 명령은 글자로 프로그램을 실행하는 창인 **PowerShell**(터미널)에 넣습니다. 설치 전에 [Node.js LTS](https://nodejs.org/en/download)와 [Git for Windows](https://git-scm.com/downloads/win) 두 가지를 먼저 깔아 두겠습니다. 설치 창이 열리면 설정을 바꾸지 말고 **Next**와 **Install**만 눌러 끝까지 넘깁니다.
 
-| 항목 | Claude Code | Codex |
-|---|---|---|
-| 필요한 구독 | Claude | ChatGPT |
-| 입문 | **Pro $20** | **Plus $20** |
-| 많이 쓸 때 | Max $100 · Ultra $200 | Pro $100 · $200 · $500 |
-| 한도 | 5시간 · 주간 | 5시간 · 주간 |
-※ 2026년 11월 3일 공식 요금 페이지 기준 · 월 요금(USD)
+설치가 끝난 뒤 시작 메뉴에서 **PowerShell**을 찾아 엽니다. 창 맨 앞에 `PS C:\…`가 보여야 맞습니다. 아래 두 줄을 복사해 PowerShell 창에서 마우스 오른쪽 클릭(또는 **Ctrl + V**)으로 붙여 넣고 **Enter**를 누릅니다.
 
-요금과 한도는 자주 바뀌니 결제 전에 공식 페이지를 다시 확인하세요: [Claude 요금](https://claude.com/pricing), [Codex 요금](https://learn.chatgpt.com/docs/pricing).
+```PowerShell
+node --version
+git --version
+```
 
-## 성능 {#s2}
+버전 숫자가 나오면 성공입니다. 빨간 오류 글자가 나오면 설치 전에 열어 둔 창일 수 있으니 PowerShell을 닫고 새로 열어 다시 입력합니다. 그래도 안 나오면 컴퓨터를 다시 시작한 뒤 확인합니다.
 
-같은 20달러라도 차이는 있습니다. 공개된 비교를 보면 Claude Code는 더 잘 해내고, Codex는 같은 작업에 비용이 적게 듭니다.
+이어서 이번 강의에서 쓸 작업 폴더(`C:\빵집쇼츠`)를 미리 만들겠습니다. `mkdir`는 새 폴더를 만드는 명령이고, `cd`는 그 폴더로 이동하는 명령입니다.
 
-| 기준 | Claude Code | Codex |
-|---|---|---|
-| Terminal-Bench 4.0 (2026-10-29) | Opus 5.5 · 65.2% (1위) | GPT-6.1 Sol · 55.1% |
-| 같은 작업 1개 API 비용 | $13.11 | $1.82 |
-※ 출처: [Vals AI 순위](https://www.vals.ai/benchmarks/terminal-bench-4), [Opus 5.5 · GPT-6.1 Sol 비교](https://computingforgeeks.com/claude-opus-5-5-vs-gpt-6-1-sol/), [Codex · Claude Code 비교](https://www.morphllm.com/comparisons/codex-vs-claude-code)
+```PowerShell
+mkdir C:\빵집쇼츠
+cd C:\빵집쇼츠
+```
 
-Terminal-Bench는 터미널에서 여러 단계 작업을 끝까지 해내는지 재는 시험입니다. 이 강의에서 하는 일과 가장 비슷합니다. 구독에서는 돈 대신 한도가 줄기 때문에, 비용이 낮으면 같은 한도로 더 많이 시킵니다.
+창 맨 앞이 `PS C:\빵집쇼츠>`로 바뀌면 준비가 끝난 것입니다. 파일 탐색기의 **내 PC > 로컬 디스크 (C:) > 빵집쇼츠**와 같은 폴더입니다.
 
 ## 고르기 {#s3}
 
-이제 둘 중 하나를 고르겠습니다. 어느 쪽이든 이 강의의 모든 장을 따라 하는 데 문제없습니다.
+이제 Claude Code와 Codex 중 하나를 고르겠습니다. 둘 다 월 20달러 유료 플랜(Claude **Pro $20**, ChatGPT **Plus $20**)부터 쓸 수 있으며, 어느 쪽을 골라도 이 강의의 모든 장을 따라 합니다.
 
 | 상황 | 추천 |
 |---|---|
 | 처음, 하나만 | 둘 중 하나 $20 플랜으로 한 달 |
 | 이미 ChatGPT Plus 구독 중 | Codex (추가 결제 없음) |
 | 긴 작업, 여러 단계 수정 | Claude Code |
-| 파일 100개 변환 같은 반복 | Codex |
+| 파일 여러 개 변환 같은 반복 | Codex |
 
-## 준비 {#s4}
-
-설치 전에 두 가지를 먼저 깔아 두겠습니다. [Node.js LTS](https://nodejs.org/en/download)와 [Git for Windows](https://git-scm.com/downloads/win)입니다. 이후 명령은 모두 PowerShell에 넣습니다. 시작 메뉴에서 "PowerShell"을 찾아 열면 됩니다. 창 맨 앞에 `PS C:\…`가 보여야 맞습니다.
-
-두 명령을 넣어 버전 번호가 나오면 준비가 끝난 겁니다.
-
-```PowerShell
-node --version
-git --version
-```
+긴 작업을 여러 단계로 고쳐 나갈 때는 Claude Code가 강하고, 같은 사용 한도로 반복 작업을 많이 시킬 때는 Codex가 유리합니다. 요금과 한도는 자주 바뀌니 결제 전에 [Claude 요금](https://claude.com/pricing), [Codex 요금](https://learn.chatgpt.com/docs/pricing) 공식 페이지를 확인하세요.
 
 ## Claude Code 설치 {#s5}
 
@@ -58,11 +45,11 @@ Claude Code를 골랐다면 이 절을, Codex를 골랐다면 다음 절을 따�
 irm https://claude.ai/install.ps1 | iex
 ```
 
-진행 표시 없이 끝납니다. **새 PowerShell 창**을 열어 버전을 확인하고, 작업 폴더로 이동해 실행합니다. 브라우저가 열리면 로그인합니다.
+진행 표시 없이 끝납니다. 기존 창을 닫고 **새 PowerShell 창**을 열어 버전을 확인한 뒤, 작업 폴더로 이동해 실행합니다. 브라우저가 열리면 로그인합니다.
 
 ```PowerShell
 claude --version
-cd D:\빵집쇼츠
+cd C:\빵집쇼츠
 claude
 ```
 
@@ -76,19 +63,19 @@ claude
 powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"
 ```
 
-새 PowerShell 창에서 버전을 확인하고 작업 폴더에서 실행합니다. **Sign in with ChatGPT**로 로그인해서 입력창이 뜨면 성공입니다.
+기존 창을 닫고 **새 PowerShell 창**을 열어 버전을 확인한 뒤 작업 폴더에서 실행합니다. **Sign in with ChatGPT**로 로그인해서 입력창이 뜨면 성공입니다.
 
 ```PowerShell
 codex --version
-cd D:\빵집쇼츠
+cd C:\빵집쇼츠
 codex
 ```
 
-공식 안내는 [Codex GitHub](https://github.com/openai/codex)에 있습니다.
+`codex`를 찾을 수 없다고 나오면 창을 닫고 새 창에서 다시 해 보고, 그래도 안 되면 [Codex GitHub](https://github.com/openai/codex) 안내를 확인합니다.
 
 ## 첫 지시 {#s7}
 
-설치가 됐으면 바로 일을 시켜 보겠습니다. 입력창에 파일 목록과 버전을 확인하는 지시를 적습니다.
+설치가 됐으면 바로 일을 시켜 보겠습니다. AI 입력창에 파일 목록과 버전을 확인하는 지시를 적습니다.
 
 ```지시문
 이 폴더에 있는 파일 목록을 표로 보여 줘.
@@ -96,21 +83,13 @@ codex
 없는 건 설치 방법만 알려 주고, 설치는 내가 하라고 할 때 해.
 ```
 
-파일 표와 버전 목록이 나오면 준비가 끝납니다. AI가 명령을 실행하기 전에 허락을 물으면 내용을 읽고 허용합니다. 처음에는 "허락 없이 모두 실행" 모드를 켜지 마세요. AI가 어떤 명령을 쓰는지 보면서 익히는 게 좋습니다.
+폴더 확인 결과와 버전 목록이 나오면 성공입니다. AI가 명령을 실행하기 전에 허락을 물으면 내용을 읽고 허용합니다. 처음에는 "허락 없이 모두 실행" 모드를 켜지 마세요. AI가 어떤 명령을 쓰는지 보면서 익히는 편이 안전합니다.
 
-## MCP 등록 {#s8}
-
-MCP는 AI가 Premiere나 FilmCraft 같은 프로그램을 다루게 연결하는 방식입니다. 3장와 5장에서 쓰는데, 등록은 AI에게 맡기면 돼요.
-
-```지시문
-FilmCraft MCP를 등록해 줘.
-실행 파일은 C:\Program Files\FilmCraft\filmcraft-cli.exe, 인자는 mcp.
-```
-
-등록한 뒤에는 AI를 다시 시작해야 도구가 보입니다.
+작업을 마치고 AI를 끝낼 때는 입력창에 `/exit`를 넣고 Enter를 누르거나 **Ctrl + C**를 두 번 누릅니다. 다음에 다시 시작할 때는 PowerShell을 열고 `cd C:\빵집쇼츠`로 이동한 뒤 `claude` 또는 `codex`를 입력합니다.
 
 ## 체크 {#s9}
 
+- [ ] node --version과 git --version 숫자가 나온다
 - [ ] claude --version 또는 codex --version이 나온다
-- [ ] 작업 폴더에서 로그인까지 마쳤다
-- [ ] 첫 지시로 파일 목록과 버전을 받았다
+- [ ] C:\빵집쇼츠 폴더에서 로그인하고 첫 지시 결과를 받았다
+- [ ] /exit 또는 Ctrl + C로 AI를 끝내고 다시 켤 수 있다

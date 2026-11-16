@@ -16,7 +16,7 @@ import styles from '@/components/dashboard/dashboard.module.css';
 /** Card text for the parts read as 회 guides (2강, 3강). */
 const GUIDE_CARDS: Record<string, Pick<LibraryPart, 'tone' | 'points'>> = {
   'gen5-basic': { tone: 'teal', points: ['컷 · 화면 → 움직임 · 색 · 소리', '다듬기 → AI · Export'] },
-  'gen5-part3': { tone: 'amber', points: ['Claude Code · Codex 설치', 'Premiere MCP · FFmpeg · ArtCraft · CapCut'] },
+  'gen5-part3': { tone: 'amber', points: ['Claude Code · Codex · 지시문', 'FFmpeg · FilmCraft · CapCut · Premiere MCP'] },
 };
 
 /** `only`: a part id, for /my/library/<slug> (the 강의 자료 sub menu). */
