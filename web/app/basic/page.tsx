@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: '기본 영상 편집', robots: { ind
 const STAGES = [
   { name: '1단계 · 컷 · 화면', goal: '영상 자르기 · 사진과 글자 넣기', ids: ['b1', 'b2'] },
   { name: '2단계 · 움직임 · 색 · 소리', goal: 'Scale Keyframe · 색 온도 · 음악 깔기', ids: ['b3'] },
-  { name: '3단계 · 다듬기', goal: '컷 순서와 박자 · Safe Margins와 글꼴', ids: ['b4', 'b5'] },
+  { name: '3단계 · 다듬기', goal: '컷 구성과 타이밍 · Safe Margins와 글꼴', ids: ['b4', 'b5'] },
   { name: '4단계 · AI · Export', goal: '자동 자막 · 목소리 보정 · mp4 내보내기', ids: ['b6'] },
   { name: '부록', goal: '단축키 · 메뉴 경로 · 용어', ids: ['bc'] },
 ];

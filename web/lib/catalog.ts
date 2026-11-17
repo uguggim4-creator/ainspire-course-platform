@@ -44,7 +44,7 @@ export const course: Course = {
     // 2026-11-16 검수 반영: 1~3장에서 한 편을 먼저 완성하고 4~5장에서 컷·화면을 다듬은 뒤 6장 끝에서 Export.
     { id: 'b2', title: '2장 Image · Text', question: 'Insert · Fill frame · Duration · Type Tool · Properties' },
     { id: 'b3', title: '3장 Keyframe · Color · Audio', question: 'Scale Keyframe · Temperature · Add Edit · Level' },
-    { id: 'b4', title: '4장 컷 순서와 박자', question: 'Hook · 컷 길이 · 박자 · 순서 · 빼기' },
+    { id: 'b4', title: '4장 컷 구성과 타이밍', question: '빼기 · Hook · 순서 · 컷 길이 · 소리 타이밍 · 박자' },
     { id: 'b5', title: '5장 Safe Margins · 자막 배치', question: 'Safe Margins · 위치 · 크기 · Stroke · 무료 글꼴' },
     { id: 'b6', title: '6장 Premiere AI · Export', question: 'Transcribe · Captions · Enhance Speech · Remix · Auto Reframe · Export' },
     { id: 'bc', title: '부록 단축키 · 용어', question: '키 · 메뉴 경로 · 용어 · 키가 안 먹을 때' },
