@@ -8,6 +8,8 @@
 
 | 에이전트 | 할 일 | 파일·폴더 | 가지 | 시작 |
 | --- | --- | --- | --- | --- |
+| Gemini | 2강 교안 예시를 AI 드라마(3번 건조기)로 교체, 본문 수정 | `web/content/guides/basic/` | main | 2026-11-17 |
+| Claude | 2강 예시 교체 검토·목록 제목·기록 | `web/lib/catalog.ts`, `web/app/basic/page.tsx`, `docs/` | main | 2026-11-17 |
 
 ## 다음에 할 일 (사용자가 정한 것만)
 
