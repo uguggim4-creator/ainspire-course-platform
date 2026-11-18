@@ -139,6 +139,7 @@ function Section({ section, media, terms, hidden, extras }: { section: BookSecti
   const sectionTerms = (section.terms ?? []).map((id) => terms.get(id)).filter((term): term is BookTerm => Boolean(term));
   return (
     <section className={styles.section} data-sec aria-labelledby={section.id}>
+      {section.layer && <span className={styles.eyebrow}>{section.layer === 'ai' ? 'AI 기획론' : '기획론'}</span>}
       <h2 id={section.id}><Styled text={section.title} /></h2>
       <p className={styles.sectionLead}><Styled text={section.lead} /></p>
       {section.paragraphs.map((text, index) => <p key={index}><Styled text={text} /></p>)}

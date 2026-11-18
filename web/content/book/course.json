@@ -6,11 +6,15 @@
   "parts": [
     {
       "id": "ai-planning",
-      "title": "AI 기획"
+      "title": "기획"
     },
     {
       "id": "ai-directing",
-      "title": "AI 연출"
+      "title": "연출"
+    },
+    {
+      "id": "ai-finish",
+      "title": "완성"
     }
   ],
   "chapters": [
@@ -63,6 +67,31 @@
       "id": "chapter-10",
       "file": "chapter-10.json",
       "href": "chapter-10.html"
+    },
+    {
+      "id": "chapter-11",
+      "file": "chapter-11.json",
+      "href": "chapter-11.html"
+    },
+    {
+      "id": "chapter-12",
+      "file": "chapter-12.json",
+      "href": "chapter-12.html"
+    },
+    {
+      "id": "chapter-13",
+      "file": "chapter-13.json",
+      "href": "chapter-13.html"
+    },
+    {
+      "id": "chapter-14",
+      "file": "chapter-14.json",
+      "href": "chapter-14.html"
+    },
+    {
+      "id": "chapter-15",
+      "file": "chapter-15.json",
+      "href": "chapter-15.html"
     }
   ],
   "assetVersion": "13"

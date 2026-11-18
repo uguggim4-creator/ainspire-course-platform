@@ -9,6 +9,8 @@ import { cache } from 'react';
  */
 export type BookSection = {
   id: string; title: string; lead: string; paragraphs: string[]; key?: string;
+  /** Which half of the chapter the section belongs to: general planning theory or its AI counterpart (2026-11-18). */
+  layer?: 'theory' | 'ai';
   example?: { title: string; text: string; source?: string };
   rows?: string[][];
   details?: { title: string; paragraphs: string[] };
