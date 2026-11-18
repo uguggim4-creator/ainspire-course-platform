@@ -8,7 +8,6 @@
 
 | 에이전트 | 할 일 | 파일·폴더 | 가지 | 시작 |
 | --- | --- | --- | --- | --- |
-| Claude | 1강 15장 3차 검수 공통 지적 수정 (Gemini 집필) | `web/content/book/chapter-01~15.json`, `docs/reference/book15-design.md` | main | 2026-11-18 |
 
 ## 다음에 할 일 (사용자가 정한 것만)
 
