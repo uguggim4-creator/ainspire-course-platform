@@ -82,8 +82,17 @@ export function Deck({ children }: { children: ReactNode }) {
     window.addEventListener('resize', onResize);
     window.addEventListener('hashchange', onHash);
     // Images load after the first fit and can make a slide taller.
-    const onLoad = (event: Event) => { if ((event.target as HTMLElement).tagName === 'IMG') onResize(); };
+    const onLoad = (event: Event) => {
+      const img = event.target as HTMLImageElement;
+      if (img.tagName !== 'IMG') return;
+      // 모델 비교 그림이 세로(3:4, 9:16)면 한 줄에 네 장을 놓는다(2026-12-02, 2×2는 너무 작았다).
+      const grid = img.closest<HTMLElement>('[data-slides-grid]');
+      if (grid && img.naturalHeight > img.naturalWidth * 1.1) grid.dataset.portrait = 'true';
+      onResize();
+    };
     root.current?.addEventListener('load', onLoad, true);
+    // 캐시로 먼저 불러온 그림은 load가 이미 지나갔으니 한 번 살핀다.
+    root.current?.querySelectorAll<HTMLImageElement>('[data-slides-grid] img').forEach((img) => { if (img.complete && img.naturalWidth) onLoad({ target: img } as unknown as Event); });
     const node = root.current;
     return () => {
       window.removeEventListener('keydown', onKey);

@@ -76,7 +76,7 @@ function GuideBlock({ block, storageKey, files }: { block: Block; storageKey: st
     case 'slides':
       return (
         <figure className={styles.figure}>
-          <div className={styles.slides}>
+          <div className={styles.slides} data-slides-grid>
             {block.items.map((item) => (
               <div key={item.src}>
                 <ZoomImage src={`${files}/${item.src}`} alt={item.label} />

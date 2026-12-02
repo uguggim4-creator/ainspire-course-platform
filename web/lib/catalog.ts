@@ -62,6 +62,7 @@ export const course: Course = {
     { id: 'g1', title: '1장 플랫폼별 금액', question: 'Higgsfield · Dreamina · Credit · 원화' },
     { id: 'g2', title: '2장 구도 Prompt', question: '원근 · 여백 · 크기 대비 · 반복 · 레이어' },
     { id: 'g3', title: '3장 캐릭터 시트 · 장면 재현', question: '캐릭터 시트 · Reference · 장면 재현' },
+    { id: 'g4', title: '4장 제품샷 · 상세페이지', question: '제품샷 · 라이프스타일 · 상세페이지 · 한글 글자' },
   ],
 };
 
@@ -86,7 +87,7 @@ export const parts: Part[] = [
   // 3강도 같은 5기 그룹으로 연다(2강과 같은 결정). /basic처럼 공개하지는 않는다.
   { id: 'gen5-part3', name: '3강 AI 영상 편집', slug: 'ai', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['a1', 'a2', 'a4', 'a5', 'a6', 'a3'] },
   // 4강도 같은 5기 그룹으로 연다(2·3강과 같은 결정).
-  { id: 'gen5-part4', name: '4강 AI 생성 기본', slug: 'gen', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['g1', 'g2', 'g3'] },
+  { id: 'gen5-part4', name: '4강 AI 생성 기본', slug: 'gen', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['g1', 'g2', 'g3', 'g4'] },
   ...[5, 6, 7, 8, 9].map((n) => ({ id: `gen5-part${n}`, name: `${n}강`, imwebGroups: [], lessonIds: [] })),
   { id: 'gen5-secret', name: '시크릿강의', imwebGroups: [], lessonIds: [] },
 ];

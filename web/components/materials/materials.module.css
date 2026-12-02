@@ -902,3 +902,7 @@
 /* 슬라이드 안 실습 적는 칸: 사이트 어두운 테마 색이 들어와 검게 보였다. 흰 바탕으로. */
 .slide .noteBox { background: #fff; color: #1a1530; border-color: #d9d1ec; }
 .slide .noteBox::placeholder { color: #a39cb8; }
+
+/* 세로 사진 비교: 한 줄에 네 장(Deck.tsx가 data-portrait를 붙인다). */
+.slide .slides[data-portrait] { grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(100%, 150cqh); }
+@media (max-width: 899px) { .slides[data-portrait] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
