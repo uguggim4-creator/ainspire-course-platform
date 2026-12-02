@@ -22,6 +22,8 @@ export type Course = {
   lessons: Lesson[];
 };
 
+export const DIRECTING_PART_ID = 'gen5-directing';
+
 export const course: Course = {
   courseId: 'gen5-planning',
   slug: 'gen5-planning',
@@ -77,6 +79,8 @@ export type Part = { id: string; name: string; imwebGroups: string[]; lessonIds:
 export const parts: Part[] = [
   // 아임웹 그룹 "5기 강의 수강생" (2026-10-29 생성).
   { id: course.courseId, name: '1강 기획편', slug: 'planning', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'] },
+  // 연출편: 1강 교재의 샷·렌즈~콘티(옛 7~14장)를 떼어 낸 따로운 강의(사용자 지시 2026-12-02). 번호는 아직 정하지 않음.
+  { id: DIRECTING_PART_ID, name: '연출편', slug: 'directing', imwebGroups: ['g20261029d88221d84b922'], lessonIds: [] },
   // 당분간 기획편과 같은 그룹으로 연다(사용자 결정 2026-10-30 "일단 다 열어봐"). 전용 그룹이 생기면 바꾼다.
   { id: 'gen5-basic', name: '2강 기본 영상 편집', slug: 'basic', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'bc'] },
   // 3강도 같은 5기 그룹으로 연다(2강과 같은 결정). /basic처럼 공개하지는 않는다.

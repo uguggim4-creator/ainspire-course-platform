@@ -1,5 +1,5 @@
 import type { DocNavGroup, OutlineItem } from '@/components/materials/ReadingLayout';
-import { bookChapterPath } from './book';
+import { bookChapterPath, type BookKey } from './book';
 import { course, lessonLabel, lessonName, materialPath, parts, type Lesson } from './catalog';
 import type { Guide } from './guide';
 import { getLessonContent } from './lesson-content';
@@ -61,8 +61,8 @@ export function buildLessonDocGroups(
  * (both /my/library/book/[chapter] and /my/library/l1..sp),
  * clearly separated into "AI 기획" (01–04) and "AI 연출" (05–10).
  */
-export async function loadPlanningDocGroups(active: { chapter?: number; lessonId?: string }): Promise<DocNavGroup[]> {
-  const contents = await textbookContents();
+export async function loadPlanningDocGroups(active: { chapter?: number; lessonId?: string }, key: BookKey = 'plan'): Promise<DocNavGroup[]> {
+  const contents = await textbookContents(key);
   const chapters = contents?.chapters ?? [];
   const planningIds = new Set(parts.find((part) => part.id === course.courseId)?.lessonIds ?? []);
   const lessonMaterials = course.lessons.filter(
@@ -83,7 +83,7 @@ export async function loadPlanningDocGroups(active: { chapter?: number; lessonId
       badge: String(item.number).padStart(2, '0'),
       chipLabel: `${item.number}장`,
       title: cleanTocTitle(item.title),
-      href: bookChapterPath(item.number),
+      href: bookChapterPath(item.number, undefined, key),
       current: active.chapter === item.number,
     });
   }
@@ -91,7 +91,7 @@ export async function loadPlanningDocGroups(active: { chapter?: number; lessonId
     group.range = computeNumericRange(group.items.map((item) => item.badge));
   }
 
-  if (lessonMaterials.length > 0) {
+  if (key === 'plan' && lessonMaterials.length > 0) {
     groups.push({
       label: '영상별 자료',
       foldWhenInactive: true,

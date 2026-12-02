@@ -36,19 +36,26 @@ export type BookExtra = {
 };
 export type BookExtras = { hide: Record<string, string>; add: BookExtra[]; results: Record<string, string> };
 
-export const BOOK_PATH = '/my/library/book';
+/**
+ * Two books since 2026-12-02: 1강 기획편 (content/book) and 연출편 (content/book-directing).
+ * Every loader takes the book key; 'plan' is the default so older callers keep working.
+ */
+export type BookKey = 'plan' | 'direct';
+export const BOOK_PATHS: Record<BookKey, string> = { plan: '/my/library/book', direct: '/my/library/directing' };
+export const BOOK_PATH = BOOK_PATHS.plan;
 export const BOOK_IMAGES_PATH = '/my/book-images';
-export const bookChapterPath = (number: number, anchor?: string) => `${BOOK_PATH}/${number}${anchor ? `#${anchor}` : ''}`;
+export const bookChapterPath = (number: number, anchor?: string, key: BookKey = 'plan') => `${BOOK_PATHS[key]}/${number}${anchor ? `#${anchor}` : ''}`;
 
-async function load<T>(name: string): Promise<T | null> {
+async function load<T>(key: BookKey, name: string): Promise<T | null> {
   try {
-    return (await import(`../content/book/${name}`)).default as T;
+    // Two literal paths so the bundler includes both folders.
+    return (key === 'direct' ? await import(`../content/book-directing/${name}`) : await import(`../content/book/${name}`)).default as T;
   } catch {
     return null;
   }
 }
 
-export const loadBook = cache(() => load<Book>('course.json'));
-export const loadMedia = cache(async () => (await load<{ items: Record<string, BookMedia> }>('media.json'))?.items ?? {});
-export const loadChapter = cache((number: number) => load<BookChapter>(`chapter-${String(number).padStart(2, '0')}.json`));
-export const loadExtras = cache(async () => (await load<BookExtras>('site-extras.json')) ?? { hide: {}, add: [], results: {} });
+export const loadBook = cache((key: BookKey = 'plan') => load<Book>(key, 'course.json'));
+export const loadMedia = cache(async (key: BookKey = 'plan') => (await load<{ items: Record<string, BookMedia> }>(key, 'media.json'))?.items ?? {});
+export const loadChapter = cache((number: number, key: BookKey = 'plan') => load<BookChapter>(key, `chapter-${String(number).padStart(2, '0')}.json`));
+export const loadExtras = cache(async (key: BookKey = 'plan') => (await load<BookExtras>(key, 'site-extras.json')) ?? { hide: {}, add: [], results: {} });

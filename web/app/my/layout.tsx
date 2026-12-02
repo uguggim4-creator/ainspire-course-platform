@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { AppFrame, type MenuItem } from '@/components/frame/AppFrame';
 import { partStatuses } from '@/lib/access';
-import { CLASSROOM_PATH, course, LIBRARY_PATH, libraryPartPath, SITE_LINKS } from '@/lib/catalog';
+import { CLASSROOM_PATH, course, DIRECTING_PART_ID, LIBRARY_PATH, libraryPartPath, SITE_LINKS } from '@/lib/catalog';
 import { getLessonContent } from '@/lib/lesson-content';
 import { maskEmail } from '@/lib/mask';
 import { getSession } from '@/lib/session';
@@ -14,7 +14,7 @@ export default async function MyLayout({ children }: { children: React.ReactNode
 
   // 강의 자료 opens into its parts (기획편 교재, 영상 기본편 교안); picking one filters the cards.
   const librarySub = statuses.filter((status) => status.open)
-    .filter(({ part }) => part.id === course.courseId || part.lessonIds.some((id) => getLessonContent(course.courseId, id)?.guide))
+    .filter(({ part }) => part.id === course.courseId || part.id === DIRECTING_PART_ID || part.lessonIds.some((id) => getLessonContent(course.courseId, id)?.guide))
     .flatMap(({ part }) => (part.slug ? [{ id: part.id, label: part.name, href: libraryPartPath(part.slug) }] : []));
 
   const menu: MenuItem[] = [

@@ -2,19 +2,15 @@
   "schemaVersion": 1,
   "brand": "AInspire",
   "title": "5기 영상 기획",
-  "subtitle": "AI와 기획하고 연출하는 법",
+  "subtitle": "시나리오와 광고 기획",
   "parts": [
     {
-      "id": "ai-planning",
-      "title": "기획"
+      "id": "film-drama",
+      "title": "영화·드라마 기획"
     },
     {
-      "id": "ai-directing",
-      "title": "연출"
-    },
-    {
-      "id": "ai-finish",
-      "title": "완성"
+      "id": "ad",
+      "title": "광고 기획"
     }
   ],
   "chapters": [
@@ -72,26 +68,6 @@
       "id": "chapter-11",
       "file": "chapter-11.json",
       "href": "chapter-11.html"
-    },
-    {
-      "id": "chapter-12",
-      "file": "chapter-12.json",
-      "href": "chapter-12.html"
-    },
-    {
-      "id": "chapter-13",
-      "file": "chapter-13.json",
-      "href": "chapter-13.html"
-    },
-    {
-      "id": "chapter-14",
-      "file": "chapter-14.json",
-      "href": "chapter-14.html"
-    },
-    {
-      "id": "chapter-15",
-      "file": "chapter-15.json",
-      "href": "chapter-15.html"
     }
   ],
   "assetVersion": "13"

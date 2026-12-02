@@ -7,7 +7,7 @@ import { Checks } from '@/components/materials/Checks';
 import { GuideView } from '@/components/materials/Guide';
 import { ReadingLayout, type OutlineItem } from '@/components/materials/ReadingLayout';
 import { partStatuses } from '@/lib/access';
-import { course, lessonLabel, lessonName, LIBRARY_PATH, materialPath, partBySlug } from '@/lib/catalog';
+import { course, DIRECTING_PART_ID, lessonLabel, lessonName, LIBRARY_PATH, materialPath, partBySlug } from '@/lib/catalog';
 import { getLessonContent, isPractice, type Material } from '@/lib/lesson-content';
 import { buildGuideOutline, buildLessonDocGroups, loadPlanningDocGroups } from '@/lib/reading-toc';
 import { getSession } from '@/lib/session';
@@ -32,7 +32,7 @@ export default async function MaterialPage({ params }: Props) {
   if (partOnly) {
     // Open part: straight to its first page (menu → reading in one press, 2026-11-16). Locked part: its card.
     const open = (await partStatuses(session.userId)).find(({ part }) => part.id === partOnly.id)?.open;
-    const first = partOnly.id === course.courseId ? bookChapterPath(1) : partOnly.lessonIds[0] && materialPath(partOnly.lessonIds[0]);
+    const first = partOnly.id === course.courseId ? bookChapterPath(1) : partOnly.id === DIRECTING_PART_ID ? bookChapterPath(1, undefined, 'direct') : partOnly.lessonIds[0] && materialPath(partOnly.lessonIds[0]);
     if (open && first) redirect(first);
     return <LibraryIndex only={partOnly.id} />;
   }

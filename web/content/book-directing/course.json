@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "brand": "AInspire",
+  "title": "5기 영상 연출",
+  "subtitle": "샷부터 콘티까지",
+  "parts": [
+    {
+      "id": "ai-directing",
+      "title": "연출"
+    },
+    {
+      "id": "ai-finish",
+      "title": "콘티"
+    }
+  ],
+  "chapters": [
+    {
+      "id": "chapter-01",
+      "file": "chapter-01.json",
+      "href": "index.html"
+    },
+    {
+      "id": "chapter-02",
+      "file": "chapter-02.json",
+      "href": "chapter-02.html"
+    },
+    {
+      "id": "chapter-03",
+      "file": "chapter-03.json",
+      "href": "chapter-03.html"
+    },
+    {
+      "id": "chapter-04",
+      "file": "chapter-04.json",
+      "href": "chapter-04.html"
+    },
+    {
+      "id": "chapter-05",
+      "file": "chapter-05.json",
+      "href": "chapter-05.html"
+    },
+    {
+      "id": "chapter-06",
+      "file": "chapter-06.json",
+      "href": "chapter-06.html"
+    },
+    {
+      "id": "chapter-07",
+      "file": "chapter-07.json",
+      "href": "chapter-07.html"
+    },
+    {
+      "id": "chapter-08",
+      "file": "chapter-08.json",
+      "href": "chapter-08.html"
+    }
+  ],
+  "assetVersion": "13"
+}

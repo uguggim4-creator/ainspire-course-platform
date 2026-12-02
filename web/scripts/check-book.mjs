@@ -2,19 +2,27 @@
  * Checks content/book/chapter-NN.json against its last committed version: the
  * ids that notes, links and pictures hang on must survive an edit. Prints the
  * text size before and after. node scripts/check-book.mjs [NN ...]
+ * BOOK_DIR=content/book-directing for 연출편 (2026-12-02: two books). A chapter
+ * that has no committed version yet is checked on its own.
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
-const course = JSON.parse(readFileSync('content/book/course.json', 'utf8'));
+const dir = process.env.BOOK_DIR ?? 'content/book';
+const course = JSON.parse(readFileSync(`${dir}/course.json`, 'utf8'));
 const numbers = process.argv.slice(2).length ? process.argv.slice(2) : Array.from({ length: course.chapters.length }, (_, at) => String(at + 1));
 const textOf = (value) => (typeof value === 'string' ? value.length : Array.isArray(value) ? value.reduce((sum, item) => sum + textOf(item), 0) : value && typeof value === 'object' ? Object.values(value).reduce((sum, item) => sum + textOf(item), 0) : 0);
 const body = (chapter) => textOf([chapter.intro, chapter.outcome, chapter.bridge, chapter.sections.map(({ title, lead, paragraphs, key, example, rows, details }) => ({ title, lead, paragraphs, key, example: example && { title: example.title, text: example.text }, rows, details })), chapter.exercise?.intro]);
 let failed = false;
 for (const raw of numbers) {
   const name = `chapter-${raw.padStart(2, '0')}.json`;
-  const now = JSON.parse(readFileSync(`content/book/${name}`, 'utf8'));
-  const base = JSON.parse(execFileSync('git', ['show', `${process.env.BOOK_BASE ?? 'HEAD'}:web/content/book/${name}`], { encoding: 'utf8', maxBuffer: 1e8 }));
+  const now = JSON.parse(readFileSync(`${dir}/${name}`, 'utf8'));
+  let base;
+  try {
+    base = JSON.parse(execFileSync('git', ['show', `${process.env.BOOK_BASE ?? 'HEAD'}:web/${dir}/${name}`], { encoding: 'utf8', maxBuffer: 1e8, stdio: ['ignore', 'pipe', 'ignore'] }));
+  } catch {
+    base = now; // new file: nothing to compare yet
+  }
   const errors = [];
   const ids = new Set(now.sections.map((section) => section.id));
   if (ids.size !== now.sections.length) errors.push('절 id 중복');

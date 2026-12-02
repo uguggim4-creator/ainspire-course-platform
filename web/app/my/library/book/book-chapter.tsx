@@ -1,0 +1,239 @@
+/** One textbook chapter as slides, for both books (1강 기획편 /my/library/book, 연출편 /my/library/directing). */
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound, redirect } from 'next/navigation';
+import type { ReactNode } from 'react';
+import { Checks } from '@/components/materials/Checks';
+import { Deck, Slide } from '@/components/materials/Deck';
+import { Diagram } from '@/components/materials/Diagrams';
+import { ReadingLayout, type OutlineItem } from '@/components/materials/ReadingLayout';
+import { CopyNotes, Note, TermChips } from '@/components/materials/ReadingTools';
+import { Styled } from '@/components/materials/Styled';
+import { ZoomImage } from '@/components/materials/ZoomImage';
+import { partStatuses } from '@/lib/access';
+import { BOOK_IMAGES_PATH, bookChapterPath, loadBook, loadChapter, loadExtras, loadMedia, type BookExtra, type BookKey, type BookMedia, type BookSection, type BookTerm } from '@/lib/book';
+import { course, DIRECTING_PART_ID, LIBRARY_PATH } from '@/lib/catalog';
+import { loadPlanningDocGroups } from '@/lib/reading-toc';
+import { getSession } from '@/lib/session';
+import { lines, packSlides, type Piece } from '@/lib/slides';
+import { stripStyle } from '@/lib/text-style';
+import { TEXTBOOK_PATH, textbookContents } from '@/lib/textbook';
+import styles from '@/components/materials/materials.module.css';
+
+const chapterNumber = (value: string) => (/^\d{1,2}$/.test(value) ? Number(value) : NaN);
+
+/** Which catalog part opens each book, and its name on the page (2026-12-02: 연출편 is its own part). */
+const BOOK_PART: Record<BookKey, { partId: string; name: string }> = {
+  plan: { partId: course.courseId, name: '1강 기획편' },
+  direct: { partId: DIRECTING_PART_ID, name: '연출편' },
+};
+
+export async function bookChapterMetadata(raw: string, key: BookKey): Promise<Metadata> {
+  const number = chapterNumber(raw);
+  const chapter = Number.isNaN(number) ? null : await loadChapter(number, key);
+  return { title: chapter ? `${number}장 ${stripStyle(chapter.title)} · ${BOOK_PART[key].name}` : '교재' };
+}
+
+export async function renderBookChapter(raw: string, key: BookKey) {
+  const number = chapterNumber(raw);
+  if (Number.isNaN(number)) notFound();
+  const session = await getSession();
+  if (!session) redirect('/login');
+  const open = (await partStatuses(session.userId)).some((status) => status.open && status.part.id === BOOK_PART[key].partId);
+  if (!open) redirect(LIBRARY_PATH);
+
+  const [chapter, book, contents, media, extras, docGroups] = await Promise.all([
+    loadChapter(number, key),
+    loadBook(key),
+    textbookContents(key),
+    loadMedia(key),
+    loadExtras(key),
+    loadPlanningDocGroups({ chapter: number }, key),
+  ]);
+  if (!chapter) notFound();
+
+  const chapters = contents?.chapters ?? [];
+  const part = book?.parts.find((item) => item.id === chapter.partId)?.title;
+  const prev = chapters.find((item) => item.number === number - 1);
+  const next = chapters.find((item) => item.number === number + 1);
+  const terms = new Map((chapter.glossary ?? []).map((term) => [term.id, term]));
+
+  const outline: OutlineItem[] = [
+    ...chapter.sections.map((section, idx) => ({
+      id: section.id,
+      badge: String(idx + 1).padStart(2, '0'),
+      label: stripStyle(section.title),
+    })),
+    ...(chapter.exercise ? [{ id: 'exercise', badge: '실습', label: stripStyle(chapter.exercise.title) }] : []),
+    ...((chapter.glossary?.length ?? 0) > 0 ? [{ id: 'glossary', badge: '용어', label: '핵심 용어' }] : []),
+  ];
+
+  return (
+    <ReadingLayout
+      back={{ href: LIBRARY_PATH, label: '← 강의 자료' }}
+      partTitle={BOOK_PART[key].name}
+      groups={docGroups}
+      outline={outline}
+      resumeLabel={`${number}장`}
+      slides
+    >
+      <Deck>
+        <Slide center label={`${BOOK_PART[key].name}${part ? ` · ${part}` : ''} · ${String(number).padStart(2, '0')}장`} title={<Styled text={chapter.title} />} titleId="chapter">
+          <div data-edit="head">
+            <p className={styles.slideLead}><Styled text={chapter.intro} /></p>
+            {chapter.outcome && <p className={styles.outcome}><b>핵심 포인트</b><Styled text={chapter.outcome} /></p>}
+          </div>
+        </Slide>
+
+        {chapter.sections.flatMap((section, index) =>
+          sectionSlides({
+            section,
+            index,
+            media,
+            terms,
+            hidden: extras.hide,
+            extras: extras.add.filter((extra) => extra.chapter === number && extra.section === section.id),
+          }),
+        )}
+
+        {chapter.exercise && (
+          <Slide label="실습" title={<Styled text={chapter.exercise.title} />} titleId="exercise">
+            <p><Styled text={chapter.exercise.intro} /></p>
+            <p className={styles.note}>적은 내용은 이 기기에만 저장</p>
+            <ol className={styles.fields}>
+              {chapter.exercise.fields.map((field) => (
+                <li key={field.id ?? field.label}>
+                  <b>{field.label}</b>
+                  {field.help && <span>{field.help}</span>}
+                  {field.example && <em>예: {field.example}</em>}
+                  <Note storageKey={`gen5:note:${chapter.id}:${field.id ?? field.label}`} label={`${field.label} 적기`} />
+                </li>
+              ))}
+            </ol>
+            <CopyNotes />
+            <h3 className={styles.h3}>확인할 것</h3>
+            <Checks storageKey={`gen5:book:${chapter.id}`} items={chapter.exercise.checklist.map((item) => (typeof item === 'string' ? item : item.text))} />
+          </Slide>
+        )}
+
+        {((chapter.glossary?.length ?? 0) > 0 || chapter.bridge) && (
+          <Slide label="정리" title="핵심 용어" titleId="glossary">
+            {(chapter.glossary?.length ?? 0) > 0 && (
+              <dl className={styles.glossary}>
+                {chapter.glossary!.map((term) => (
+                  <div key={term.id} id={`term-${term.id}`}><dt>{term.term}</dt><dd>{term.definition}{term.caution && <small>주의: {term.caution}</small>}</dd></div>
+                ))}
+              </dl>
+            )}
+            {chapter.bridge && <p className={styles.bridge} data-edit="bridge"><Styled text={chapter.bridge} /></p>}
+          </Slide>
+        )}
+      </Deck>
+
+      <div className={styles.foot}>
+        {prev ? <Link className={styles.pill} href={bookChapterPath(prev.number, undefined, key)}>← {prev.number}장 {prev.title}</Link> : <span />}
+        {next && <Link className={`${styles.pill} ${styles.primary}`} href={bookChapterPath(next.number, undefined, key)}>{next.number}장 {next.title} →</Link>}
+      </div>
+    </ReadingLayout>
+  );
+}
+
+/** A textbook section as one or more slides: text first, then each picture, rows, more and terms. */
+function sectionSlides({ section, index, media, terms, hidden, extras }: { section: BookSection; index: number; media: Record<string, BookMedia>; terms: Map<string, BookTerm>; hidden: Record<string, string>; extras: BookExtra[] }) {
+  const items = (section.media ?? []).filter((item) => !hidden[item.id]).map((item) => media[item.id]).filter(Boolean);
+  const sectionTerms = (section.terms ?? []).map((id) => terms.get(id)).filter((term): term is BookTerm => Boolean(term));
+  const pieces: Piece<ReactNode>[] = [
+    { weight: lines(section.lead), node: <p key="lead" className={styles.sectionLead}><Styled text={section.lead} /></p> },
+    ...section.paragraphs.map((text, at) => ({ weight: lines(text) + 0.4, node: <p key={`p${at}`}><Styled text={text} /></p> })),
+    ...(section.key ? [{ weight: lines(section.key) + 1.2, node: <div key="key" className={styles.key}><Styled text={section.key} /></div> }] : []),
+    ...extras.map((extra, at) => ({ weight: 10, fresh: true, node: <ExtraFigure key={`x${at}`} extra={extra} /> })),
+    ...(section.example ? [{ weight: lines(section.example.text) + 2.5, node: (
+      <div key="ex" className={styles.example}>
+        <span className={styles.eyebrow}>예시</span>
+        <b><Styled text={section.example.title} /></b>
+        <p><Styled text={section.example.text} /></p>
+      </div>
+    ) }] : []),
+    ...items.map((item) => ({ weight: 10, fresh: true, node: (
+      <figure key={item.id} className={styles.figure}>
+        <div className={styles.figHead}><b>{item.title}</b></div>
+        {item.videoSrc
+          ? <video src={`${TEXTBOOK_PATH}/${item.videoSrc}`} poster={`${TEXTBOOK_PATH}/${item.src}`} controls muted playsInline preload="none" />
+          : <ZoomImage src={`${TEXTBOOK_PATH}/${item.src}`} alt={item.alt ?? item.title} />}
+        <figcaption>{item.caption}</figcaption>
+      </figure>
+    ) })),
+    ...((section.rows?.length ?? 0) > 0 ? [{ weight: section.rows!.reduce((sum, [, text]) => sum + lines(text, 48) + 0.6, 0), node: (
+      <dl key="rows" className={styles.rows}>
+        {section.rows!.map(([label, text]) => <div key={label}><dt><Styled text={label} /></dt><dd><Styled text={text} /></dd></div>)}
+      </dl>
+    ) }] : []),
+    ...(section.details ? [{ weight: 2, node: (
+      <details key="more" className={styles.more}>
+        <summary><Styled text={section.details.title} /></summary>
+        {section.details.paragraphs.map((text, at) => <p key={at}><Styled text={text} /></p>)}
+      </details>
+    ) }] : []),
+    ...((section.notes?.length ?? 0) > 0 ? [{ weight: section.notes!.reduce((sum, note) => sum + lines(note, 90), 0.8), node: (
+      <ol key="notes" className={styles.notes} aria-label="주석">
+        {section.notes!.map((note, at) => <li key={at}><Styled text={note} /></li>)}
+      </ol>
+    ) }] : []),
+    ...(sectionTerms.length > 0 ? [{ weight: 1.5, node: <TermChips key="terms" terms={sectionTerms.map(({ id, term, definition, caution }) => ({ id, term, definition, caution }))} /> }] : []),
+  ];
+  const layer = section.layer ? (section.layer === 'ai' ? 'AI 기획론' : '기획론') : '';
+  return packSlides(pieces).map((page, at) => (
+    <Slide
+      key={`${section.id}-${at}`}
+      label={[String(index + 1).padStart(2, '0'), layer, at ? '이어서' : ''].filter(Boolean).join(' · ')}
+      title={<Styled text={section.title} />}
+      titleId={at ? undefined : section.id}
+    >
+      {page}
+    </Slide>
+  ));
+}
+
+/** Site-only figure: side-by-side comparison grid (2–3 items) or single shot / diagram. */
+function ExtraFigure({ extra }: { extra: BookExtra }) {
+  const isVideo = (src: string) => /\.(mp4|webm)$/i.test(src);
+  const hasVideo = extra.images?.some((image) => isVideo(image.src)) ?? false;
+  const count = Math.min(extra.images?.length ?? 1, 3);
+  return (
+    <figure className={styles.figure} data-grid={count > 1 ? count : undefined}>
+      {extra.title && (
+        <div className={styles.figHead}>
+          <b>{extra.title}</b>
+          {extra.look && <span className={styles.look}><b className={styles.lookLabel}>볼 곳</b>{extra.look}</span>}
+        </div>
+      )}
+      {extra.diagram ? <Diagram id={extra.diagram} /> : (
+        <div className={styles.stack} data-count={count}>
+          {extra.images?.map((image) => (
+            <div key={image.src} className={styles.shot}>
+              {isVideo(image.src) ? (
+                <video
+                  src={`${BOOK_IMAGES_PATH}/${image.src}`}
+                  poster={image.poster ? `${BOOK_IMAGES_PATH}/${image.poster}` : undefined}
+                  controls
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  aria-label={image.alt}
+                />
+              ) : (
+                <ZoomImage src={`${BOOK_IMAGES_PATH}/${image.src}`} alt={image.alt} />
+              )}
+              {image.label && <span className={styles.tag}>{image.label}</span>}
+            </div>
+          ))}
+        </div>
+      )}
+      <figcaption>
+        <Styled text={extra.why} />
+        {extra.ai && <small>{hasVideo ? 'AI 생성 영상' : 'AI 생성 이미지'}</small>}
+      </figcaption>
+    </figure>
+  );
+}

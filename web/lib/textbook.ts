@@ -1,5 +1,5 @@
 import 'server-only';
-import { loadBook, loadChapter } from './book';
+import { loadBook, loadChapter, type BookKey } from './book';
 
 /**
  * Table of contents of the 5기 textbook, built directly from the manuscript in
@@ -10,11 +10,11 @@ export type Textbook = { title: string; subtitle: string; chapters: TextbookChap
 
 export const TEXTBOOK_PATH = '/my/textbook';
 
-export async function textbookContents(): Promise<Textbook | null> {
-  const book = await loadBook();
+export async function textbookContents(key: BookKey = 'plan'): Promise<Textbook | null> {
+  const book = await loadBook(key);
   if (!book) return null;
   const partMap = new Map(book.parts.map((part) => [part.id, part.title]));
-  const loaded = await Promise.all(book.chapters.map((_, index) => loadChapter(index + 1)));
+  const loaded = await Promise.all(book.chapters.map((_, index) => loadChapter(index + 1, key)));
   const chapters: TextbookChapter[] = loaded
     .filter((chapter): chapter is NonNullable<typeof chapter> => Boolean(chapter))
     .map((chapter) => ({

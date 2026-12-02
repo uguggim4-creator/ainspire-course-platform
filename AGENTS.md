@@ -25,7 +25,8 @@
 | `web/app/` | 화면과 API. `/my`(홈), `/my/class/l1`(강의실), `/my/library/...`(강의 자료·교안·교재) |
 | `web/components/` | 화면 부품. `edit/`는 로컬 EDIT 전용 |
 | `web/lib/` | 강의 목록 `catalog.ts`, 수강 판단 `access.ts`, 교재 `book.ts`, 교안 `guide.ts`, 로그인 `otp.ts`·`session.ts`, 아임웹 `imweb.ts` |
-| `web/content/book/` | 1강 기획편 교재 원고 `chapter-NN.json`, 이미지 배치 `site-extras.json` |
+| `web/content/book/` | 1강 기획편 교재 원고 `chapter-NN.json`(1~6 영화·드라마 기획, 7~11 광고 기획), 이미지 배치 `site-extras.json` |
+| `web/content/book-directing/` | 연출편 교재 원고(옛 1강 7~14장, 2026-12-02 분리). 화면은 `/my/library/directing/N` |
 | `web/content/guides/` | 2강·3강 교안 markdown. 고친 뒤 `node scripts/build-basic-guides.mjs`(빌드 때 자동) |
 | `web/content/feedback/` | 화면 피드백(`screen.json`) |
 | `web/content/ui-styles.json` | EDIT로 정한 화면 글자 스타일 |

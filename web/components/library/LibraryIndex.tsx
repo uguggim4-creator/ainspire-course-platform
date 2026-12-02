@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { LibraryView, type LibraryPart } from '@/components/library/LibraryView';
 import { partStatuses } from '@/lib/access';
-import { course, materialPath, SITE_LINKS } from '@/lib/catalog';
+import { course, DIRECTING_PART_ID, materialPath, SITE_LINKS } from '@/lib/catalog';
 import { getLessonContent } from '@/lib/lesson-content';
 import { getSession } from '@/lib/session';
 import { bookChapterPath } from '@/lib/book';
@@ -24,7 +24,7 @@ const GUIDE_CARDS: Record<string, Pick<LibraryPart, 'tone' | 'points'>> = {
 export async function LibraryIndex({ only }: { only?: string }) {
   const session = await getSession();
   if (!session) redirect('/login');
-  const [statuses, book] = await Promise.all([partStatuses(session.userId), textbookContents()]);
+  const [statuses, book, directing] = await Promise.all([partStatuses(session.userId), textbookContents(), textbookContents('direct')]);
 
   const parts: LibraryPart[] = statuses.flatMap(({ part, open }): LibraryPart[] => {
     const lessons = part.lessonIds.map((id) => ({ id, lesson: course.lessons.find((item) => item.id === id), content: getLessonContent(course.courseId, id) }));
@@ -34,9 +34,16 @@ export async function LibraryIndex({ only }: { only?: string }) {
     if (hasBook) {
       return [{
         id: part.id, name: part.name, open, kind: `교재 · ${book.chapters.length}장`, title: part.name, subtitle: book.subtitle,
-        // 강별 자료 sit in the reading page's left table of contents, not on the card.
+        // 강별 자료 sit in the reading page's table of contents, not on the card.
         href: open ? bookChapterPath(1) : undefined, resume: true, tone: 'violet',
-        points: ['기획(1~6장) → 연출(7~13장) → 완성(14~15장)', `교재 ${book.chapters.length}장 · 사진 · 영상 · 실습`], total: book.chapters.length,
+        points: ['영화·드라마 기획(1~6장) → 광고 기획(7~11장)', `교재 ${book.chapters.length}장 · 실습`], total: book.chapters.length,
+      }];
+    }
+    if (part.id === DIRECTING_PART_ID && directing) {
+      return [{
+        id: part.id, name: part.name, open, kind: `교재 · ${directing.chapters.length}장`, title: part.name, subtitle: directing.subtitle,
+        href: open ? bookChapterPath(1, undefined, 'direct') : undefined, resume: false, tone: 'teal',
+        points: ['샷 · 구도 · 조명 · 색 → 움직임 · 소리 · 편집 → 콘티', `교재 ${directing.chapters.length}장 · 사진 · 영상 · 실습`], total: directing.chapters.length,
       }];
     }
     const card = GUIDE_CARDS[part.id];
