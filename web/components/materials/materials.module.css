@@ -766,12 +766,13 @@
 
 .read:has([data-deck]) { grid-template-columns: clamp(190px, 15vw, 220px) minmax(0, 1120px) clamp(170px, 13vw, 200px); }
 .deck { position: relative; }
-.stage { display: grid; }
+.stage { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); aspect-ratio: 16 / 9; }
 .slide {
   --ink: #1a1530; --soft-ink: #3d3658; --muted: #7a7393; --accent: #6020ff; --line: #e5dff0; --surface: #f7f3ff; --bg: #ffffff; --accent-bg: #efe8ff; --accent-ink: #4a14c8; --read-ink: #1a1530; --on-accent: #ffffff; --key-ink: #2a1f66; --text: #1a1530; --border: #e5dff0; --card: #ffffff; --purple: #6020ff; --lilac: #f7f3ff;
   position: relative;
   grid-area: 1 / 1;
-  aspect-ratio: 16 / 9;
+  height: 100%;
+  min-height: 0;
   overflow: hidden auto;
   border-radius: 14px;
   border: 1px solid #e5dff0;
@@ -797,16 +798,16 @@
 .slide .figure img, .slide .figure video { max-height: 68cqh; width: auto; max-width: 100%; margin: 0 auto; }
 .slide .slides { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: min(100%, 118cqh); margin: 0 auto; }
 .slide .slides img { max-height: none; width: 100%; }
-.deckBar { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 14px; }
+.deckBar { display: flex; align-items: center; justify-content: center; gap: 14px; height: 40px; margin-top: 10px; }
 .deckBtn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 20px; line-height: 1; cursor: pointer; }
 .deckBtn:disabled { opacity: .35; cursor: default; }
-.deckCount { min-width: 64px; text-align: center; font-size: .86em; color: var(--muted); font-variant-numeric: tabular-nums; }
-.deckProgress { height: 3px; margin-top: 10px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.deckCount { min-width: 120px; text-align: center; font-size: .86em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.deckProgress { height: 3px; margin-top: 6px; border-radius: 2px; background: var(--line); overflow: hidden; }
 .deckProgress > div { height: 100%; background: #6020ff; transform-origin: left; transition: transform .25s; }
 
 @media (max-width: 899px) {
-  .stage { gap: 16px; }
-  .slide, .slide[data-active='false'] { grid-area: auto; aspect-ratio: auto; visibility: visible; container-type: normal; }
+  .stage { gap: 16px; aspect-ratio: auto; grid-template: none; }
+  .slide, .slide[data-active='false'] { grid-area: auto; height: auto; visibility: visible; container-type: normal; }
   .slide .figure img, .slide .figure video { max-height: 70vh; }
   .slideInner { padding: 24px 20px; font-size: 15px; }
   .deckBar, .deckProgress { display: none; }
@@ -816,8 +817,8 @@
 }
 
 /* 슬라이드 화면의 위쪽 줄 (ReadingLayout slides): 4기 교안처럼 양쪽 칸 없이 돌아가기·목차만 */
-.deckPage { --deck-w: min(100%, calc((100vh - 190px) * 16 / 9)); max-width: 1500px; margin: 0 auto; padding: 18px clamp(16px, 3vw, 40px) 80px; }
-.deckTop { position: relative; display: flex; align-items: center; gap: 14px; width: var(--deck-w); margin: 0 auto 14px; }
+.deckPage { --deck-w: min(100%, calc((100dvh / var(--z) - 150px) * 16 / 9)); max-width: 1700px; margin: 0 auto; padding: 14px clamp(16px, 3vw, 40px) 80px; }
+.deckTop { position: relative; display: flex; align-items: center; gap: 14px; width: var(--deck-w); height: 44px; margin: 0 auto 12px; }
 .deckBack { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: .86em; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .deckBack:hover { border-color: #6020ff; color: #6020ff; }
 .deckWhere { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .86em; font-weight: 700; color: var(--muted); }
@@ -835,3 +836,5 @@
 .deckMenuBody a:hover { color: #6020ff; }
 .deckMenuBody a[aria-current] { color: #6020ff; font-weight: 800; background: #efe8ff; }
 .deckMenuBody a[aria-current] * { color: #6020ff; }
+/* 넓은 화면: 목차의 #링크가 페이지를 아래로 밀지 않게 (슬라이드는 Deck이 바꾼다) */
+@media (min-width: 900px) { .deckArticle [id] { scroll-margin-top: 300vh; } }

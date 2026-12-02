@@ -98,7 +98,7 @@ export function Deck({ children }: { children: ReactNode }) {
       <div className={styles.stage} data-stage>{children}</div>
       <div className={styles.deckBar}>
         <button type="button" className={styles.deckBtn} onClick={() => show(at - 1)} disabled={at === 0} aria-label="이전 슬라이드">‹</button>
-        <span className={styles.deckCount}>{count ? `${at + 1} / ${count}` : ''}</span>
+        <span className={styles.deckCount}>{count ? `${at + 1} / ${count} · ${Math.round(((at + 1) / count) * 100)}%` : ''}</span>
         <button type="button" className={styles.deckBtn} onClick={() => show(at + 1)} disabled={at >= count - 1} aria-label="다음 슬라이드">›</button>
       </div>
       <div className={styles.deckProgress} aria-hidden="true"><div style={{ transform: `scaleX(${count ? (at + 1) / count : 0})` }} /></div>
