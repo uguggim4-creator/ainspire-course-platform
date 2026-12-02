@@ -906,3 +906,4 @@
 /* 세로 사진 비교: 한 줄에 네 장(Deck.tsx가 data-portrait를 붙인다). */
 .slide .slides[data-portrait] { grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(100%, 150cqh); }
 @media (max-width: 899px) { .slides[data-portrait] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.slide .slides[data-portrait]:has(> :nth-child(5)) { grid-template-columns: repeat(5, minmax(0, 1fr)); width: min(100%, 170cqh); }
