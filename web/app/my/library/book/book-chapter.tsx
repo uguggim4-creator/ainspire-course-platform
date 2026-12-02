@@ -96,25 +96,38 @@ export async function renderBookChapter(raw: string, key: BookKey) {
           }),
         )}
 
-        {chapter.exercise && (
-          <Slide label="실습" title={<Styled text={chapter.exercise.title} />} titleId="exercise">
-            <p><Styled text={chapter.exercise.intro} /></p>
-            <ol className={styles.fields}>
-              {chapter.exercise.fields.map((field) => (
-                <li key={field.id ?? field.label}>
-                  <b>{field.label}</b>
-                  {field.help && <span>{field.help}</span>}
-                  {field.example && <em>예: {field.example}</em>}
-                  <Note storageKey={`gen5:note:${chapter.id}:${field.id ?? field.label}`} label={`${field.label} 적기`} />
-                </li>
-              ))}
-            </ol>
-            <div className={styles.exerciseFoot}>
-              <CopyNotes />
-              <span className={styles.note}>적은 내용은 이 기기에만 저장</span>
-            </div>
-          </Slide>
-        )}
+        {chapter.exercise && (() => {
+          // 질문이 많으면 슬라이드 한 장에 3개씩 나눈다(글씨가 작아지지 않게, 2026-12-02 질문지로 바꾸며).
+          const exercise = chapter.exercise;
+          const PER = 3;
+          const groups = Array.from({ length: Math.ceil(exercise.fields.length / PER) }, (_, i) => exercise.fields.slice(i * PER, i * PER + PER));
+          return groups.map((fields, page) => (
+            <Slide
+              key={`exercise-${page}`}
+              label={groups.length > 1 ? `실습 · ${page + 1}/${groups.length}` : '실습'}
+              title={<Styled text={exercise.title} />}
+              titleId={page === 0 ? 'exercise' : `exercise-${page + 1}`}
+            >
+              {page === 0 && <p><Styled text={exercise.intro} /></p>}
+              <ol className={styles.fields} style={{ counterReset: `field ${page * PER}` }}>
+                {fields.map((field) => (
+                  <li key={field.id ?? field.label}>
+                    <b>{field.label}</b>
+                    {field.help && <span>{field.help}</span>}
+                    {field.example && <em>예: {field.example}</em>}
+                    <Note storageKey={`gen5:note:${chapter.id}:${field.id ?? field.label}`} label={`${field.label} 적기`} />
+                  </li>
+                ))}
+              </ol>
+              {page === groups.length - 1 && (
+                <div className={styles.exerciseFoot}>
+                  <CopyNotes />
+                  <span className={styles.note}>적은 내용은 이 기기에만 저장</span>
+                </div>
+              )}
+            </Slide>
+          ));
+        })()}
 
         {((chapter.glossary?.length ?? 0) > 0 || chapter.bridge) && (
           <Slide label="정리" title="핵심 용어" titleId="glossary">
