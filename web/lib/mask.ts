@@ -1,4 +1,4 @@
-/** "wookjong00@gmail.com" → "wo*******@gmail.com": enough to tell accounts apart without showing the address. */
+/** "wookjong00@gmail.com" → "ab*******@gmail.com": enough to tell accounts apart without showing the address. */
 export function maskEmail(email: string): string {
   const [local, domain] = email.split('@');
   if (!domain) return email.slice(0, 2) + '***';
