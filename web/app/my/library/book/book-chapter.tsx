@@ -11,7 +11,7 @@ import { CopyNotes, Note, TermChips } from '@/components/materials/ReadingTools'
 import { Styled } from '@/components/materials/Styled';
 import { ZoomImage } from '@/components/materials/ZoomImage';
 import { partStatuses } from '@/lib/access';
-import { BOOK_IMAGES_PATH, bookChapterPath, loadBook, loadChapter, loadExtras, loadMedia, type BookExtra, type BookKey, type BookMedia, type BookSection, type BookTerm } from '@/lib/book';
+import { BOOK_IMAGES_PATH, bookChapterPath, loadBook, loadChapter, loadExtras, loadFigures, loadMedia, type BookExtra, type BookKey, type BookMedia, type BookSection, type BookTerm } from '@/lib/book';
 import { course, DIRECTING_PART_ID, LIBRARY_PATH } from '@/lib/catalog';
 import { loadPlanningDocGroups } from '@/lib/reading-toc';
 import { getSession } from '@/lib/session';
@@ -42,13 +42,14 @@ export async function renderBookChapter(raw: string, key: BookKey) {
   const open = (await partStatuses(session.userId)).some((status) => status.open && status.part.id === BOOK_PART[key].partId);
   if (!open) redirect(LIBRARY_PATH);
 
-  const [chapter, book, contents, media, extras, docGroups] = await Promise.all([
+  const [chapter, book, contents, media, extras, docGroups, figures] = await Promise.all([
     loadChapter(number, key),
     loadBook(key),
     textbookContents(key),
     loadMedia(key),
     loadExtras(key),
     loadPlanningDocGroups({ chapter: number }, key),
+    loadFigures(key),
   ]);
   if (!chapter) notFound();
 
@@ -89,6 +90,7 @@ export async function renderBookChapter(raw: string, key: BookKey) {
           sectionSlides({
             section,
             index,
+            figures,
             media,
             terms,
             hidden: extras.hide,
@@ -139,11 +141,14 @@ export async function renderBookChapter(raw: string, key: BookKey) {
 }
 
 /** A textbook section as one or more slides: text first, then each picture, rows, more and terms. */
-function sectionSlides({ section, index, media, terms, hidden, extras }: { section: BookSection; index: number; media: Record<string, BookMedia>; terms: Map<string, BookTerm>; hidden: Record<string, string>; extras: BookExtra[] }) {
+function sectionSlides({ section, index, figures, media, terms, hidden, extras }: { section: BookSection; index: number; figures: Record<string, string>; media: Record<string, BookMedia>; terms: Map<string, BookTerm>; hidden: Record<string, string>; extras: BookExtra[] }) {
   const items = (section.media ?? []).filter((item) => !hidden[item.id]).map((item) => media[item.id]).filter(Boolean);
   const sectionTerms = (section.terms ?? []).map((id) => terms.get(id)).filter((term): term is BookTerm => Boolean(term));
+  const figure = section.figure && figures[section.figure.id];
   const pieces: Piece<ReactNode>[] = [
-    { weight: lines(section.lead), node: <p key="lead" className={styles.sectionLead}><Styled text={section.lead} /></p> },
+    // 도식 중심 절: the diagram first and large, the short text under it.
+    ...(figure ? [{ weight: 9, node: <figure key="fig" className={styles.bookFigure} role="img" aria-label={section.figure!.alt} dangerouslySetInnerHTML={{ __html: figure }} /> }] : []),
+    { weight: lines(section.lead), node: <p key="lead" className={figure ? styles.figureText : styles.sectionLead}><Styled text={section.lead} /></p> },
     ...section.paragraphs.map((text, at) => ({ weight: lines(text) + 0.4, node: <p key={`p${at}`}><Styled text={text} /></p> })),
     ...(section.key ? [{ weight: lines(section.key) + 1.2, node: <div key="key" className={styles.key}><Styled text={section.key} /></div> }] : []),
     ...extras.map((extra, at) => ({ weight: 10, fresh: true, node: <ExtraFigure key={`x${at}`} extra={extra} /> })),

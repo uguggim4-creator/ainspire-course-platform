@@ -13,6 +13,8 @@ export type BookSection = {
   layer?: 'theory' | 'ai';
   /** 주석: the sources the section leans on, shown small at its end (2026-12-02). */
   notes?: string[];
+  /** 도식: an SVG from figures.json shown large on the slide, before the text (2026-12-02, 기획편은 도식 중심). */
+  figure?: { id: string; alt: string };
   example?: { title: string; text: string; source?: string };
   rows?: string[][];
   details?: { title: string; paragraphs: string[] };
@@ -58,4 +60,5 @@ async function load<T>(key: BookKey, name: string): Promise<T | null> {
 export const loadBook = cache((key: BookKey = 'plan') => load<Book>(key, 'course.json'));
 export const loadMedia = cache(async (key: BookKey = 'plan') => (await load<{ items: Record<string, BookMedia> }>(key, 'media.json'))?.items ?? {});
 export const loadChapter = cache((number: number, key: BookKey = 'plan') => load<BookChapter>(key, `chapter-${String(number).padStart(2, '0')}.json`));
+export const loadFigures = cache(async (key: BookKey = 'plan') => (await load<Record<string, string>>(key, 'figures.json')) ?? {});
 export const loadExtras = cache(async (key: BookKey = 'plan') => (await load<BookExtras>(key, 'site-extras.json')) ?? { hide: {}, add: [], results: {} });
