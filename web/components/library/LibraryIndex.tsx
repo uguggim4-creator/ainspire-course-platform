@@ -18,6 +18,7 @@ const GUIDE_CARDS: Record<string, Pick<LibraryPart, 'tone' | 'points'>> = {
   'gen5-basic': { tone: 'teal', points: ['컷 · 화면 → 움직임 · 색 · 소리', '다듬기 → AI · Export'] },
   'gen5-part3': { tone: 'amber', points: ['Claude Code · Codex · 지시문', 'FFmpeg · FilmCraft · CapCut · Premiere MCP'] },
   'gen5-part4': { tone: 'violet', points: ['플랫폼별 금액 · 구도 Prompt', '캐릭터 시트 · 장면 재현 · 제품샷 · 상세페이지'] },
+  'gen5-part5': { tone: 'teal', points: ['2D 웹툰 그림체 · 스타일라이즈 3D', '캐릭터 시트 · 시네마틱 장면'] },
 };
 
 /** `only`: a part id, for /my/library/<slug> (the 강의 자료 sub menu). */
