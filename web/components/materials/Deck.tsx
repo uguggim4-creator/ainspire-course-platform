@@ -57,8 +57,11 @@ export function Deck({ children }: { children: ReactNode }) {
     const target = document.getElementById(id);
     const index = slides().findIndex((slide) => slide.contains(target));
     if (index < 0) return false;
+    document.querySelector<HTMLDetailsElement>('details[data-doc-menu]')?.removeAttribute('open');
     show(index);
-    if (!window.matchMedia('(min-width: 900px)').matches) target?.scrollIntoView();
+    // Wide screen: the browser has jumped to the hidden anchor; put the page back so the top bar and slide show.
+    if (window.matchMedia('(min-width: 900px)').matches) [0, 120, 400].forEach((ms) => setTimeout(() => window.scrollTo(0, 0), ms));
+    else target?.scrollIntoView();
     return true;
   }, [show]);
 

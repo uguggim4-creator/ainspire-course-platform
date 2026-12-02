@@ -71,6 +71,7 @@ export default async function BookChapterPage({ params }: Props) {
       groups={docGroups}
       outline={outline}
       resumeLabel={`${number}장`}
+      slides
     >
       <Deck>
         <Slide center label={`1강 기획편${part ? ` · ${part}` : ''} · ${String(number).padStart(2, '0')}장`} title={<Styled text={chapter.title} />} titleId="chapter">

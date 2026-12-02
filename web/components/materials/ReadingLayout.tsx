@@ -35,6 +35,8 @@ type Props = {
   groups: DocNavGroup[];
   outline: OutlineItem[];
   resumeLabel?: string;
+  /** 4기 교안 모양 슬라이드(Deck) 화면: 양쪽 칸 없이 위쪽 줄에 돌아가기와 목차만 둔다 (2026-12-02). */
+  slides?: boolean;
   children: ReactNode;
 };
 
@@ -88,10 +90,45 @@ function DocGroupList({ items }: { items: DocNavItem[] }) {
  * - Center column: focused reading column
  * - Right rail: reading view switches (화이트/다크, 글자 크기) + live scroll-spy section outline
  */
-export function ReadingLayout({ back, partTitle, groups, outline, resumeLabel, children }: Props) {
+export function ReadingLayout({ back, partTitle, groups, outline, resumeLabel, slides, children }: Props) {
   const docs = groups.flatMap((group) => group.items);
   const currentDoc = docs.find((item) => item.current);
   const docCount = docs.length;
+
+  if (slides) {
+    return (
+      <div className={`${styles.deckPage} ${readingFont.variable}`}>
+        <ReadingTracker resumeLabel={resumeLabel} />
+        <div className={styles.deckTop}>
+          <Link className={styles.deckBack} href={back.href}>{back.label}</Link>
+          <span className={styles.deckWhere}>{partTitle}{currentDoc ? ` · ${[currentDoc.badge, currentDoc.title].filter(Boolean).join(' ')}` : ''}</span>
+          <details className={styles.deckMenu} data-doc-menu>
+            <summary>목차</summary>
+            <div className={styles.deckMenuBody}>
+              {outline.length > 0 && (
+                <div data-outline>
+                  <p className={styles.deckMenuHead}>이 자료</p>
+                  <OutlineLinks items={outline} />
+                </div>
+              )}
+              <div>
+                <p className={styles.deckMenuHead}>{partTitle}</p>
+                {groups.map((group, index) => (
+                  <div key={group.label ?? index} className={styles.tocGroup}>
+                    {group.label && <p className={styles.tocLabel}>{group.label}</p>}
+                    <DocGroupList items={group.items} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </details>
+        </div>
+        <article className={styles.deckArticle} data-read-article>
+          {children}
+        </article>
+      </div>
+    );
+  }
 
   return (
     <div className={`${styles.read} ${readingFont.variable}`}>

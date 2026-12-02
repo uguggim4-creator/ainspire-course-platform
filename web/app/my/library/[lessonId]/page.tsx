@@ -82,6 +82,7 @@ export default async function MaterialPage({ params }: Props) {
       partTitle={part.part.name}
       groups={docGroups}
       outline={outline}
+      slides={Boolean(guide)}
     >
       {guide && <GuideView guide={guide} where={where} lessonId={lessonId} />}
       {materials.map((material, index) => (

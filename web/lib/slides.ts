@@ -5,7 +5,7 @@
  * slide when the current one is already half full. The Deck zooms down any slide
  * that still overflows, so the weights only need to be roughly right.
  */
-export type Piece<T> = { weight: number; node: T; fresh?: boolean };
+export type Piece<T> = { weight: number; node: T; fresh?: boolean; alone?: boolean };
 
 export const SLIDE_LINES = 15;
 
@@ -16,7 +16,7 @@ export function packSlides<T>(pieces: Piece<T>[], budget = SLIDE_LINES): T[][] {
   for (const piece of pieces) {
     // A short lead-in (a line or two) stays with the big piece after it; the Deck zooms the slide to fit.
     const full = used + piece.weight > budget && used > budget / 4;
-    const fresh = piece.fresh && used > budget / 2;
+    const fresh = piece.alone || (piece.fresh && used > budget / 2);
     if (page.length && (full || fresh)) {
       pages.push(page);
       page = [];
@@ -24,6 +24,7 @@ export function packSlides<T>(pieces: Piece<T>[], budget = SLIDE_LINES): T[][] {
     }
     page.push(piece.node);
     used += piece.weight;
+    if (piece.alone) { pages.push(page); page = []; used = 0; }
   }
   if (page.length) pages.push(page);
   return pages;

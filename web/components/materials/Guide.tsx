@@ -7,7 +7,7 @@ import { Checks } from './Checks';
 import { Styled } from './Styled';
 import { ZoomImage } from './ZoomImage';
 import { Deck, Slide } from './Deck';
-import { lines, packSlides, type Piece } from '@/lib/slides';
+import { lines, packSlides, SLIDE_LINES, type Piece } from '@/lib/slides';
 import styles from './materials.module.css';
 
 /** **굵게**, `파일 이름` and [링크](https://…) inside a line. */
@@ -127,17 +127,16 @@ function weight(block: Block): number {
   }
 }
 
-/** Blocks as slide pieces. A picture row right after a Prompt stays on the Prompt's slide. */
+/** Blocks as slide pieces. */
 function pieces(blocks: Block[], render: (block: Block, at: number) => ReactNode): Piece<ReactNode>[] {
   const out: Piece<ReactNode>[] = [];
   blocks.forEach((block, at) => {
-    const last = out[out.length - 1];
-    if (block.t === 'slides' && blocks[at - 1]?.t === 'code' && last) {
-      last.node = [last.node, render(block, at)];
-      last.weight += weight(block);
+    // A picture row fills a slide of its own, so the pictures show large.
+    if (block.t === 'slides') {
+      out.push({ weight: SLIDE_LINES, node: render(block, at), fresh: true, alone: true });
       return;
     }
-    out.push({ weight: weight(block), node: render(block, at), fresh: ['h3', 'shot', 'video', 'slides', 'code'].includes(block.t) });
+    out.push({ weight: weight(block), node: render(block, at), fresh: ['h3', 'shot', 'video', 'code'].includes(block.t) });
   });
   return out;
 }
