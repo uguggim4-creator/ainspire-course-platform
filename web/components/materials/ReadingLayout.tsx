@@ -37,8 +37,6 @@ type Props = {
   resumeLabel?: string;
   /** 4기 교안 모양 슬라이드(Deck) 화면: 양쪽 칸 없이 위쪽 줄에 돌아가기와 목차만 둔다 (2026-12-02). */
   slides?: boolean;
-  /** 슬라이드 화면 위쪽 줄의 「질문」 창(ChatPanel). 켜져 있을 때만 넘긴다. */
-  chat?: ReactNode;
   children: ReactNode;
 };
 
@@ -92,7 +90,7 @@ function DocGroupList({ items }: { items: DocNavItem[] }) {
  * - Center column: focused reading column
  * - Right rail: reading view switches (화이트/다크, 글자 크기) + live scroll-spy section outline
  */
-export function ReadingLayout({ back, partTitle, groups, outline, resumeLabel, slides, chat, children }: Props) {
+export function ReadingLayout({ back, partTitle, groups, outline, resumeLabel, slides, children }: Props) {
   const docs = groups.flatMap((group) => group.items);
   const currentDoc = docs.find((item) => item.current);
   const docCount = docs.length;
@@ -104,7 +102,6 @@ export function ReadingLayout({ back, partTitle, groups, outline, resumeLabel, s
         <div className={styles.deckTop}>
           <Link className={styles.deckBack} href={back.href}>{back.label}</Link>
           <span className={styles.deckWhere}>{partTitle}{currentDoc ? ` · ${[currentDoc.badge, currentDoc.title].filter(Boolean).join(' ')}` : ''}</span>
-          {chat}
           <details className={styles.deckMenu} data-doc-menu>
             <summary>목차</summary>
             <div className={styles.deckMenuBody}>

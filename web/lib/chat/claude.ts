@@ -1,5 +1,6 @@
 import 'server-only';
 import Anthropic from '@anthropic-ai/sdk';
+import { envValue } from './enabled';
 import type { ChatMaterial } from './material';
 import type { Tokens } from './usage';
 
@@ -29,11 +30,17 @@ const SYSTEM = [
   '6. 결제, 환불, 수강 기간, 로그인 같은 운영 질문은 "운영 문의는 자주 묻는 질문이나 문의 창구를 이용해 주세요."라고 답합니다.',
 ].join('\n');
 
+// 대시보드: 자료가 절마다 앞부분만 있으므로 짧게 답하고 자세한 곳은 그 절로 보낸다.
+const SYSTEM_HOME = [
+  SYSTEM.replace('수강생이 지금 보고 있는 교재·교안(문서로 첨부)', '수강생에게 열린 강의 자료 전체의 목차와 절마다 앞부분(문서로 첨부)'),
+  '7. 첨부 자료는 절마다 앞부분만 있습니다. 2~4문장으로 짧게 답하고, 자세한 내용은 어느 교재·교안의 어느 절에서 보면 되는지 알려 줍니다.',
+].join('\n');
+
 let client: Anthropic | null = null;
-const getClient = () => (client ??= new Anthropic());
+const getClient = () => (client ??= new Anthropic({ apiKey: envValue('ANTHROPIC_API_KEY') }));
 
 export function chatConfigured(): boolean {
-  return Boolean(process.env.ANTHROPIC_API_KEY);
+  return Boolean(envValue('ANTHROPIC_API_KEY'));
 }
 
 export async function answer(material: ChatMaterial, turns: Turn[], slideTitle: string | null): Promise<Answer> {
@@ -66,7 +73,7 @@ export async function answer(material: ChatMaterial, turns: Turn[], slideTitle: 
   const response = await getClient().beta.messages.create({
     model: CHAT_MODEL,
     max_tokens: 2000,
-    system: SYSTEM,
+    system: material.ref === 'home' ? SYSTEM_HOME : SYSTEM,
     messages,
     output_config: { effort: 'low' },
     betas: ['server-side-fallback-2026-07-01'],

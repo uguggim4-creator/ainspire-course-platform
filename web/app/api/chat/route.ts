@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { partStatuses } from '@/lib/access';
 import { answer, MAX_QUESTION, type Turn } from '@/lib/chat/claude';
 import { chatEnabled } from '@/lib/chat/enabled';
-import { loadChatMaterial } from '@/lib/chat/material';
+import { loadChatMaterial, loadHomeMaterial } from '@/lib/chat/material';
 import { checkQuota, DAILY_LIMIT, recordUsage } from '@/lib/chat/usage';
 import { getSession } from '@/lib/session';
 
@@ -26,10 +26,11 @@ export async function POST(request: Request) {
   while (turns.length && turns[0].role !== 'user') turns.shift();
   if (!ref || !turns.length || turns[turns.length - 1].role !== 'user') return NextResponse.json({ error: 'bad_request' }, { status: 400 });
 
-  const material = await loadChatMaterial(ref);
+  // 'home' = 대시보드: 이 회원에게 열린 강의 자료만 묶는다. 그 밖에는 자료 하나(그 자료의 강의가 열려 있어야 함).
+  const openParts = (await partStatuses(session.userId)).filter((status) => status.open).map((status) => status.part.id);
+  const material = ref === 'home' ? await loadHomeMaterial(openParts) : await loadChatMaterial(ref);
   if (!material) return NextResponse.json({ error: 'not_found' }, { status: 404 });
-  const open = (await partStatuses(session.userId)).some((status) => status.open && status.part.id === material.partId);
-  if (!open) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
+  if (ref === 'home' ? !material.sections.length : !openParts.includes(material.partId)) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
 
   try {
     const quota = await checkQuota(session.userId);

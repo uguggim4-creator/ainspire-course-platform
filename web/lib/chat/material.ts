@@ -21,6 +21,33 @@ const BOOK_PART: Record<BookKey, { partId: string; name: string }> = {
 
 const clean = (text: string) => stripStyle(text).replace(/\s+\n/g, '\n').trim();
 
+/**
+ * 대시보드 질문 창용: 이 회원에게 열린 강의의 교재·교안 전체를 절마다 짧게(제목 + 앞부분) 묶는다.
+ * 답은 짧게 하고 자세한 내용은 그 절 링크로 보낸다. 열린 강의만 넣으므로 권한 밖 내용은 들어가지 않는다.
+ */
+const SUMMARY = 220;
+export async function loadHomeMaterial(openPartIds: string[]): Promise<ChatMaterial> {
+  const sections: ChatSection[] = [];
+  const short = (text: string) => (text.length > SUMMARY ? `${text.slice(0, SUMMARY)}…` : text);
+  for (const key of Object.keys(BOOK_PART) as BookKey[]) {
+    if (!openPartIds.includes(BOOK_PART[key].partId)) continue;
+    for (let number = 1; number <= 40; number++) {
+      const material = await bookMaterial(`book:${key}:${number}`, key, number);
+      if (!material) break;
+      for (const section of material.sections) sections.push({ ...section, title: `${BOOK_PART[key].name} ${number}장 · ${section.title}`, text: short(section.text) });
+    }
+  }
+  for (const part of parts) {
+    if (!openPartIds.includes(part.id) || part.id === course.courseId || part.id === DIRECTING_PART_ID) continue;
+    for (const lessonId of part.lessonIds) {
+      const material = guideMaterial(`guide:${lessonId}`, lessonId);
+      if (!material) continue;
+      for (const section of material.sections) sections.push({ ...section, title: `${material.title} · ${section.title}`, text: short(section.text) });
+    }
+  }
+  return { ref: 'home', title: 'AInspire 5기 강의 자료 전체 (절마다 앞부분만)', partId: '', sections };
+}
+
 export async function loadChatMaterial(ref: string): Promise<ChatMaterial | null> {
   const book = /^book:(plan|direct):(\d{1,2})$/.exec(ref);
   if (book) return bookMaterial(ref, book[1] as BookKey, Number(book[2]));

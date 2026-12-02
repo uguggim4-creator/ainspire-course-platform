@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { partStatuses } from '@/lib/access';
+import { chatSlot } from '@/lib/chat/slot';
 import { classPath, course, isPreparing, SITE_LINKS, VIEW_DAYS } from '@/lib/catalog';
 import { latestNotices } from '@/lib/notices';
 import { allProgress, latestResumable, partWatched } from '@/lib/progress';
@@ -91,6 +92,7 @@ export default async function DashboardPage() {
         )) : <p className={styles.period}>열린 편이 없어요.</p>}
         <p className={`${styles.muted} ${styles.small}`}>결제일부터 {VIEW_DAYS}일</p>
       </section>
+      {open.length > 0 && chatSlot('home')}
     </div>
   );
 }
