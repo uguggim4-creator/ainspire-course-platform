@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { bookChapterPath } from '@/lib/book';
 import { LibraryIndex } from '@/components/library/LibraryIndex';
 import { Checks } from '@/components/materials/Checks';
 import { GuideView } from '@/components/materials/Guide';
 import { ReadingLayout, type OutlineItem } from '@/components/materials/ReadingLayout';
-import { partStatuses } from '@/lib/access';import { course, DIRECTING_PART_ID, lessonLabel, lessonName, LIBRARY_PATH, materialPath, partBySlug } from '@/lib/catalog';
+import { partStatuses } from '@/lib/access';
+import { course, lessonLabel, lessonName, LIBRARY_PATH, materialPath, partBySlug } from '@/lib/catalog';
 import { getLessonContent, isPractice, type Material } from '@/lib/lesson-content';
 import { buildGuideOutline, buildLessonDocGroups, loadPlanningDocGroups } from '@/lib/reading-toc';
 import { getSession } from '@/lib/session';
@@ -28,13 +28,8 @@ export default async function MaterialPage({ params }: Props) {
   const partOnly = partBySlug(lessonId);
   const session = await getSession();
   if (!session) redirect('/login');
-  if (partOnly) {
-    // Open part: straight to its first page (menu → reading in one press, 2026-11-16). Locked part: its card.
-    const open = (await partStatuses(session.userId)).find(({ part }) => part.id === partOnly.id)?.open;
-    const first = partOnly.id === course.courseId ? bookChapterPath(1) : partOnly.id === DIRECTING_PART_ID ? bookChapterPath(1, undefined, 'direct') : partOnly.lessonIds[0] && materialPath(partOnly.lessonIds[0]);
-    if (open && first) redirect(first);
-    return <LibraryIndex only={partOnly.id} />;
-  }
+  // 왼쪽 메뉴의 강의 이름을 누르면 그 강의 카드만 남긴다. 바로 교재·교안으로 넘어가지 않는다(사용자 지시 2026-12-02).
+  if (partOnly) return <LibraryIndex only={partOnly.id} />;
   const lesson = course.lessons.find((item) => item.id === lessonId);
   const content = getLessonContent(course.courseId, lessonId);
   const materials = content?.materials ?? [];
