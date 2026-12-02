@@ -7,7 +7,7 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-export const GUIDE_DIRS = [['b', 'content/guides/basic'], ['a', 'content/guides/ai'], ['g', 'content/guides/gen'], ['n', 'content/guides/anim']] as const;
+export const GUIDE_DIRS = [['b', 'content/guides/basic'], ['a', 'content/guides/ai'], ['g', 'content/guides/gen']] as const;
 
 export function guideFiles(web: string): { id: string; file: string }[] {
   return GUIDE_DIRS.flatMap(([prefix, dir]) =>
