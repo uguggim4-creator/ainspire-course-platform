@@ -71,6 +71,20 @@ function GuideBlock({ block, storageKey, files }: { block: Block; storageKey: st
           <figcaption><Styled text={block.caption} /></figcaption>
         </figure>
       );
+    case 'slides':
+      return (
+        <figure className={styles.figure}>
+          <div className={styles.slides}>
+            {block.items.map((item) => (
+              <div key={item.src}>
+                <ZoomImage src={`${files}/${item.src}`} alt={item.label} />
+                <small>{item.label}</small>
+              </div>
+            ))}
+          </div>
+          <figcaption><Styled text={block.caption} /></figcaption>
+        </figure>
+      );
     case 'code':
       return (
         <figure className={styles.code}>

@@ -470,6 +470,9 @@
 .figure figcaption b { display: block; margin-bottom: 4px; color: var(--ink); font-weight: 700; }
 .figure small, .glossary small { display: block; margin-top: 2px; font-size: .84em; color: var(--muted); }
 
+/* 한 Prompt를 여러 모델로 만든 그림을 나란히 (교안 `> 슬라이드:`) */
+.slides { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; align-items: start; }
+.slides small { margin-top: 4px; text-align: center; }
 .stack { display: grid; gap: 10px; }
 .stack[data-count='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
 .stack[data-count='3'] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: start; }

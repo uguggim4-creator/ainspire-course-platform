@@ -17,7 +17,7 @@ import styles from '@/components/dashboard/dashboard.module.css';
 const GUIDE_CARDS: Record<string, Pick<LibraryPart, 'tone' | 'points'>> = {
   'gen5-basic': { tone: 'teal', points: ['컷 · 화면 → 움직임 · 색 · 소리', '다듬기 → AI · Export'] },
   'gen5-part3': { tone: 'amber', points: ['Claude Code · Codex · 지시문', 'FFmpeg · FilmCraft · CapCut · Premiere MCP'] },
-  'gen5-part4': { tone: 'violet', points: ['Text to Image · Reference · 부분 수정', 'Image to Video · Upscale · 음성 · 음악'] },
+  'gen5-part4': { tone: 'violet', points: ['금액 · 모델 비교 · 구도 Prompt', '캐릭터 시트 · 장면 재현'] },
 };
 
 /** `only`: a part id, for /my/library/<slug> (the 강의 자료 sub menu). */
