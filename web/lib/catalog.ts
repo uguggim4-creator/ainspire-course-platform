@@ -56,8 +56,8 @@ export const course: Course = {
     { id: 'a5', title: '4장 FilmCraft MCP', question: 'FilmCraft · Sequence · Fill frame · Export' },
     { id: 'a6', title: '5장 CapCut', question: 'draft · capcut-cli · 자막 · Export' },
     { id: 'a3', title: '6장 Premiere MCP', question: '사례 읽기 · 템플릿 교체 · 상태 기록' },
-    // 4강 AI 생성 기본 — 금액·모델 비교, 구도 Prompt, 캐릭터 시트·장면 재현의 세 편(사용자 지시 2026-12-02로 다시 씀).
-    { id: 'g1', title: '1장 금액 · 모델 비교', question: '플랫폼별 금액 · 이미지 모델 · 영상 모델' },
+    // 4강 AI 생성 기본 — 플랫폼별 금액, 구도 Prompt, 캐릭터 시트·장면 재현의 세 편(사용자 지시 2026-12-02로 다시 씀).
+    { id: 'g1', title: '1장 플랫폼별 금액', question: 'Higgsfield · Dreamina · Credit · 원화' },
     { id: 'g2', title: '2장 구도 Prompt', question: '원근 · 여백 · 크기 대비 · 반복 · 레이어' },
     { id: 'g3', title: '3장 캐릭터 시트 · 장면 재현', question: '캐릭터 시트 · Reference · 장면 재현' },
   ],
