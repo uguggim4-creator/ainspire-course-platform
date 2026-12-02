@@ -1,6 +1,8 @@
 import { redirect } from 'next/navigation';
 import { AppFrame, type MenuItem } from '@/components/frame/AppFrame';
+import { ChatGate } from '@/components/materials/ChatGate';
 import { partStatuses } from '@/lib/access';
+import { chatSlot } from '@/lib/chat/slot';
 import { CLASSROOM_PATH, course, DIRECTING_PART_ID, LIBRARY_PATH, libraryPartPath, SITE_LINKS } from '@/lib/catalog';
 import { getLessonContent } from '@/lib/lesson-content';
 import { maskEmail } from '@/lib/mask';
@@ -30,6 +32,9 @@ export default async function MyLayout({ children }: { children: React.ReactNode
   return (
     <AppFrame menu={menu} displayName={session.displayName} email={session.email ? maskEmail(session.email) : null} upsellHref={statuses.some((status) => !status.open) ? SITE_LINKS.imweb : null}>
       {children}
+      {statuses.some((status) => status.open) && (
+        <ChatGate classroomPath={CLASSROOM_PATH} libraryPath={LIBRARY_PATH}>{chatSlot('home', session.userId)}</ChatGate>
+      )}
     </AppFrame>
   );
 }
