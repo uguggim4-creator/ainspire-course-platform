@@ -103,7 +103,7 @@
     {
       "id": "ch06-s06",
       "layer": "theory",
-      "title": "길이별로",
+      "title": "영상 길이와 결말 보여 주기",
       "lead": "길이에 따라 결말을 보여 주는 방법과 덜어 낼 곳이 달라집니다.",
       "paragraphs": [],
       "rows": [
@@ -126,7 +126,8 @@
       ],
       "notes": [
         "AInspire 정리: 이 장의 결말 정하기와 덜어 내기를 길이별로 묶음"
-      ]
+      ],
+      "rowsStyle": "cards"
     }
   ],
   "glossary": [

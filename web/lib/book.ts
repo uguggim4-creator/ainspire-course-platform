@@ -17,6 +17,8 @@ export type BookSection = {
   figure?: { id: string; alt: string };
   example?: { title: string; text: string; source?: string };
   rows?: string[][];
+  /** 'cards': 줄 대신 가로로 나란한 카드(영상 길이별 4칸 등, 2026-12-02). */
+  rowsStyle?: 'cards';
   details?: { title: string; paragraphs: string[] };
   terms?: string[];
   media?: { id: string; placement?: string }[];

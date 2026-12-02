@@ -891,3 +891,14 @@
   .slide .rows { grid-template-columns: fit-content(46%) minmax(0, 1fr); column-gap: 28px; font-size: .95em; }
   .slide .rows > div { grid-column: 1 / -1; grid-template-columns: subgrid; }
 }
+
+/* 영상 길이별 4칸: 줄 대신 가로로 나란한 카드(2026-12-02, 오른쪽이 비어 보였다). 휴대폰은 2칸. */
+.rowCards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
+.rowCards > div { display: grid; align-content: start; gap: 8px; padding: 16px 16px 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
+.rowCards dt { font-size: 1.15em; font-weight: 800; color: var(--accent); }
+.rowCards dd { margin: 0; line-height: 1.6; color: var(--ink); }
+@media (max-width: 899px) { .rowCards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* 슬라이드 안 실습 적는 칸: 사이트 어두운 테마 색이 들어와 검게 보였다. 흰 바탕으로. */
+.slide .noteBox { background: #fff; color: #1a1530; border-color: #d9d1ec; }
+.slide .noteBox::placeholder { color: #a39cb8; }

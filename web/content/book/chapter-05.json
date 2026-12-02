@@ -100,7 +100,7 @@
     {
       "id": "ch05-s06",
       "layer": "theory",
-      "title": "길이별로",
+      "title": "영상 길이와 장면·대사의 양",
       "lead": "길이에 따라 장면 수와 대사의 양이 달라집니다.",
       "paragraphs": [],
       "rows": [
@@ -123,7 +123,8 @@
       ],
       "notes": [
         "AInspire 정리: 이 장의 장면 점검을 길이별로 묶음"
-      ]
+      ],
+      "rowsStyle": "cards"
     }
   ],
   "glossary": [
