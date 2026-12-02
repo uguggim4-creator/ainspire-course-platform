@@ -105,12 +105,6 @@ export function ReadingLayout({ back, partTitle, groups, outline, resumeLabel, s
           <details className={styles.deckMenu} data-doc-menu>
             <summary>목차</summary>
             <div className={styles.deckMenuBody}>
-              {outline.length > 0 && (
-                <div data-outline>
-                  <p className={styles.deckMenuHead}>이 자료</p>
-                  <OutlineLinks items={outline} />
-                </div>
-              )}
               <div>
                 <p className={styles.deckMenuHead}>{partTitle}</p>
                 {groups.map((group, index) => (

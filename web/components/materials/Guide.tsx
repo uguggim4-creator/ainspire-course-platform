@@ -89,7 +89,7 @@ function GuideBlock({ block, storageKey, files }: { block: Block; storageKey: st
       );
     case 'code':
       return (
-        <figure className={styles.code}>
+        <figure className={styles.code} data-label={block.label || undefined}>
           {block.label && <figcaption>{block.label}</figcaption>}
           <pre><code>{block.text}</code></pre>
         </figure>
@@ -134,6 +134,13 @@ function pieces(blocks: Block[], render: (block: Block, at: number) => ReactNode
     // A picture row fills a slide of its own, so the pictures show large.
     if (block.t === 'slides') {
       out.push({ weight: SLIDE_LINES, node: render(block, at), fresh: true, alone: true });
+      return;
+    }
+    // A translation right after its Prompt stays on the Prompt's slide.
+    const last = out[out.length - 1];
+    if (block.t === 'code' && blocks[at - 1]?.t === 'code' && last) {
+      last.node = [last.node, render(block, at)];
+      last.weight += weight(block);
       return;
     }
     out.push({ weight: weight(block), node: render(block, at), fresh: ['h3', 'shot', 'video', 'code'].includes(block.t) });

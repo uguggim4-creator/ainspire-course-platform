@@ -824,7 +824,7 @@
 .deckWhere { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .86em; font-weight: 700; color: var(--muted); }
 .deckMenu > summary { list-style: none; padding: 8px 16px; border-radius: 999px; background: #6020ff; color: #fff; font-size: .86em; font-weight: 700; cursor: pointer; }
 .deckMenu > summary::-webkit-details-marker { display: none; }
-.deckMenuBody { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 22px; width: min(720px, 92vw); max-height: 70vh; overflow: auto; padding: 20px 22px; border-radius: 14px; border: 1px solid #e5dff0; background: #fff; color: #1a1530; box-shadow: 0 16px 48px rgba(26, 21, 48, .18); --ink: #1a1530; --muted: #7a7393; --line: #e5dff0; --accent: #6020ff; --surface: #f7f3ff; --accent-bg: #efe8ff; --soft-ink: #3d3658; }
+.deckMenuBody { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; width: min(380px, 92vw); max-height: 70vh; overflow: auto; padding: 20px 22px; border-radius: 14px; border: 1px solid #e5dff0; background: #fff; color: #1a1530; box-shadow: 0 16px 48px rgba(26, 21, 48, .18); --ink: #1a1530; --muted: #7a7393; --line: #e5dff0; --accent: #6020ff; --surface: #f7f3ff; --accent-bg: #efe8ff; --soft-ink: #3d3658; }
 .deckMenuHead { margin: 0 0 8px; font-size: .74em; font-weight: 800; letter-spacing: .12em; color: #6020ff; }
 .deckArticle { width: var(--deck-w); margin: 0 auto; }
 .deckPage .foot { width: var(--deck-w); margin-left: auto; margin-right: auto; }
@@ -838,3 +838,5 @@
 .deckMenuBody a[aria-current] * { color: #6020ff; }
 /* 넓은 화면: 목차의 #링크가 페이지를 아래로 밀지 않게 (슬라이드는 Deck이 바꾼다) */
 @media (min-width: 900px) { .deckArticle [id] { scroll-margin-top: 300vh; } }
+/* Prompt 아래 한글 번역: 읽는 글이라 고정폭 대신 본문 글꼴 */
+.code[data-label='한글 번역'] pre, .code[data-label='한글 번역'] code { font-family: 'Paperlogy', var(--font-site), sans-serif; white-space: pre-wrap; }
