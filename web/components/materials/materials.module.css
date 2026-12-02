@@ -848,7 +848,8 @@
 .deckPage .foot .primary:hover { border-color: #6020ff; }
 /* 도식 중심 절(교재 figure): 도식을 크게, 글은 그 아래 짧게 */
 .bookFigure { margin: 4px auto 10px; max-width: min(100%, 760px, 104cqh); }
-.bookFigure svg { display: block; width: 100% !important; height: auto !important; flex-shrink: 1; stroke: none; stroke-width: 1px; fill: #1a1530; }
+/* 사이트 메뉴 아이콘 규칙(.app svg: stroke currentColor 1.6)과 우선순위가 같아 운영 빌드에서 CSS 순서가 바뀌면 글자에 선이 붙는다(2026-12-02 운영에서 확인). 순서와 상관없이 이기게 !important. */
+.bookFigure svg { display: block; width: 100% !important; height: auto !important; flex-shrink: 1; stroke: none !important; stroke-width: 1px !important; fill: #1a1530 !important; }
 /* 사이트 메뉴 아이콘 규칙(.app svg {stroke: currentcolor; stroke-width: 1.6px})이 도식의 상자·글자에 테두리를 덧씌우지 않게 막는다 */
 .figureText { margin: 6px 0 0; font-size: 1.02em; line-height: 1.75; color: var(--soft-ink); }
 
