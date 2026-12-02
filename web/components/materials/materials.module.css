@@ -847,6 +847,6 @@
 .deckPage .foot .primary { background: transparent; border-color: var(--line); color: inherit; font-weight: inherit; box-shadow: none; }
 .deckPage .foot .primary:hover { border-color: #6020ff; }
 /* 도식 중심 절(교재 figure): 도식을 크게, 글은 그 아래 짧게 */
-.bookFigure { margin: 4px auto 10px; max-width: min(100%, 116cqh); }
+.bookFigure { margin: 4px auto 10px; max-width: min(100%, 760px, 104cqh); }
 .bookFigure svg { display: block; width: 100%; height: auto; }
 .figureText { margin: 6px 0 0; font-size: 1.02em; line-height: 1.75; color: var(--soft-ink); }
