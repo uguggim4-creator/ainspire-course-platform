@@ -877,3 +877,17 @@
 .slide:has(.rows) img, .slide:has(.rows) video { max-height: 32cqh !important; }
 
 
+
+/* 도식이 있는 슬라이드: 도식이 남는 높이를 채운다(2026-12-02). 가로로 납작한 도식이면 아래가 비어 페이지마다 여백이 달라 보였다.
+   글이 길면 도식이 먼저 줄어들고(최소 140px), 글씨는 그대로 둔다. 휴대폰(쌓아 보기)에는 적용하지 않는다. */
+@media (min-width: 900px) {
+  .slide:has(.bookFigure) [data-slide-inner] { display: flex; flex-direction: column; min-height: 100%; }
+  .slide .bookFigure { flex: 1 1 0; min-height: 140px; width: 100%; max-width: none; margin: 8px 0 12px; display: flex; align-items: center; justify-content: center; }
+  .slide .bookFigure svg { width: 100% !important; height: 100% !important; max-height: 62cqh; }
+}
+
+/* 슬라이드 안 2칸 표: 왼쪽 칸이 가장 긴 항목에 맞춰 넓어진다(최대 46%). 9.5em 고정이라 질문이 꺾이고 오른쪽이 비었다(2026-12-02). */
+@media (min-width: 900px) {
+  .slide .rows { grid-template-columns: fit-content(46%) minmax(0, 1fr); column-gap: 28px; font-size: .95em; }
+  .slide .rows > div { grid-column: 1 / -1; grid-template-columns: subgrid; }
+}
