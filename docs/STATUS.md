@@ -29,7 +29,9 @@
   - 상한: 한 사람 하루 `CHAT_DAILY_LIMIT`(기본 20), 한 달 전체 `CHAT_MONTHLY_USD`(기본 150달러). 사용량 표 `gen5_ai_usage`와 함수 `gen5_ai_usage_add`는 `supabase/schema.sql`에 추가하고 2026-12-02 Supabase에 적용함(사용자 승인, 이 부분만 실행. RLS 켜짐, service_role만 권한, 더하기 함수는 되돌리기 시험으로 확인). 운영에서 표를 못 읽으면 AI 답을 막음.
   - 운영에서는 `CHATBOT_ENABLED=1`과 `ANTHROPIC_API_KEY`가 둘 다 있어야 창이 보임. 로컬은 키가 없으면 가짜 답.
   - 확인: typecheck, 로컬에서 FAQ·가짜 AI 답·근거 링크·휴대폰 화면. 실제 Claude 호출은 아직 안 해 봄.
-  - 남은 것(사용자): Vercel 환경변수에 키·CHATBOT_ENABLED 등록, FAQ 문구·문의 창구 주소 확인.
+  - 이어서(사용자 지시): 교안 위쪽 「질문」 단추를 빼고, 대시보드(`/my`) 오른쪽 아래 채팅 창(둥근 단추 → 떠오르는 창, 휴대폰은 전체 화면)으로 옮김. 대시보드에서는 열린 강의의 교재·교안 전체를 절마다 앞부분만 묶어(`loadHomeMaterial`) 짧게 답하고 근거 절 링크를 단다. 환경변수는 앞뒤 공백·줄바꿈을 잘라 읽음(PowerShell로 넣은 값 끝 \r 때문에 운영 API가 꺼져 있었음).
+  - 운영: Vercel에 ANTHROPIC_API_KEY(사용자가 직접 등록)·CHATBOT_ENABLED=1, 2026-12-02 배포 6sue0h64l(Ready). /api/chat 로그인 없이 401 확인. 로그인한 운영 화면은 확인 못 함(인증번호).
+  - 남은 것(사용자): FAQ 문구·문의 창구 주소 확인.
 - 2026-12-02 Claude: 1강 기획편 1~11장을 목차안(`docs/reference/plan-book-outline.md`)대로 다 씀. 로컬만, 배포·push 안 함.
   - 1부 이야기 기획 1~6장, 2부 의뢰 기획 7~11장. 장마다 이론 절 + AI 절 + 「길이별로」 표 + 실습. 글은 절마다 짧은 문장 2~4개, 절마다 주석. 이어지는 예제 없음, 이창동 내용 없음. 1장 1·2쪽은 사용자가 확인한 그대로.
   - 도식 14개는 명세(`web/content/book/figure-specs.json`)를 `node scripts/build-book-figures.mjs`로 그려 `figures.json`에 넣음. 도식마다 무엇을 보여 주는지 제목 한 줄을 닮(사용자 지시 "너무 간단화해서 이해가 안 돼").
