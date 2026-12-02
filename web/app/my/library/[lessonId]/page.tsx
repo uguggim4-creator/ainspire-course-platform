@@ -7,6 +7,7 @@ import { Checks } from '@/components/materials/Checks';
 import { GuideView } from '@/components/materials/Guide';
 import { ReadingLayout, type OutlineItem } from '@/components/materials/ReadingLayout';
 import { partStatuses } from '@/lib/access';
+import { chatSlot } from '@/lib/chat/slot';
 import { course, DIRECTING_PART_ID, lessonLabel, lessonName, LIBRARY_PATH, materialPath, partBySlug } from '@/lib/catalog';
 import { getLessonContent, isPractice, type Material } from '@/lib/lesson-content';
 import { buildGuideOutline, buildLessonDocGroups, loadPlanningDocGroups } from '@/lib/reading-toc';
@@ -83,6 +84,7 @@ export default async function MaterialPage({ params }: Props) {
       groups={docGroups}
       outline={outline}
       slides={Boolean(guide)}
+      chat={guide ? chatSlot(`guide:${lessonId}`) : undefined}
     >
       {guide && <GuideView guide={guide} where={where} lessonId={lessonId} />}
       {materials.map((material, index) => (

@@ -10,6 +10,7 @@ import { CopyNotes, Note, TermChips } from '@/components/materials/ReadingTools'
 import { Styled } from '@/components/materials/Styled';
 import { ZoomImage } from '@/components/materials/ZoomImage';
 import { partStatuses } from '@/lib/access';
+import { chatSlot } from '@/lib/chat/slot';
 import { BOOK_IMAGES_PATH, bookChapterPath, loadBook, loadChapter, loadExtras, loadFigures, loadMedia, type BookExtra, type BookKey, type BookMedia, type BookSection, type BookTerm } from '@/lib/book';
 import { course, DIRECTING_PART_ID, LIBRARY_PATH } from '@/lib/catalog';
 import { loadPlanningDocGroups } from '@/lib/reading-toc';
@@ -76,6 +77,7 @@ export async function renderBookChapter(raw: string, key: BookKey) {
       outline={outline}
       resumeLabel={`${number}장`}
       slides
+      chat={chatSlot(`book:${key}:${number}`)}
     >
       <Deck>
         <Slide center label={`${BOOK_PART[key].name}${part ? ` · ${part}` : ''} · ${String(number).padStart(2, '0')}장`} title={<Styled text={chapter.title} />} titleId="chapter">

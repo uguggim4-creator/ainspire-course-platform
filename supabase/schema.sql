@@ -85,3 +85,41 @@ create table if not exists public.gen5_member_groups (
 alter table public.gen5_member_groups enable row level security;
 revoke all on public.gen5_member_groups from anon, authenticated;
 grant select, insert, update, delete on public.gen5_member_groups to service_role;
+
+-- 2026-12-02: 수강생 질문 챗봇(AI 답변) 사용량. 질문 글은 저장하지 않고 사람·날짜별 횟수와 토큰, 비용만 둔다.
+-- 하루 횟수 제한과 한 달 전체 금액 상한(web/lib/chat/usage.ts)에 쓴다.
+create table if not exists public.gen5_ai_usage (
+  user_id text not null,
+  day date not null,
+  questions integer not null default 0,
+  input_tokens bigint not null default 0,
+  output_tokens bigint not null default 0,
+  cache_read_tokens bigint not null default 0,
+  cache_write_tokens bigint not null default 0,
+  cost_usd numeric(12, 6) not null default 0,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, day)
+);
+create index if not exists gen5_ai_usage_day_idx on public.gen5_ai_usage (day);
+
+alter table public.gen5_ai_usage enable row level security;
+revoke all on public.gen5_ai_usage from anon, authenticated;
+grant select, insert, update, delete on public.gen5_ai_usage to service_role;
+
+-- 한 번의 답을 더한다(동시에 들어와도 빠지지 않게 한 문장으로).
+create or replace function public.gen5_ai_usage_add(
+  p_user_id text, p_day date, p_input bigint, p_output bigint, p_cache_read bigint, p_cache_write bigint, p_cost numeric
+) returns void language sql security definer set search_path = public as $$
+  insert into public.gen5_ai_usage as u (user_id, day, questions, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, cost_usd, updated_at)
+  values (p_user_id, p_day, 1, p_input, p_output, p_cache_read, p_cache_write, p_cost, now())
+  on conflict (user_id, day) do update set
+    questions = u.questions + 1,
+    input_tokens = u.input_tokens + excluded.input_tokens,
+    output_tokens = u.output_tokens + excluded.output_tokens,
+    cache_read_tokens = u.cache_read_tokens + excluded.cache_read_tokens,
+    cache_write_tokens = u.cache_write_tokens + excluded.cache_write_tokens,
+    cost_usd = u.cost_usd + excluded.cost_usd,
+    updated_at = now();
+$$;
+revoke all on function public.gen5_ai_usage_add(text, date, bigint, bigint, bigint, bigint, numeric) from public, anon, authenticated;
+grant execute on function public.gen5_ai_usage_add(text, date, bigint, bigint, bigint, bigint, numeric) to service_role;
