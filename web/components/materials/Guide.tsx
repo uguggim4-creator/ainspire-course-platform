@@ -6,6 +6,8 @@ import { BasicDiagram } from './BasicDiagrams';
 import { Checks } from './Checks';
 import { Styled } from './Styled';
 import { ZoomImage } from './ZoomImage';
+import { Deck, Slide } from './Deck';
+import { lines, packSlides, type Piece } from '@/lib/slides';
 import styles from './materials.module.css';
 
 /** **굵게**, `파일 이름` and [링크](https://…) inside a line. */
@@ -109,19 +111,65 @@ export function GuideBlocks({ blocks, lessonId, files }: { blocks: Block[]; less
   return blocks.map((block, at) => <GuideBlock key={at} block={block} storageKey={`gen5:check:${lessonId}:guide`} files={files} />);
 }
 
-/** 2강 영상 기본편: one 회's guide as a single reading section. */
+/** Rough height of a block in text lines, for cutting a guide into slides. */
+function weight(block: Block): number {
+  switch (block.t) {
+    case 'p': return lines(block.text);
+    case 'call': return lines(block.text) + 1;
+    case 'note': return lines(block.text, 80);
+    case 'ol': case 'ul': return block.items.reduce((sum, item) => sum + lines(item.text) + item.sub.reduce((s, sub) => s + lines(sub), 0), 0);
+    case 'checks': return block.items.length * 1.3;
+    case 'table': return (block.rows.length + 1) * Math.max(1.3, Math.max(...block.rows.flat().map((cell) => lines(cell, 26))));
+    case 'code': return block.text.split('\n').reduce((sum, line) => sum + lines(line || ' ', 80), 1.5);
+    case 'h3': return 1.6;
+    case 'fig': return 8;
+    default: return 9; // shot, video, slides
+  }
+}
+
+/** Blocks as slide pieces. A picture row right after a Prompt stays on the Prompt's slide. */
+function pieces(blocks: Block[], render: (block: Block, at: number) => ReactNode): Piece<ReactNode>[] {
+  const out: Piece<ReactNode>[] = [];
+  blocks.forEach((block, at) => {
+    const last = out[out.length - 1];
+    if (block.t === 'slides' && blocks[at - 1]?.t === 'code' && last) {
+      last.node = [last.node, render(block, at)];
+      last.weight += weight(block);
+      return;
+    }
+    out.push({ weight: weight(block), node: render(block, at), fresh: ['h3', 'shot', 'video', 'slides', 'code'].includes(block.t) });
+  });
+  return out;
+}
+
+/** 2·3·4강 교안: one 회's guide as 4기-style slides — a title slide, then each ## section cut to fit. */
 export function GuideView({ guide, where, lessonId, files = BOOK_IMAGES_PATH }: { guide: Guide; where: string; lessonId: string; files?: string }) {
   const [lead, ...rest] = guide.blocks;
+  const body = lead?.t === 'p' ? rest : guide.blocks;
+  const sections: { head?: { text: string; id: string }; blocks: Block[] }[] = [{ blocks: [] }];
+  for (const block of body) {
+    if (block.t === 'h2') sections.push({ head: block, blocks: [] });
+    else sections[sections.length - 1].blocks.push(block);
+  }
+  const heads = sections.flatMap((section) => (section.head ? [section.head] : []));
+  const render = (block: Block, at: number) => <GuideBlock key={at} block={block} storageKey={`gen5:check:${lessonId}:guide`} files={files} />;
   return (
-    <section className={styles.section} aria-labelledby="guide">
-      <header className={styles.head}>
-        <span className={styles.eyebrow}>{where}</span>
-        <h1 id="guide" className={styles.title}><Styled text={guide.title} /></h1>
-        {lead?.t === 'p' && <p className={styles.lead}>{inline(lead.text)}</p>}
-      </header>
-      {(lead?.t === 'p' ? rest : guide.blocks).map((block, at) => (
-        <GuideBlock key={at} block={block} storageKey={`gen5:check:${lessonId}:guide`} files={files} />
-      ))}
-    </section>
+    <Deck>
+      <Slide center label={where} title={<Styled text={guide.title} />} titleId="guide">
+        {lead?.t === 'p' && <p className={styles.slideLead}>{inline(lead.text)}</p>}
+        {heads.length > 0 && <div className={styles.chips}>{heads.map((head) => <a key={head.id} href={`#${head.id}`} className={styles.chipLink}><Styled text={head.text} /></a>)}</div>}
+        {sections[0].blocks.map(render)}
+      </Slide>
+      {sections.slice(1).flatMap((section, n) => packSlides(pieces(section.blocks, render)).map((page, p) => (
+        <Slide
+          key={`${section.head!.id}-${p}`}
+          label={`${String(n + 1).padStart(2, '0')}${p ? ' · 이어서' : ''}`}
+          title={<Styled text={section.head!.text} />}
+          titleId={p ? undefined : section.head!.id}
+        >
+          {page}
+        </Slide>
+      )))}
+    </Deck>
   );
 }

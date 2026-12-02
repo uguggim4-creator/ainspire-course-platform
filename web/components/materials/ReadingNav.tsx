@@ -68,6 +68,8 @@ export function ReadingTracker({ resumeLabel }: { resumeLabel?: string }) {
 
     const pick = () => {
       if (!targets.length) return;
+      // Slides on a wide screen: the Deck marks the outline for the slide it shows.
+      if (document.querySelector('[data-deck]') && window.matchMedia('(min-width: 900px)').matches) return;
       const line = window.innerHeight * 0.38;
       let id = targets[0].id;
       for (const target of targets) {

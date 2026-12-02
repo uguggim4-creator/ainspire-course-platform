@@ -756,3 +756,60 @@
 }
 :global(:root[data-theme='light']) .practice { background: #ffffff; }
 :global(:root[data-theme='light']) .fields { background: var(--bg-2); }
+
+/* ── 4기 교안 모양의 슬라이드 (Deck.tsx, 2026-12-02) ──────────────────────────
+   흰 바탕, 진한 남보라 글자, 보라 포인트, Paperlogy. 넓은 화면은 16:9 한 장씩,
+   900px 아래는 카드로 쌓는다. 슬라이드 안에서는 사이트 테마 색을 4기 토큰으로 덮는다. */
+@font-face { font-family: 'Paperlogy'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Paperlogy'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Paperlogy'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2') format('woff2'); font-weight: 800; font-display: swap; }
+
+.read:has([data-deck]) { grid-template-columns: clamp(190px, 15vw, 220px) minmax(0, 1120px) clamp(170px, 13vw, 200px); }
+.deck { position: relative; }
+.stage { display: grid; }
+.slide {
+  --ink: #1a1530; --soft-ink: #3d3658; --muted: #7a7393; --accent: #6020ff; --line: #e5dff0; --surface: #f7f3ff; --bg: #ffffff; --accent-bg: #efe8ff; --accent-ink: #4a14c8; --read-ink: #1a1530; --on-accent: #ffffff; --key-ink: #2a1f66; --text: #1a1530; --border: #e5dff0; --card: #ffffff; --purple: #6020ff; --lilac: #f7f3ff;
+  position: relative;
+  grid-area: 1 / 1;
+  aspect-ratio: 16 / 9;
+  overflow: hidden auto;
+  border-radius: 14px;
+  border: 1px solid #e5dff0;
+  background: #fff;
+  color: var(--ink);
+  font-family: 'Paperlogy', var(--font-site), sans-serif;
+  box-shadow: 0 10px 40px rgba(26, 21, 48, .10);
+  container-type: size;
+}
+.slide[data-active='false'] { visibility: hidden; }
+.slideInner { padding: clamp(26px, 3.6vw, 52px) clamp(30px, 4.4vw, 64px); font-size: clamp(14px, 1.15vw, 17px); line-height: 1.7; }
+.slide[data-center] .slideInner { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.stepLabel { font-size: .72em; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+.slideTitle { margin: 0; font-size: clamp(22px, 2.3vw, 34px); font-weight: 800; line-height: 1.3; letter-spacing: -.02em; color: var(--ink); }
+.slide[data-center] .slideTitle { font-size: clamp(28px, 3.4vw, 48px); }
+.divider { width: 56px; height: 3px; margin: 14px 0 20px; border-radius: 2px; background: var(--accent); }
+.slideLead { max-width: 46em; margin: 16px auto 0; color: var(--soft-ink); }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 22px; }
+.chipLink { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--accent); font-size: .82em; font-weight: 700; text-decoration: none; }
+.chipLink:hover { background: var(--accent); color: #fff; }
+.slide h2:not(.slideTitle), .slide h3 { color: var(--ink); }
+.slide .figure { margin: 12px 0; }
+.slide .figure img, .slide .figure video { max-height: 52cqh; width: auto; max-width: 100%; margin: 0 auto; }
+.slide .slides img { max-height: none; width: 100%; }
+.deckBar { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 14px; }
+.deckBtn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 20px; line-height: 1; cursor: pointer; }
+.deckBtn:disabled { opacity: .35; cursor: default; }
+.deckCount { min-width: 64px; text-align: center; font-size: .86em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.deckProgress { height: 3px; margin-top: 10px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.deckProgress > div { height: 100%; background: #6020ff; transform-origin: left; transition: transform .25s; }
+
+@media (max-width: 899px) {
+  .stage { gap: 16px; }
+  .slide, .slide[data-active='false'] { grid-area: auto; aspect-ratio: auto; visibility: visible; container-type: normal; }
+  .slide .figure img, .slide .figure video { max-height: 70vh; }
+  .slideInner { padding: 24px 20px; font-size: 15px; }
+  .deckBar, .deckProgress { display: none; }
+}
+@media (max-width: 980px) {
+  .read:has([data-deck]) { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import type { ReactNode } from 'react';
 import { Checks } from '@/components/materials/Checks';
+import { Deck, Slide } from '@/components/materials/Deck';
 import { Diagram } from '@/components/materials/Diagrams';
 import { ReadingLayout, type OutlineItem } from '@/components/materials/ReadingLayout';
 import { CopyNotes, Note, TermChips } from '@/components/materials/ReadingTools';
@@ -12,6 +14,7 @@ import { BOOK_IMAGES_PATH, bookChapterPath, loadBook, loadChapter, loadExtras, l
 import { course, LIBRARY_PATH } from '@/lib/catalog';
 import { loadPlanningDocGroups } from '@/lib/reading-toc';
 import { getSession } from '@/lib/session';
+import { lines, packSlides, type Piece } from '@/lib/slides';
 import { stripStyle } from '@/lib/text-style';
 import { TEXTBOOK_PATH, textbookContents } from '@/lib/textbook';
 import styles from '@/components/materials/materials.module.css';
@@ -69,62 +72,58 @@ export default async function BookChapterPage({ params }: Props) {
       outline={outline}
       resumeLabel={`${number}장`}
     >
-      <header className={styles.head} data-edit="head">
-        <div className={styles.eyebrowRow}>
-          <span className={styles.eyebrow}>1강 기획편</span>
-          {part && <span className={styles.phasePill}>{part}</span>}
-          <span className={styles.chapNum}>{String(number).padStart(2, '0')}장</span>
-        </div>
-        <h1 className={styles.title}><Styled text={chapter.title} /></h1>
-        <p className={styles.lead}><Styled text={chapter.intro} /></p>
-        {chapter.outcome && <p className={styles.outcome}><b>핵심 포인트</b><Styled text={chapter.outcome} /></p>}
-      </header>
+      <Deck>
+        <Slide center label={`1강 기획편${part ? ` · ${part}` : ''} · ${String(number).padStart(2, '0')}장`} title={<Styled text={chapter.title} />} titleId="chapter">
+          <div data-edit="head">
+            <p className={styles.slideLead}><Styled text={chapter.intro} /></p>
+            {chapter.outcome && <p className={styles.outcome}><b>핵심 포인트</b><Styled text={chapter.outcome} /></p>}
+          </div>
+        </Slide>
 
-      {chapter.sections.map((section) => (
-        <Section
-          key={section.id}
-          section={section}
-          media={media}
-          terms={terms}
-          hidden={extras.hide}
-          extras={extras.add.filter((extra) => extra.chapter === number && extra.section === section.id)}
-        />
-      ))}
+        {chapter.sections.flatMap((section, index) =>
+          sectionSlides({
+            section,
+            index,
+            media,
+            terms,
+            hidden: extras.hide,
+            extras: extras.add.filter((extra) => extra.chapter === number && extra.section === section.id),
+          }),
+        )}
 
-      {chapter.exercise && (
-        <section className={`${styles.section} ${styles.practice}`} aria-labelledby="exercise">
-          <span className={styles.eyebrow}>실습</span>
-          <h2 id="exercise" className={styles.h2Tight}><Styled text={chapter.exercise.title} /></h2>
-          <p><Styled text={chapter.exercise.intro} /></p>
-          <p className={styles.note}>적은 내용은 이 기기에만 저장</p>
-          <ol className={styles.fields}>
-            {chapter.exercise.fields.map((field) => (
-              <li key={field.id ?? field.label}>
-                <b>{field.label}</b>
-                {field.help && <span>{field.help}</span>}
-                {field.example && <em>예: {field.example}</em>}
-                <Note storageKey={`gen5:note:${chapter.id}:${field.id ?? field.label}`} label={`${field.label} 적기`} />
-              </li>
-            ))}
-          </ol>
-          <CopyNotes />
-          <h3 className={styles.h3}>확인할 것</h3>
-          <Checks storageKey={`gen5:book:${chapter.id}`} items={chapter.exercise.checklist.map((item) => (typeof item === 'string' ? item : item.text))} />
-        </section>
-      )}
+        {chapter.exercise && (
+          <Slide label="실습" title={<Styled text={chapter.exercise.title} />} titleId="exercise">
+            <p><Styled text={chapter.exercise.intro} /></p>
+            <p className={styles.note}>적은 내용은 이 기기에만 저장</p>
+            <ol className={styles.fields}>
+              {chapter.exercise.fields.map((field) => (
+                <li key={field.id ?? field.label}>
+                  <b>{field.label}</b>
+                  {field.help && <span>{field.help}</span>}
+                  {field.example && <em>예: {field.example}</em>}
+                  <Note storageKey={`gen5:note:${chapter.id}:${field.id ?? field.label}`} label={`${field.label} 적기`} />
+                </li>
+              ))}
+            </ol>
+            <CopyNotes />
+            <h3 className={styles.h3}>확인할 것</h3>
+            <Checks storageKey={`gen5:book:${chapter.id}`} items={chapter.exercise.checklist.map((item) => (typeof item === 'string' ? item : item.text))} />
+          </Slide>
+        )}
 
-      {(chapter.glossary?.length ?? 0) > 0 && (
-        <details id="glossary" className={styles.more}>
-          <summary>용어 {chapter.glossary!.length}개</summary>
-          <dl className={styles.glossary}>
-            {chapter.glossary!.map((term) => (
-              <div key={term.id} id={`term-${term.id}`}><dt>{term.term}</dt><dd>{term.definition}{term.caution && <small>주의: {term.caution}</small>}</dd></div>
-            ))}
-          </dl>
-        </details>
-      )}
-
-      {chapter.bridge && <p className={styles.bridge} data-edit="bridge"><Styled text={chapter.bridge} /></p>}
+        {((chapter.glossary?.length ?? 0) > 0 || chapter.bridge) && (
+          <Slide label="정리" title="핵심 용어" titleId="glossary">
+            {(chapter.glossary?.length ?? 0) > 0 && (
+              <dl className={styles.glossary}>
+                {chapter.glossary!.map((term) => (
+                  <div key={term.id} id={`term-${term.id}`}><dt>{term.term}</dt><dd>{term.definition}{term.caution && <small>주의: {term.caution}</small>}</dd></div>
+                ))}
+              </dl>
+            )}
+            {chapter.bridge && <p className={styles.bridge} data-edit="bridge"><Styled text={chapter.bridge} /></p>}
+          </Slide>
+        )}
+      </Deck>
 
       <div className={styles.foot}>
         {prev ? <Link className={styles.pill} href={bookChapterPath(prev.number)}>← {prev.number}장 {prev.title}</Link> : <span />}
@@ -134,47 +133,55 @@ export default async function BookChapterPage({ params }: Props) {
   );
 }
 
-function Section({ section, media, terms, hidden, extras }: { section: BookSection; media: Record<string, BookMedia>; terms: Map<string, BookTerm>; hidden: Record<string, string>; extras: BookExtra[] }) {
+/** A textbook section as one or more slides: text first, then each picture, rows, more and terms. */
+function sectionSlides({ section, index, media, terms, hidden, extras }: { section: BookSection; index: number; media: Record<string, BookMedia>; terms: Map<string, BookTerm>; hidden: Record<string, string>; extras: BookExtra[] }) {
   const items = (section.media ?? []).filter((item) => !hidden[item.id]).map((item) => media[item.id]).filter(Boolean);
   const sectionTerms = (section.terms ?? []).map((id) => terms.get(id)).filter((term): term is BookTerm => Boolean(term));
-  return (
-    <section className={styles.section} data-sec aria-labelledby={section.id}>
-      {section.layer && <span className={styles.eyebrow}>{section.layer === 'ai' ? 'AI 기획론' : '기획론'}</span>}
-      <h2 id={section.id}><Styled text={section.title} /></h2>
-      <p className={styles.sectionLead}><Styled text={section.lead} /></p>
-      {section.paragraphs.map((text, index) => <p key={index}><Styled text={text} /></p>)}
-      {section.key && <div className={styles.key}><Styled text={section.key} /></div>}
-      {extras.map((extra, index) => <ExtraFigure key={extra.title ?? extra.diagram ?? extra.images?.[0]?.src ?? index} extra={extra} />)}
-      {section.example && (
-        <div className={styles.example}>
-          <span className={styles.eyebrow}>예시</span>
-          <b><Styled text={section.example.title} /></b>
-          <p><Styled text={section.example.text} /></p>
-        </div>
-      )}
-      {items.map((item) => (
-        <figure key={item.id} className={styles.figure}>
-          <div className={styles.figHead}><b>{item.title}</b></div>
-          {item.videoSrc
-            ? <video src={`${TEXTBOOK_PATH}/${item.videoSrc}`} poster={`${TEXTBOOK_PATH}/${item.src}`} controls muted playsInline preload="none" />
-            : <ZoomImage src={`${TEXTBOOK_PATH}/${item.src}`} alt={item.alt ?? item.title} />}
-          <figcaption>{item.caption}</figcaption>
-        </figure>
-      ))}
-      {(section.rows?.length ?? 0) > 0 && (
-        <dl className={styles.rows}>
-          {section.rows!.map(([label, text]) => <div key={label}><dt><Styled text={label} /></dt><dd><Styled text={text} /></dd></div>)}
-        </dl>
-      )}
-      {section.details && (
-        <details className={styles.more}>
-          <summary><Styled text={section.details.title} /></summary>
-          {section.details.paragraphs.map((text, index) => <p key={index}><Styled text={text} /></p>)}
-        </details>
-      )}
-      {sectionTerms.length > 0 && <TermChips terms={sectionTerms.map(({ id, term, definition, caution }) => ({ id, term, definition, caution }))} />}
-    </section>
-  );
+  const pieces: Piece<ReactNode>[] = [
+    { weight: lines(section.lead), node: <p key="lead" className={styles.sectionLead}><Styled text={section.lead} /></p> },
+    ...section.paragraphs.map((text, at) => ({ weight: lines(text) + 0.4, node: <p key={`p${at}`}><Styled text={text} /></p> })),
+    ...(section.key ? [{ weight: lines(section.key) + 1.2, node: <div key="key" className={styles.key}><Styled text={section.key} /></div> }] : []),
+    ...extras.map((extra, at) => ({ weight: 10, fresh: true, node: <ExtraFigure key={`x${at}`} extra={extra} /> })),
+    ...(section.example ? [{ weight: lines(section.example.text) + 2.5, node: (
+      <div key="ex" className={styles.example}>
+        <span className={styles.eyebrow}>예시</span>
+        <b><Styled text={section.example.title} /></b>
+        <p><Styled text={section.example.text} /></p>
+      </div>
+    ) }] : []),
+    ...items.map((item) => ({ weight: 10, fresh: true, node: (
+      <figure key={item.id} className={styles.figure}>
+        <div className={styles.figHead}><b>{item.title}</b></div>
+        {item.videoSrc
+          ? <video src={`${TEXTBOOK_PATH}/${item.videoSrc}`} poster={`${TEXTBOOK_PATH}/${item.src}`} controls muted playsInline preload="none" />
+          : <ZoomImage src={`${TEXTBOOK_PATH}/${item.src}`} alt={item.alt ?? item.title} />}
+        <figcaption>{item.caption}</figcaption>
+      </figure>
+    ) })),
+    ...((section.rows?.length ?? 0) > 0 ? [{ weight: section.rows!.reduce((sum, [, text]) => sum + lines(text, 48) + 0.6, 0), node: (
+      <dl key="rows" className={styles.rows}>
+        {section.rows!.map(([label, text]) => <div key={label}><dt><Styled text={label} /></dt><dd><Styled text={text} /></dd></div>)}
+      </dl>
+    ) }] : []),
+    ...(section.details ? [{ weight: 2, node: (
+      <details key="more" className={styles.more}>
+        <summary><Styled text={section.details.title} /></summary>
+        {section.details.paragraphs.map((text, at) => <p key={at}><Styled text={text} /></p>)}
+      </details>
+    ) }] : []),
+    ...(sectionTerms.length > 0 ? [{ weight: 1.5, node: <TermChips key="terms" terms={sectionTerms.map(({ id, term, definition, caution }) => ({ id, term, definition, caution }))} /> }] : []),
+  ];
+  const layer = section.layer ? (section.layer === 'ai' ? 'AI 기획론' : '기획론') : '';
+  return packSlides(pieces).map((page, at) => (
+    <Slide
+      key={`${section.id}-${at}`}
+      label={[String(index + 1).padStart(2, '0'), layer, at ? '이어서' : ''].filter(Boolean).join(' · ')}
+      title={<Styled text={section.title} />}
+      titleId={at ? undefined : section.id}
+    >
+      {page}
+    </Slide>
+  ));
 }
 
 /** Site-only figure: side-by-side comparison grid (2–3 items) or single shot / diagram. */
