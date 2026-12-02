@@ -142,19 +142,26 @@ const draw = {
     };
     return { h: ch, body: card(x1, f.left, lineSets[0], false) + card(x2, f.right, lineSets[1], true) };
   },
-  // 짝 표: 줄마다 왼쪽 → 오른쪽 한 쌍. heads는 두 칸 이름, rows는 [왼쪽, 오른쪽] 문장.
+  // 짝 표: 줄마다 한 인물(who)과 그 인물의 왼쪽 → 오른쪽 한 쌍.
+  // heads는 두 칸 이름, rows는 {who, a, b} (who 없이 [a, b]도 됨).
   pairs(id, f) {
-    const x = 16, cw = 290, mid = W - 32 - cw * 2, x2 = x + cw + mid, rh = 48, gap = 10;
+    const x = 16, cw = 290, mid = W - 32 - cw * 2, x2 = x + cw + mid, gap = 14;
     let body = marker(id + 'a');
     body += `<rect x="${x}" y="0" width="${cw}" height="30" rx="15" fill="${INK}"/>` + text(x + cw / 2, 20, f.heads[0], { size: 15, weight: 800, fill: '#ffffff' });
     body += `<rect x="${x2}" y="0" width="${cw}" height="30" rx="15" fill="${ACCENT}"/>` + text(x2 + cw / 2, 20, f.heads[1], { size: 15, weight: 800, fill: '#ffffff' });
-    f.rows.forEach(([a, b], i) => {
-      const y = 44 + i * (rh + gap);
-      body += `<rect x="${x}" y="${y}" width="${cw}" height="${rh}" rx="12" fill="#ffffff" stroke="${LINE}" stroke-width="1" ${NS}/>` + text(x + cw / 2, y + rh / 2 + 5.5, a, { size: fit(a, 15, cw - 24), fill: INK });
-      body += `<rect x="${x2}" y="${y}" width="${cw}" height="${rh}" rx="12" fill="${SURFACE}" stroke="${ACCENT}" stroke-width="1" ${NS}/>` + text(x2 + cw / 2, y + rh / 2 + 5.5, b, { size: fit(b, 15, cw - 24), weight: 700, fill: INK });
+    let y = 44;
+    for (const r of f.rows) {
+      const { who, a, b } = Array.isArray(r) ? { a: r[0], b: r[1] } : r;
+      if (who) { body += text(x + 4, y + 15, who, { size: 15, weight: 800, fill: ACCENT, anchor: 'start' }); y += 24; }
+      const la = wrap(a, 15, cw - 28), lb = wrap(b, 15, cw - 28);
+      const rh = Math.max(la.length, lb.length) * 21 + 26;
+      const lines = (ls, cx) => ls.map((l, k) => text(cx, y + rh / 2 + 5.5 - ((ls.length - 1) * 21) / 2 + k * 21, l, { size: 15, fill: INK })).join('');
+      body += `<rect x="${x}" y="${y}" width="${cw}" height="${rh}" rx="12" fill="#ffffff" stroke="${LINE}" stroke-width="1" ${NS}/>` + lines(la, x + cw / 2);
+      body += `<rect x="${x2}" y="${y}" width="${cw}" height="${rh}" rx="12" fill="${SURFACE}" stroke="${ACCENT}" stroke-width="1" ${NS}/>` + lines(lb, x2 + cw / 2).replace(/fill="#1a1530"/g, 'font-weight="700" fill="#1a1530"');
       body += arrowLine(x + cw + 8, y + rh / 2, x2 - 8, y + rh / 2, id + 'a');
-    });
-    return { h: 44 + f.rows.length * (rh + gap) - gap, body };
+      y += rh + gap;
+    }
+    return { h: y - gap, body };
   },
   bar(id, f) {
     const m = 16, bw = W - m * 2, top = 40;
