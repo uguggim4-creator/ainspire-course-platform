@@ -8,6 +8,7 @@
 
 | 에이전트 | 할 일 | 파일·폴더 | 가지 | 시작 |
 | --- | --- | --- | --- | --- |
+| Claude | 4강 세 편으로 다시 쓰기, 교안 슬라이드 문법 | `web/content/guides/gen/`, `web/lib/guide.ts`, `web/lib/catalog.ts`, `web/components/materials/` | main | 2026-12-02 |
 
 ## 다음에 할 일 (사용자가 정한 것만)
 
