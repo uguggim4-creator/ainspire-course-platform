@@ -783,6 +783,9 @@
   container-type: size;
 }
 .slide[data-active='false'] { visibility: hidden; }
+/* 화면 스크립트가 붙기 전(data-active 없음)에는 겹쳐 그려진 슬라이드 중 맨 뒤 장이 잠깐 보였다(2026-12-02). 그동안은 첫 장만 보인다. */
+.slide:not([data-active]) { visibility: hidden; }
+.slide:first-child:not([data-active]) { visibility: visible; }
 .slideInner { padding: clamp(26px, 3.6vw, 52px) clamp(30px, 4.4vw, 64px); font-size: clamp(14px, 1.15vw, 17px); line-height: 1.7; }
 .slide[data-center] .slideInner { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .stepLabel { font-size: .72em; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
@@ -807,7 +810,7 @@
 
 @media (max-width: 899px) {
   .stage { gap: 16px; aspect-ratio: auto; grid-template: none; }
-  .slide, .slide[data-active='false'] { grid-area: auto; height: auto; visibility: visible; container-type: normal; }
+  .slide, .slide[data-active='false'], .slide:not([data-active]) { grid-area: auto; height: auto; visibility: visible; container-type: normal; }
   .slide .figure img, .slide .figure video { max-height: 70vh; }
   .slideInner { padding: 24px 20px; font-size: 15px; }
   .deckBar, .deckProgress { display: none; }
