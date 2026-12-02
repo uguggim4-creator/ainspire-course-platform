@@ -170,6 +170,11 @@ function sectionSlides({ section, index, media, terms, hidden, extras }: { secti
         {section.details.paragraphs.map((text, at) => <p key={at}><Styled text={text} /></p>)}
       </details>
     ) }] : []),
+    ...((section.notes?.length ?? 0) > 0 ? [{ weight: section.notes!.reduce((sum, note) => sum + lines(note, 90), 0.8), node: (
+      <ol key="notes" className={styles.notes} aria-label="주석">
+        {section.notes!.map((note, at) => <li key={at}><Styled text={note} /></li>)}
+      </ol>
+    ) }] : []),
     ...(sectionTerms.length > 0 ? [{ weight: 1.5, node: <TermChips key="terms" terms={sectionTerms.map(({ id, term, definition, caution }) => ({ id, term, definition, caution }))} /> }] : []),
   ];
   const layer = section.layer ? (section.layer === 'ai' ? 'AI 기획론' : '기획론') : '';

@@ -11,6 +11,8 @@ export type BookSection = {
   id: string; title: string; lead: string; paragraphs: string[]; key?: string;
   /** Which half of the chapter the section belongs to: general planning theory or its AI counterpart (2026-11-18). */
   layer?: 'theory' | 'ai';
+  /** 주석: the sources the section leans on, shown small at its end (2026-12-02). */
+  notes?: string[];
   example?: { title: string; text: string; source?: string };
   rows?: string[][];
   details?: { title: string; paragraphs: string[] };
