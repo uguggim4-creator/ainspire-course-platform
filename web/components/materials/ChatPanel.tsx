@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import styles from './chat.module.css';
+import { IDLE_RESET_MS, loadChat, saveChat, startNew, type ChatState } from './chatStore';
 
 /**
  * 대시보드 오른쪽 아래 질문 창 (2026-12-02). 실제 서비스의 채팅 상담 모양:
@@ -46,16 +47,31 @@ const I = {
   send: 'm5 12 7-7 7 7M12 19V5',
   doc: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6M16 13H8M16 17H8',
   history: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l4 2',
+  compose: 'M12 20h9M16.4 3.6a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z',
 };
+
+const when = (time: number) => new Intl.DateTimeFormat('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(time));
 
 function Mark({ size = 28 }: { size?: number }) {
   return <img className={styles.mark} src="/brand-mark.png" alt="" width={size} height={size} />;
 }
 
-export function ChatPanel({ material, faq }: { material: string; faq: Faq; dailyLimit?: number }) {
+export function ChatPanel({ material, faq, userKey }: { material: string; faq: Faq; userKey: string }) {
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<'home' | 'chat'>('home');
-  const [messages, setMessages] = useState<Message[]>([]);
+  // 대화는 이 기기의 브라우저에만 보관한다(chatStore.ts). 처음 그릴 때 불러오고, 바뀔 때마다 저장한다.
+  const [chat, setChat] = useState<ChatState>({ current: { messages: [], updatedAt: 0 }, previous: null });
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => { setChat(loadChat(userKey)); setLoaded(true); }, [userKey]);
+  useEffect(() => { if (loaded) saveChat(userKey, chat); }, [chat, loaded, userKey]);
+  const messages: Message[] = chat.current.messages;
+  const setMessages = (update: (list: Message[]) => Message[]) =>
+    setChat((state) => ({ ...state, current: { messages: update(state.current.messages), updatedAt: Date.now() } }));
+  const newConversation = () => { setChat((state) => startNew(state)); setView('home'); };
+  const openPrevious = () => {
+    setChat((state) => (state.previous ? { current: state.previous, previous: state.current.messages.length ? state.current : null } : state));
+    setView('chat');
+  };
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   // 대시보드 카드의 쌓임 순서에 갇히지 않게 body 맨 위층에 그린다.
@@ -88,11 +104,12 @@ export function ChatPanel({ material, faq }: { material: string; faq: Faq; daily
     const text = input.trim();
     if (!text || busy) return;
     const next: Message[] = [...messages, { role: 'user', text }];
-    setMessages(next);
+    setMessages(() => next);
     setInput('');
     setView('chat');
     setBusy(true);
-    const turns = next.filter((message) => !message.faq && !message.error).map(({ role, text: body }) => ({ role, text: body }));
+    // AI에는 이 대화의 최근 질문·답 2쌍만 보낸다(이어 묻기에는 충분, 주제가 바뀌어도 앞 내용이 덜 섞인다).
+    const turns = next.filter((message) => !message.faq && !message.error).map(({ role, text: body }) => ({ role, text: body })).slice(-5);
     try {
       const response = await fetch('/api/chat', {
         method: 'POST',
@@ -151,6 +168,9 @@ export function ChatPanel({ material, faq }: { material: string; faq: Faq; daily
               <b>AInspire</b>
               <span>강의 도우미</span>
             </div>
+            {view === 'chat' && messages.length > 0 && (
+              <button type="button" className={styles.newBtn} onClick={newConversation} title="새 대화"><Icon d={I.compose} size={16} /><span>새 대화</span></button>
+            )}
             <button type="button" className={styles.iconBtn} onClick={() => setOpen(false)} aria-label="닫기" title="닫기"><Icon d={I.close} /></button>
           </header>
 
@@ -166,6 +186,16 @@ export function ChatPanel({ material, faq }: { material: string; faq: Faq; daily
                   <span>
                     <b>이어서 대화</b>
                     <small>{messages[messages.length - 1].text}</small>
+                  </span>
+                  <Icon d={I.next} size={18} />
+                </button>
+              )}
+              {chat.previous && (
+                <button type="button" className={`${styles.resume} ${styles.previous}`} onClick={openPrevious}>
+                  <Icon d={I.history} size={18} />
+                  <span>
+                    <b>이전 대화 · {when(chat.previous.updatedAt)}</b>
+                    <small>{chat.previous.messages.find((message) => message.role === 'user')?.text ?? ''}</small>
                   </span>
                   <Icon d={I.next} size={18} />
                 </button>
@@ -222,7 +252,11 @@ export function ChatPanel({ material, faq }: { material: string; faq: Faq; daily
       <button
         type="button"
         className={`${styles.launcher} ${open ? styles.launcherOpen : ''}`}
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => {
+          // 화면을 오래 열어 둔 채 다시 열 때도 12시간 규칙을 지킨다.
+          if (!open) setChat((state) => (state.current.messages.length && Date.now() - state.current.updatedAt > IDLE_RESET_MS ? startNew(state) : state));
+          setOpen((value) => !value);
+        }}
         aria-expanded={open}
         aria-label={open ? '도우미 닫기' : '도우미 열기'}
       >

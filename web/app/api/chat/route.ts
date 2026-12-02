@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   const slide = typeof body?.slide === 'string' ? body.slide.slice(0, 120) : null;
   const turns = (Array.isArray(body?.turns) ? body.turns : [])
     .filter((turn): turn is Turn => Boolean(turn) && (turn.role === 'user' || turn.role === 'assistant') && typeof turn.text === 'string' && turn.text.trim().length > 0)
-    .slice(-6)
+    .slice(-5) // 지금 질문 + 앞의 질문·답 2쌍
     .map((turn) => ({ role: turn.role, text: turn.text.slice(0, turn.role === 'user' ? MAX_QUESTION : 3000) }));
   while (turns.length && turns[0].role !== 'user') turns.shift();
   if (!ref || !turns.length || turns[turns.length - 1].role !== 'user') return NextResponse.json({ error: 'bad_request' }, { status: 400 });

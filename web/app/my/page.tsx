@@ -92,7 +92,7 @@ export default async function DashboardPage() {
         )) : <p className={styles.period}>열린 편이 없어요.</p>}
         <p className={`${styles.muted} ${styles.small}`}>결제일부터 {VIEW_DAYS}일</p>
       </section>
-      {open.length > 0 && chatSlot('home')}
+      {open.length > 0 && chatSlot('home', session.userId)}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useTransition } from 'react';
+import { clearAllChats } from '@/components/materials/chatStore';
 import { confirmCode, requestCode, type LoginState } from './actions';
 
 /*
@@ -77,6 +78,9 @@ export function LoginForm({ next }: { next: string }) {
   const [now, setNow] = useState(() => Date.now());
   const [pending, startTransition] = useTransition();
   const onCodeScreen = state.step === 'code' || sending !== null;
+
+  // 로그인 화면에 왔다 = 로그아웃했거나 세션이 끝났다: 이 기기에 남은 질문 창 대화를 지운다.
+  useEffect(() => { clearAllChats(); }, []);
 
   useEffect(() => {
     if (!onCodeScreen) return;
