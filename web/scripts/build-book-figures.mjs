@@ -104,7 +104,23 @@ const draw = {
     });
     return { h: y - gap, body };
   },
+  // 위 줄의 칸들이 아래 한 칸으로 모인다. 슬라이드는 가로가 넓어서, 세로로 쌓으면 도식이 작아진다.
   merge(id, f) {
+    const n = f.items.length, gap = 16, m = 16;
+    const bw = (W - m * 2 - gap * (n - 1)) / n;
+    const bh = Math.max(84, ...f.items.map((it) => boxNeed(it, bw)));
+    const ow = 360, ox = (W - ow) / 2, oy = bh + 46, oh = Math.max(70, boxNeed(f.out, ow));
+    let body = marker(id + 'a');
+    f.items.forEach((it, i) => {
+      const x = m + i * (bw + gap), cx = x + bw / 2;
+      body += box(x, 0, bw, bh, it, false);
+      const ex = ox + ow * ((i + 0.5) / n);
+      body += `<path d="M${cx} ${bh + 3} C ${cx} ${bh + 26}, ${ex} ${oy - 24}, ${ex} ${oy - 6}" fill="none" stroke="${ACCENT}" stroke-width="1.2" ${NS} marker-end="url(#${id}a)"/>`;
+    });
+    body += box(ox, oy, ow, oh, f.out, true);
+    return { h: oy + oh, body };
+  },
+  mergeSide(id, f) {
     const n = f.items.length, bw = 250, gap = 18, x = 16;
     const hs = f.items.map((it) => Math.max(64, boxNeed(it, bw)));
     const H = hs.reduce((a, b) => a + b, 0) + gap * (n - 1), cy = H / 2;

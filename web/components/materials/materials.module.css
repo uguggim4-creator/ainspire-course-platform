@@ -851,3 +851,23 @@
 .bookFigure svg { display: block; width: 100% !important; height: auto !important; flex-shrink: 1; stroke: none; stroke-width: 1px; fill: #1a1530; }
 /* 사이트 메뉴 아이콘 규칙(.app svg {stroke: currentcolor; stroke-width: 1.6px})이 도식의 상자·글자에 테두리를 덧씌우지 않게 막는다 */
 .figureText { margin: 6px 0 0; font-size: 1.02em; line-height: 1.75; color: var(--soft-ink); }
+
+/* 슬라이드 안 실습 칸: "적어 보기" 단추를 오른쪽에 두어 세로 길이를 줄인다(글씨가 작아지지 않게, 2026-12-02). */
+.slide .fields { margin: 10px 0; }
+.slide .fields > li { grid-template-columns: minmax(0, 1fr) auto; column-gap: 18px; row-gap: 4px; padding: 11px 0 11px 34px; }
+.slide .fields > li::before { top: 12px; }
+.slide .fields > li > b, .slide .fields > li > span, .slide .fields > li > em { grid-column: 1; }
+.slide .fields > li > .noteOpen { grid-column: 2; grid-row: 1 / span 3; align-self: center; margin-top: 0; white-space: nowrap; }
+.slide .fields > li > .noteBox, .slide .fields > li > .saved { grid-column: 1 / -1; }
+.exerciseFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.exerciseFoot > * { margin: 0; }
+/* 사진·영상이 표나 글과 한 슬라이드에 있으면 사진을 먼저 줄여 글씨가 작아지지 않게 한다. */
+.slide .figure img, .slide .figure video { max-height: 56cqh; }
+.slide:has(.rows) .figure img, .slide:has(.rows) .figure video, .slide:has(.key) .figure img, .slide:has(.key) .figure video, .slide:has(.lead) .figure img, .slide:has(.lead) .figure video { max-height: 44cqh; }
+.slide:has(p) .figure img, .slide:has(p) .figure video, .slide:has(dl) .figure img, .slide:has(dl) .figure video { max-height: 42cqh; }
+.slide .bookFigure { max-width: min(100%, 760px, 96cqh); }
+.slide:has(p):not(:has(.slides)) img, .slide:has(p):not(:has(.slides)) video { max-height: 42cqh; width: auto; max-width: 100%; object-fit: contain; }
+.slide .stack .shot .zoom img, .slide .stack .shot video, .slide .shot .zoom img { max-height: 42cqh; }
+.slide .shot video { max-height: 42cqh; }
+.slide:has(dl) .shot .zoom img, .slide:has(dl) .shot video { max-height: 34cqh; }
+.slide:has(.rows) img, .slide:has(.rows) video { max-height: 32cqh !important; }

@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { Checks } from '@/components/materials/Checks';
 import { Deck, Slide } from '@/components/materials/Deck';
 import { Diagram } from '@/components/materials/Diagrams';
 import { ReadingLayout, type OutlineItem } from '@/components/materials/ReadingLayout';
@@ -101,7 +100,6 @@ export async function renderBookChapter(raw: string, key: BookKey) {
         {chapter.exercise && (
           <Slide label="실습" title={<Styled text={chapter.exercise.title} />} titleId="exercise">
             <p><Styled text={chapter.exercise.intro} /></p>
-            <p className={styles.note}>적은 내용은 이 기기에만 저장</p>
             <ol className={styles.fields}>
               {chapter.exercise.fields.map((field) => (
                 <li key={field.id ?? field.label}>
@@ -112,9 +110,10 @@ export async function renderBookChapter(raw: string, key: BookKey) {
                 </li>
               ))}
             </ol>
-            <CopyNotes />
-            <h3 className={styles.h3}>확인할 것</h3>
-            <Checks storageKey={`gen5:book:${chapter.id}`} items={chapter.exercise.checklist.map((item) => (typeof item === 'string' ? item : item.text))} />
+            <div className={styles.exerciseFoot}>
+              <CopyNotes />
+              <span className={styles.note}>적은 내용은 이 기기에만 저장</span>
+            </div>
           </Slide>
         )}
 
