@@ -179,7 +179,7 @@ function sectionSlides({ section, index, figures, media, terms, hidden, extras }
         <figcaption>{item.caption}</figcaption>
       </figure>
     ) })),
-    ...((section.rows?.length ?? 0) > 0 ? [{ weight: section.rows!.reduce((sum, [, text]) => sum + lines(text, 48) + 0.6, 0), node: (
+    ...((section.rows?.length ?? 0) > 0 ? [{ weight: section.rowsStyle === 'cards' ? 4 : section.rows!.reduce((sum, [label, text]) => sum + Math.max(lines(text, 34), lines(label, 26)) + 1.1, 0), node: (
       <dl key="rows" className={section.rowsStyle === 'cards' ? styles.rowCards : styles.rows}>
         {section.rows!.map(([label, text]) => <div key={label}><dt><Styled text={label} /></dt><dd><Styled text={text} /></dd></div>)}
       </dl>
