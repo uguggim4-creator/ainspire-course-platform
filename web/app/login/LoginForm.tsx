@@ -23,7 +23,18 @@ function maskPhone(raw: string): string | null {
   return /^01[016789][0-9]{7,8}$/.test(digits) ? `${digits.slice(0, 3)}-****-${digits.slice(-4)}` : null;
 }
 
-const clock = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+/** Digits as typed → "010-1234-5678" (old 10-digit 011 etc.: "011-123-4567"). */
+function formatPhone(raw: string): string {
+  let digits = raw.replace(/\D/g, '');
+  if (digits.startsWith('82')) digits = `0${digits.slice(2)}`;
+  digits = digits.slice(0, 11);
+  if (digits.length <= 3) return digits;
+  if (digits.length <= 7) return `${digits.slice(0, 3)}-${digits.slice(3)}`;
+  const mid = digits.length === 10 && !digits.startsWith('010') ? 6 : 7;
+  return `${digits.slice(0, 3)}-${digits.slice(3, mid)}-${digits.slice(mid)}`;
+}
+
+const clock =(sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 
 function CodeBoxes({ onChange }: { onChange: (code: string) => void }) {
   const [digits, setDigits] = useState<string[]>(Array(6).fill(''));
@@ -75,6 +86,7 @@ export function LoginForm({ next }: { next: string }) {
   const [sending, setSending] = useState<{ phone: string; masked: string } | null>(null);
   const [sentAt, setSentAt] = useState(0); // client clock, for the 3-minute and resend countdowns
   const [code, setCode] = useState('');
+  const [phoneText, setPhoneText] = useState('');
   const [now, setNow] = useState(() => Date.now());
   const [pending, startTransition] = useTransition();
   const onCodeScreen = state.step === 'code' || sending !== null;
@@ -159,7 +171,7 @@ export function LoginForm({ next }: { next: string }) {
       <h1>휴대폰번호로 로그인</h1>
       <p className="guide">아임웹(ainspire.co.kr)에 등록된 번호를 입력해 주세요.</p>
       <label className="phone-field">
-        <input name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="휴대폰번호" aria-label="휴대폰번호" required />
+        <input name="phone" type="tel" inputMode="numeric" autoComplete="tel" placeholder="010-0000-0000" aria-label="휴대폰번호" maxLength={13} required value={phoneText} onChange={(event) => setPhoneText(formatPhone(event.target.value))} />
       </label>
       {state.step === 'phone' && state.error && <p className="error" role="alert">{state.error}</p>}
       <button type="submit" className="btn btn-primary btn-block">인증번호 발송</button>
