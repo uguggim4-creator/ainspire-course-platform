@@ -23,6 +23,8 @@
 
 ## 최근 작업
 
+- 2026-12-03 [claude] 2강 기획 심화편 추가: work-pc에서 받은 완성 HTML 교재 10장(사진·영상 702개, 약 450MB, 원본 사본 기획강의/기획심화_site)을 비공개 버킷 advanced/에 올리고 /my/advanced로 수강생에게만 보냄(편 gen5-advanced, 5기 그룹). 뒤 강의 번호를 한 칸씩 밀어 기본 영상 편집 3강·AI 영상 편집 4강·AI 생성 기본 5강·준비 중 6~9강(편 id는 그대로), 4강 교안 본문의 다른 강 번호와 /basic 이름도 고침. 다시 올릴 때는 web/scripts/upload-advanced.mjs <폴더>. / typecheck·npm test 통과, 로컬에서 목록·슬라이드·사진·영상 확인 / 이 편은 EDIT로 고칠 수 없음, 원본 폰트 15개는 원본에도 없음(404)
+- 2026-12-03 [claude] 이메일 로그인 운영 확인: 사용자 계정으로 메일 수신과 로그인 성공
 - 2026-12-03 Claude: 이메일 로그인 추가. 로컬만, 배포 안 함.
   - 로그인 화면에 「휴대폰 번호 / 이메일」 탭. 이메일은 아임웹 `memberUid`(=가입 이메일)로 회원을 찾고, Resend로 인증번호 메일을 보냄(`web/lib/mail.ts`, 보내는 주소 no-reply@ainspire.co.kr). 인증번호 규칙(3분·5회·1분 간격·시간당 5회)은 휴대폰과 같은 `lib/otp.ts`를 씀(키 `email:<주소>`).
   - Resend: Vercel Marketplace 연동(무료), `RESEND_API_KEY`·`RESEND_EMAIL_DOMAIN`이 Production·Preview에 있음. ainspire.co.kr DNS(아임웹 관리자 → 도메인 → 네임서버 설정)에 resend._domainkey·send·rsend·_dmarc 4줄 추가, Resend 인증 완료.

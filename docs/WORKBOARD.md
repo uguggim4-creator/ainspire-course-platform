@@ -8,7 +8,6 @@
 
 | 에이전트 | 할 일 | 파일·폴더 | 가지 | 시작 |
 | --- | --- | --- | --- | --- |
-| Claude | 2강 기획 심화편 추가, 강의 번호 한 칸씩 밀기 | web/lib/catalog.ts, web/app/my/advanced, web/components/library, web/lib/storage-file.ts, content/guides(번호), web/app/basic | main | 2026-12-03 16:40 |
 
 ## 다음에 할 일 (사용자가 정한 것만)
 
