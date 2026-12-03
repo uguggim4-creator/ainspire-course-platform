@@ -3,7 +3,8 @@ import { createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto
 import { rest, supabaseConfigured } from './supabase';
 
 /**
- * Phone verification codes for login.
+ * Verification codes for login. The key is a phone ("01012345678") or an email
+ * key ("email:ab@gmail.com"); the gen5_otp_* column is still called phone.
  *
  * Codes are stored only as an HMAC, expire after 3 minutes, allow 5 wrong
  * tries, and a phone can get a new code at most once a minute and 5 times an
@@ -52,7 +53,7 @@ const supabaseStore: OtpStore = {
   },
   async recentSends(phone, now) {
     const since = new Date(now - 60 * 60 * 1000).toISOString();
-    const rows = await rest<{ sent_at: string }[]>(`gen5_otp_sends?phone=eq.${phone}&sent_at=gte.${encodeURIComponent(since)}&select=sent_at&order=sent_at.asc`);
+    const rows = await rest<{ sent_at: string }[]>(`gen5_otp_sends?phone=eq.${encodeURIComponent(phone)}&sent_at=gte.${encodeURIComponent(since)}&select=sent_at&order=sent_at.asc`);
     return rows.map((row) => Date.parse(row.sent_at));
   },
   async recordSend(phone, now) {

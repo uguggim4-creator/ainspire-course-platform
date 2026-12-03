@@ -1,14 +1,14 @@
 import 'server-only';
 import { createHash } from 'node:crypto';
 import { parts, VIEW_DAYS, type Part } from './catalog';
-import { findMembersByPhone, firstPaidGroupPass, getMember } from './imweb';
+import { findMembersByEmail, findMembersByPhone, firstPaidGroupPass, getMember, type ImwebMember } from './imweb';
 import { rest } from './supabase';
 
 /**
  * Member directory + grant source.
  *
- * Login is by phone: the phone is proven with a one-time code (lib/otp.ts)
- * before findByPhone is used to open a session.
+ * Login is by phone or by the Imweb sign-up email: either is proven with a
+ * one-time code (lib/otp.ts) before findByPhone / findByEmail opens a session.
  * - live (APP_MODE=live): Imweb GET /member-info/members?callnum=. A part opens
  *   only while the member is in one of its Imweb groups (lib/catalog.ts), for
  *   VIEW_DAYS from the payment date of the order that granted the group.
@@ -36,6 +36,8 @@ export type Member = { userId: string; displayName: string; email?: string };
 
 export interface MemberDirectory {
   findByPhone(phone: string): Promise<Member | null>;
+  /** Email is already normalized (normalizeEmail). */
+  findByEmail(email: string): Promise<Member | null>;
   grantsFor(userId: string): Promise<GrantInput[]>;
 }
 
@@ -44,6 +46,12 @@ export function normalizePhone(raw: string): string | null {
   let digits = raw.replace(/\D/g, '');
   if (digits.startsWith('82')) digits = `0${digits.slice(2)}`;
   return /^01[016789][0-9]{7,8}$/.test(digits) ? digits : null;
+}
+
+/** Lower-cased email ("Ab@Gmail.com " → "ab@gmail.com"), or null. */
+export function normalizeEmail(raw: string): string | null {
+  const email = raw.trim().toLowerCase();
+  return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null;
 }
 
 type MockRecord = Member & { phones: string[]; grants: GrantInput[] };
@@ -83,11 +91,12 @@ const MOCK_MEMBERS: MockRecord[] = [
  * Imweb lookup exists. IDs are positional so the number never leaves the env.
  */
 function testMembers(): MockRecord[] {
-  return (process.env.LOGIN_TEST_PHONES ?? '')
+  const emails = (process.env.LOGIN_TEST_EMAILS ?? '').split(',').map((raw) => normalizeEmail(raw)).filter((email): email is string => email !== null);
+  return [...(process.env.LOGIN_TEST_PHONES ?? '')
     .split(',')
     .map((raw) => normalizePhone(raw))
     .filter((phone): phone is string => phone !== null)
-    .map((phone, index) => {
+    .map((phone, index): MockRecord => {
       const userId = `test-member-${index + 1}`;
       return {
         userId,
@@ -99,12 +108,27 @@ function testMembers(): MockRecord[] {
           status: 'active', startsAt: '2026-10-01T00:00:00+09:00', endsAt: null,
         }],
       };
-    });
+    }),
+  ...emails.map((email, index): MockRecord => {
+    const userId = `test-email-member-${index + 1}`;
+    return {
+      userId, displayName: `테스트 수강생 (이메일) ${index + 1}`, email, phones: [],
+      grants: [{
+        source: 'manual', userId, courseId: 'gen5-planning', manualGrantId: `local-test-email-${index + 1}`,
+        authorizedBy: 'local-env', authorizationVerified: true,
+        status: 'active', startsAt: '2026-10-01T00:00:00+09:00', endsAt: null,
+      }],
+    };
+  })];
 }
 
 export const mockDirectory: MemberDirectory = {
   async findByPhone(phone) {
     const record = [...MOCK_MEMBERS, ...testMembers()].find((member) => member.phones.includes(phone));
+    return record ? { userId: record.userId, displayName: record.displayName, email: record.email } : null;
+  },
+  async findByEmail(email) {
+    const record = [...MOCK_MEMBERS, ...testMembers()].find((member) => member.email === email);
     return record ? { userId: record.userId, displayName: record.displayName, email: record.email } : null;
   },
   async grantsFor(userId) {
@@ -244,17 +268,23 @@ function allowedGrants(userId: string): GrantInput[] {
   }));
 }
 
+/** One phone or email can belong to several Imweb accounts; prefer one that is in a part's group. */
+async function pickMember(members: ImwebMember[]): Promise<Member | null> {
+  const partGroups = new Set(parts.flatMap((part) => part.imwebGroups));
+  const member = members.find((candidate) => candidate.group?.some((code) => partGroups.has(code))) ?? members[0];
+  // The search already carries the groups: saving them spares the first pages an Imweb call.
+  if (member?.group) await rememberGroups(member.memberCode, member.group);
+  return member ? { userId: `imweb:${member.memberCode}`, displayName: member.name?.trim() || '수강생', email: member.email?.trim() || undefined } : null;
+}
+
 const liveDirectory: MemberDirectory = {
   async findByPhone(phone) {
     const allowed = allowedPhoneId(phone);
     if (allowed) return { userId: allowed, displayName: '운영자' };
-    // One phone can belong to several Imweb accounts; prefer one that is in a part's group.
-    const members = await findMembersByPhone(phone);
-    const partGroups = new Set(parts.flatMap((part) => part.imwebGroups));
-    const member = members.find((candidate) => candidate.group?.some((code) => partGroups.has(code))) ?? members[0];
-    // The search already carries the groups: saving them spares the first pages an Imweb call.
-    if (member?.group) await rememberGroups(member.memberCode, member.group);
-    return member ? { userId: `imweb:${member.memberCode}`, displayName: member.name?.trim() || '수강생', email: member.email?.trim() || undefined } : null;
+    return pickMember(await findMembersByPhone(phone));
+  },
+  async findByEmail(email) {
+    return pickMember(await findMembersByEmail(email));
   },
   async grantsFor(userId) {
     if (userId.startsWith('allow:')) {
@@ -307,6 +337,6 @@ export function memberDirectory(): MemberDirectory {
 }
 
 export const DEMO_ACCOUNTS = [
-  { phone: '010-0000-0001', note: '아임웹에서 5기 결제 → 수강 가능' },
+  { phone: '010-0000-0001', note: '아임웹에서 5기 결제 → 수강 가능 (이메일 demo.student@example.com)' },
   { phone: '010-0000-0002', note: '입금 대기만 있음 → 수강 불가' },
 ];

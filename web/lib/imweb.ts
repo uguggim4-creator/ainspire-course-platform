@@ -134,6 +134,16 @@ export async function findMembersByPhone(phone: string): Promise<ImwebMember[]> 
   return [...found.values()];
 }
 
+/**
+ * Members whose login id (uid) is this email. Imweb sign-up uses the email as the id;
+ * the API has no email filter, so memberUid is used and the answer is checked again here.
+ */
+export async function findMembersByEmail(email: string): Promise<ImwebMember[]> {
+  const result = await apiGet<{ data?: { list?: (ImwebMember & { uid?: string })[] } }>('/member-info/members', { page: '1', limit: '20', memberUid: email });
+  const same = (value?: string) => value?.trim().toLowerCase() === email;
+  return (result.data?.list ?? []).filter((member) => same(member.uid) || same(member.email));
+}
+
 /** The member, with the codes of the member groups they belong to, or null. */
 export async function getMember(memberCode: string): Promise<ImwebMember | null> {
   const result = await apiGet<MemberList>('/member-info/members', { page: '1', limit: '1', memberCode });

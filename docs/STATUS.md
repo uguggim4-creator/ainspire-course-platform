@@ -23,6 +23,12 @@
 
 ## 최근 작업
 
+- 2026-12-03 Claude: 이메일 로그인 추가. 로컬만, 배포 안 함.
+  - 로그인 화면에 「휴대폰 번호 / 이메일」 탭. 이메일은 아임웹 `memberUid`(=가입 이메일)로 회원을 찾고, Resend로 인증번호 메일을 보냄(`web/lib/mail.ts`, 보내는 주소 no-reply@ainspire.co.kr). 인증번호 규칙(3분·5회·1분 간격·시간당 5회)은 휴대폰과 같은 `lib/otp.ts`를 씀(키 `email:<주소>`).
+  - Resend: Vercel Marketplace 연동(무료), `RESEND_API_KEY`·`RESEND_EMAIL_DOMAIN`이 Production·Preview에 있음. ainspire.co.kr DNS(아임웹 관리자 → 도메인 → 네임서버 설정)에 resend._domainkey·send·rsend·_dmarc 4줄 추가, Resend 인증 완료.
+  - 확인: typecheck, npm test 29개, mock 모드에서 비회원 이메일 거절·데모 이메일 로그인. 못 한 것: 실제 메일 발송과 실제 아임웹 계정 로그인(로컬에 Resend 키 없음, 배포 뒤 확인).
+  - 휴대폰 자동 하이픈(b4a78c8)도 아직 배포 전.
+
 - 2026-12-02 Claude: 기획편 다듬기 운영 배포(i7anzy8mm): 1장 문장·절 순서(소재→점검→기획 의도→AI), 「이 소재로 써도 될까」, 도식이 슬라이드 높이를 채움, 표 왼쪽 칸 자동 너비, '길이별로'를 장마다 제목+가로 카드 4칸, 실습 적는 칸 흰 바탕, 2~11장 AI 절을 관련 절 뒤로. 그 전 배포들: 질문 창은 홈·강의실·자료 목록, 자료 메뉴는 카드만 남김, 슬라이드 첫 깜빡임 수정, 도식 글자 선 수정.
 
 - 2026-12-02 Claude: 교재·교안 「질문」 창(자주 묻는 질문 + AI 답변) 만듦. 로컬만, 배포 안 함.

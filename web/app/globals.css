@@ -143,6 +143,9 @@ html { zoom: var(--z); }
 .phone-field:focus-within { border-color: var(--accent); color: var(--accent); }
 .phone-field input { flex: 1; min-width: 0; padding: 12px 0; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 16px; outline: none; }
 .phone-field input::placeholder { color: var(--muted); }
+.login-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 0 0 22px; border-radius: 12px; background: rgba(0, 0, 0, 0.35); }
+.login-tabs button { min-height: 40px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; }
+.login-tabs button[aria-selected='true'] { background: var(--surface); color: var(--text); font-weight: 700; box-shadow: 0 1px 2px #0000001f; }
 .keep-note { font-size: 12px !important; margin: 14px 0 0 !important; text-align: center; color: var(--muted) !important; }
 .demo-note { width: min(520px, 100%); font-size: 12px; color: var(--muted); line-height: 1.6; padding: 0 4px; }
 .demo-note strong { color: var(--warn); font-weight: 700; margin-right: 6px; }
@@ -173,6 +176,7 @@ html { zoom: var(--z); }
 :root[data-theme='light'] .btn:hover { border-color: var(--accent); }
 :root[data-theme='light'] .btn-primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
 :root[data-theme='light'] .btn-primary:disabled, :root[data-theme='light'] .btn-primary[aria-disabled='true'] { opacity: 1; background: #d9cdfb; color: #ffffff; }
+:root[data-theme='light'] .login-tabs { background: var(--bg-2); }
 :root[data-theme='light'] .phone-field, :root[data-theme='light'] .field input { background: var(--bg-2); border-color: var(--line); }
 :root[data-theme='light'] .otp input { background: var(--bg-2); border-color: var(--line); color: var(--ink); caret-color: var(--accent); }
 :root[data-theme='light'] .otp input:focus { background: var(--surface); border-color: var(--accent); box-shadow: 0 0 0 3px #6b3ff22e; }

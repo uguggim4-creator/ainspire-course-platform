@@ -8,7 +8,6 @@
 
 | 에이전트 | 할 일 | 파일·폴더 | 가지 | 시작 |
 | --- | --- | --- | --- | --- |
-| Claude | 이메일 로그인(아임웹 가입 이메일 + Resend 인증번호) | web/app/login, web/lib/{members,imweb,otp,mail}.ts | main | 2026-12-03 |
 
 ## 다음에 할 일 (사용자가 정한 것만)
 
