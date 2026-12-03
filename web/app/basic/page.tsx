@@ -24,7 +24,7 @@ export default function BasicIndexPage() {
         <Link href="/my" style={{ padding: '6px 14px', borderRadius: 999, border: '1px solid var(--line)' }}>내 강의실 →</Link>
       </nav>
       <section className={`${styles.card} ${styles.span2}`}>
-        <h1 className={styles.title}>2강 기본 영상 편집</h1>
+        <h1 className={styles.title}>3강 기본 영상 편집</h1>
         <p className={styles.muted}>Premiere Pro로 15초 세로 쇼츠 만들기. 4단계, 6장.</p>
         <figure style={{ margin: '14px 0 0' }}>
           <video src="/basic/files/basic/v4-after.mp4#t=0.5" controls playsInline preload="metadata"

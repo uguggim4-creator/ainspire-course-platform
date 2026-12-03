@@ -23,6 +23,9 @@ export type Course = {
 };
 
 export const DIRECTING_PART_ID = 'gen5-directing';
+/** 2강 기획 심화편: 완성된 HTML 교재(10장)를 그대로 올린 편, /my/advanced (사용자 지시 2026-12-03). */
+export const ADVANCED_PART_ID = 'gen5-advanced';
+export const ADVANCED_PATH = '/my/advanced';
 
 export const course: Course = {
   courseId: 'gen5-planning',
@@ -81,15 +84,17 @@ export type Part = { id: string; name: string; imwebGroups: string[]; lessonIds:
 export const parts: Part[] = [
   // 아임웹 그룹 "5기 강의 수강생" (2026-10-29 생성).
   { id: course.courseId, name: '1강 기획편', slug: 'planning', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'] },
+  // 2강 기획 심화편: 기획편을 깊게 다룬 10장. 이 편이 들어오며 뒤 강의 번호를 한 칸씩 밀었다(사용자 지시 2026-12-03). id는 그대로 둔다(수강 근거가 id에 매달림).
+  { id: ADVANCED_PART_ID, name: '2강 기획 심화편', slug: 'advanced', imwebGroups: ['g20261029d88221d84b922'], lessonIds: [] },
   // 연출편: 1강 교재의 샷·렌즈~콘티(옛 7~14장)를 떼어 낸 따로운 강의(사용자 지시 2026-12-02). 번호는 아직 정하지 않음.
   { id: DIRECTING_PART_ID, name: '연출편', slug: 'directing', imwebGroups: ['g20261029d88221d84b922'], lessonIds: [] },
   // 당분간 기획편과 같은 그룹으로 연다(사용자 결정 2026-10-30 "일단 다 열어봐"). 전용 그룹이 생기면 바꾼다.
-  { id: 'gen5-basic', name: '2강 기본 영상 편집', slug: 'basic', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'bc'] },
-  // 3강도 같은 5기 그룹으로 연다(2강과 같은 결정). /basic처럼 공개하지는 않는다.
-  { id: 'gen5-part3', name: '3강 AI 영상 편집', slug: 'ai', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['a1', 'a2', 'a4', 'a5', 'a6', 'a3'] },
-  // 4강도 같은 5기 그룹으로 연다(2·3강과 같은 결정).
-  { id: 'gen5-part4', name: '4강 AI 생성 기본', slug: 'gen', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['g1', 'g2', 'g3', 'g4', 'g5'] },
-  ...[5, 6, 7, 8, 9].map((n) => ({ id: `gen5-part${n}`, name: `${n}강`, imwebGroups: [], lessonIds: [] })),
+  { id: 'gen5-basic', name: '3강 기본 영상 편집', slug: 'basic', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'bc'] },
+  // 4강(옛 3강)도 같은 5기 그룹으로 연다. /basic처럼 공개하지는 않는다. id gen5-part3은 옛 번호 그대로.
+  { id: 'gen5-part3', name: '4강 AI 영상 편집', slug: 'ai', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['a1', 'a2', 'a4', 'a5', 'a6', 'a3'] },
+  // 5강(옛 4강)도 같은 5기 그룹으로 연다. id gen5-part4는 옛 번호 그대로.
+  { id: 'gen5-part4', name: '5강 AI 생성 기본', slug: 'gen', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['g1', 'g2', 'g3', 'g4', 'g5'] },
+  ...[6, 7, 8, 9].map((n) => ({ id: `gen5-part${n}`, name: `${n}강`, imwebGroups: [], lessonIds: [] })),
   { id: 'gen5-secret', name: '시크릿강의', imwebGroups: [], lessonIds: [] },
 ];
 

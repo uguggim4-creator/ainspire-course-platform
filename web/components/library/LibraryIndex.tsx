@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { LibraryView, type LibraryPart } from '@/components/library/LibraryView';
 import { partStatuses } from '@/lib/access';
-import { course, DIRECTING_PART_ID, materialPath, SITE_LINKS } from '@/lib/catalog';
+import { ADVANCED_PART_ID, ADVANCED_PATH, course, DIRECTING_PART_ID, materialPath, SITE_LINKS } from '@/lib/catalog';
 import { getLessonContent } from '@/lib/lesson-content';
 import { getSession } from '@/lib/session';
 import { bookChapterPath } from '@/lib/book';
@@ -13,7 +13,7 @@ import styles from '@/components/dashboard/dashboard.module.css';
  * 영상 기본편 교안). The card opens the first page; chapters and 회 are in the
  * reading page's left table of contents. Locked parts get no link.
  */
-/** Card text for the parts read as 회 guides (2강, 3강, 4강). */
+/** Card text for the parts read as 회 guides (3강, 4강, 5강). */
 const GUIDE_CARDS: Record<string, Pick<LibraryPart, 'tone' | 'points'>> = {
   'gen5-basic': { tone: 'teal', points: ['컷 · 화면 → 움직임 · 색 · 소리', '다듬기 → AI · Export'] },
   'gen5-part3': { tone: 'amber', points: ['Claude Code · Codex · 지시문', 'FFmpeg · FilmCraft · CapCut · Premiere MCP'] },
@@ -37,6 +37,13 @@ export async function LibraryIndex({ only }: { only?: string }) {
         // 강별 자료 sit in the reading page's table of contents, not on the card.
         href: open ? bookChapterPath(1) : undefined, resume: true, tone: 'violet',
         points: ['영화·드라마 기획(1~6장) → 광고 기획(7~11장)', `교재 ${book.chapters.length}장 · 실습`], total: book.chapters.length,
+      }];
+    }
+    if (part.id === ADVANCED_PART_ID) {
+      return [{
+        id: part.id, name: part.name, open, kind: '교재 · 10장', title: part.name, subtitle: '이야기의 본질부터 고쳐쓰기까지',
+        href: open ? `${ADVANCED_PATH}/index.html` : undefined, resume: false, tone: 'violet',
+        points: ['전제 · 인물 · 갈등 → 구조 · 장면 · 정보', '서브텍스트 · 고쳐쓰기 · 사진 · 영상 · 실습'], total: 10,
       }];
     }
     if (part.id === DIRECTING_PART_ID && directing) {

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { partStatuses } from '@/lib/access';import { classPath, course, isPreparing, SITE_LINKS, VIEW_DAYS } from '@/lib/catalog';
+import { partStatuses } from '@/lib/access';import { ADVANCED_PART_ID, ADVANCED_PATH, classPath, course, isPreparing, SITE_LINKS, VIEW_DAYS } from '@/lib/catalog';
 import { latestNotices } from '@/lib/notices';
 import { allProgress, latestResumable, partWatched } from '@/lib/progress';
 import { clock } from '@/lib/video';
@@ -47,15 +47,17 @@ export default async function DashboardPage() {
         <h2 id="parts-title">내 편 현황</h2>
         <div className={styles.parts}>
           {statuses.map(({ part, open: isOpen }) => {
-            const preparing = isPreparing(part);
+            // 2강 기획 심화편은 영상 없이 교재만 있는 편: 강의 수 대신 교재로 들어간다.
+            const book = part.id === ADVANCED_PART_ID;
+            const preparing = isPreparing(part) && !book;
             const shut = !isOpen || preparing;
             return (
               <div key={part.id} className={`${styles.part} ${shut ? styles.locked : ''}`}>
                 <strong>{shut && <InlineIcon name="lock" />}{part.name}{shut && <span className={styles.sr}> (잠김)</span>}</strong>
-                {!preparing && <span className={styles.meta}>{part.lessonIds.length}개 강의{isOpen && percentOf(part) !== null && ` · ${percentOf(part)}% 수강`}</span>}
+                {!preparing && <span className={styles.meta}>{book ? '교재 10장' : `${part.lessonIds.length}개 강의`}{isOpen && percentOf(part) !== null && ` · ${percentOf(part)}% 수강`}</span>}
                 {isOpen && percentOf(part) !== null && <span className={styles.bar} aria-hidden="true"><span style={{ width: `${percentOf(part)}%` }} /></span>}
                 {preparing ? <span className={`${styles.pill} ${styles.soon}`}>공개 예정</span>
-                  : isOpen ? <Link className={styles.pill} href={classPath(part.lessonIds[0])}>들어가기 →</Link>
+                  : isOpen ? <Link className={styles.pill} href={book ? `${ADVANCED_PATH}/index.html` : classPath(part.lessonIds[0])}>들어가기 →</Link>
                   : <a className={styles.pill} href={SITE_LINKS.imweb} target="_blank" rel="noopener">아임웹에서 신청</a>}
               </div>
             );

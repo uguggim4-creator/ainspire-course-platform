@@ -17,7 +17,7 @@ const TYPES: Record<string, string> = {
   mp4: 'video/mp4', webm: 'video/webm', pdf: 'application/pdf', ttf: 'font/ttf', woff: 'font/woff', woff2: 'font/woff2',
 };
 
-export async function serveMemberFile(request: Request, prefix: string, path: string[], { members = true } = {}): Promise<NextResponse> {
+export async function serveMemberFile(request: Request, prefix: string, path: string[], { members = true, partId = course.courseId } = {}): Promise<NextResponse> {
   const type = TYPES[path[path.length - 1]?.split('.').pop()?.toLowerCase() ?? ''];
   if (!type || path.some((part) => part === '..' || part.startsWith('.') || part.includes('\\'))) {
     return new NextResponse('Not found', { status: 404 });
@@ -27,8 +27,8 @@ export async function serveMemberFile(request: Request, prefix: string, path: st
   if (members) {
     const session = await getSession();
     if (!session) return NextResponse.redirect(new URL('/login', request.url));
-    const open = (await partStatuses(session.userId)).some((status) => status.open && status.part.id === course.courseId);
-    if (!open) return new NextResponse('5기 기획편 수강생만 볼 수 있어요.', { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    const open = (await partStatuses(session.userId)).some((status) => status.open && status.part.id === partId);
+    if (!open) return new NextResponse('수강생만 볼 수 있습니다.', { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
 
   const base = process.env.SUPABASE_URL?.replace(/\/$/, '');

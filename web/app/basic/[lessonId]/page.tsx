@@ -27,12 +27,12 @@ export default async function BasicGuidePage({ params }: Props) {
   const prev = rounds[at - 1];
   const next = rounds[at + 1];
   const label = lessonLabel(lesson).replace(/\.$/, '');
-  const where = label ? `2강 기본 영상 편집 · ${label}` : '2강 기본 영상 편집';
+  const where = label ? `3강 기본 영상 편집 · ${label}` : '3강 기본 영상 편집';
 
   return (
     <ReadingLayout
       back={{ href: '/basic', label: '← 기본 영상 편집' }}
-      partTitle="2강 기본 영상 편집"
+      partTitle="3강 기본 영상 편집"
       groups={buildLessonDocGroups(rounds, lessonId, basicPath, '교안')}
       outline={buildGuideOutline(guide)}
     >
