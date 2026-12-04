@@ -1,10 +1,9 @@
 import { redirect } from 'next/navigation';
 import { LibraryView, type LibraryPart } from '@/components/library/LibraryView';
 import { partStatuses } from '@/lib/access';
-import { ADVANCED_PART_ID, ADVANCED_PATH, course, DIRECTING_PART_ID, materialPath, SITE_LINKS } from '@/lib/catalog';
+import { ADVANCED_PART_ID, ADVANCED_PATH, course, DIRECTING_PART_ID, libraryPartPath, SITE_LINKS } from '@/lib/catalog';
 import { getLessonContent } from '@/lib/lesson-content';
 import { getSession } from '@/lib/session';
-import { bookChapterPath } from '@/lib/book';
 import { textbookContents } from '@/lib/textbook';
 import styles from '@/components/dashboard/dashboard.module.css';
 
@@ -35,7 +34,7 @@ export async function LibraryIndex({ only }: { only?: string }) {
       return [{
         id: part.id, name: part.name, open, kind: `교재 · ${book.chapters.length}장`, title: part.name, subtitle: book.subtitle,
         // 강별 자료 sit in the reading page's table of contents, not on the card.
-        href: open ? bookChapterPath(1) : undefined, resume: true, tone: 'violet',
+        href: open ? libraryPartPath('planning') : undefined, resume: false, tone: 'violet',
         points: ['영화·드라마 기획(1~6장) → 광고 기획(7~11장)', `교재 ${book.chapters.length}장 · 실습`], total: book.chapters.length,
       }];
     }
@@ -49,7 +48,7 @@ export async function LibraryIndex({ only }: { only?: string }) {
     if (part.id === DIRECTING_PART_ID && directing) {
       return [{
         id: part.id, name: part.name, open, kind: `교재 · ${directing.chapters.length}장`, title: part.name, subtitle: directing.subtitle,
-        href: open ? bookChapterPath(1, undefined, 'direct') : undefined, resume: false, tone: 'teal',
+        href: open ? libraryPartPath('directing') : undefined, resume: false, tone: 'teal',
         points: ['샷 · 구도 · 조명 · 색 → 움직임 · 소리 · 편집 → 콘티', `교재 ${directing.chapters.length}장 · 사진 · 영상 · 실습`], total: directing.chapters.length,
       }];
     }
@@ -59,7 +58,7 @@ export async function LibraryIndex({ only }: { only?: string }) {
       return [{
         id: part.id, name: part.name, open, kind: `교안 · ${rounds}장${guides.length > rounds ? ' + 부록' : ''}`,
         title: part.name, ...card, subtitle: card.points.join(' → '),
-        href: open ? materialPath(guides[0].id) : undefined, resume: false,
+        href: open && part.slug ? libraryPartPath(part.slug) : undefined, resume: false,
       }];
     }
     return [];

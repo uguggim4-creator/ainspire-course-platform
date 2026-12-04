@@ -14,6 +14,7 @@
 :global(:root:not([data-theme='light'])) .card:hover { border-color: var(--accent); }
 .cardTop { display: flex; align-items: flex-start; justify-content: space-between; }
 .ic { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; color: #fff; }
+.num { font-size: 13px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
 .ic svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .ic.violet { background: #6b3ff2; color: #fff; }
 .ic.teal { background: #129cb2; color: #fff; }

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { LibraryIndex } from '@/components/library/LibraryIndex';
+import { ChapterIndex } from '@/components/library/ChapterIndex';
 import { Checks } from '@/components/materials/Checks';
 import { GuideView } from '@/components/materials/Guide';
 import { ReadingLayout, type OutlineItem } from '@/components/materials/ReadingLayout';
@@ -24,12 +24,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function MaterialPage({ params }: Props) {
   const { lessonId } = await params;
-  // /my/library/<part slug>: the 강의 자료 cards of that part only.
+  // /my/library/<part slug>: that part's chapters as cards (사용자 지시 2026-12-04, 2강 기획 심화편처럼).
   const partOnly = partBySlug(lessonId);
+  if (partOnly) return <ChapterIndex part={partOnly} />;
   const session = await getSession();
   if (!session) redirect('/login');
-  // 왼쪽 메뉴의 강의 이름을 누르면 그 강의 카드만 남긴다. 바로 교재·교안으로 넘어가지 않는다(사용자 지시 2026-12-02).
-  if (partOnly) return <LibraryIndex only={partOnly.id} />;
   const lesson = course.lessons.find((item) => item.id === lessonId);
   const content = getLessonContent(course.courseId, lessonId);
   const materials = content?.materials ?? [];
