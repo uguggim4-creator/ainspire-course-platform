@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { partStatuses } from '@/lib/access';import { classPath, course, isPreparing, SITE_LINKS, VIEW_DAYS, weekLabel, weekPath, weeks } from '@/lib/catalog';
+import { partStatuses } from '@/lib/access';import { classPath, course, isPreparing, SITE_LINKS, weekLabel, weekPath, weeks } from '@/lib/catalog';
 import { latestNotices } from '@/lib/notices';
 import { allProgress, latestResumable, partWatched } from '@/lib/progress';
 import { clock } from '@/lib/video';
@@ -21,6 +21,9 @@ export default async function DashboardPage() {
   const open = statuses.filter((status) => status.open && !isPreparing(status.part));
   const [recent, watched] = await Promise.all([latestResumable(session.userId, open.flatMap((status) => status.part.lessonIds)), allProgress(session.userId)]);
   const percentOf = (part: (typeof statuses)[number]['part']) => partWatched(part.lessonIds.map((id) => course.lessons.find((lesson) => lesson.id === id)).filter((lesson): lesson is NonNullable<typeof lesson> => Boolean(lesson)), watched);
+  // Latest end over the open parts; one part without an end means no limit.
+  const ends = open.map((status) => status.endsAt);
+  const lastEnd = ends.includes(null) ? null : ends.reduce<string | null>((latest, end) => (!latest || (end && end > latest) ? end : latest), null);
   const recentLesson = recent && course.lessons.find((lesson) => lesson.id === recent.lesson_id);
   const recentPart = recent && open.find((status) => status.part.lessonIds.includes(recent.lesson_id))?.part;
 
@@ -88,14 +91,12 @@ export default async function DashboardPage() {
 
       <section className={`${styles.card} ${styles.span2}`} aria-labelledby="period-title">
         <h2 id="period-title">수강 기간</h2>
-        {open.length ? open.map(({ part, endsAt, paidAt }) => (
-          <p key={part.id} className={styles.period}>
-            {`${part.name} · `}
-            {paidAt && `결제 ${kst(paidAt, { year: 'numeric', month: 'long', day: 'numeric' })} · `}
-            {endsAt ? <><strong>{kst(endsAt, { year: 'numeric', month: 'long', day: 'numeric' })}</strong>까지 수강 가능</> : '기간 제한 없이 수강 가능'}
+        {/* 상품을 편별로 나눌지 아직 정하지 않아 한 줄로 둔다(사용자 지시 2026-12-07): 열린 편 중 가장 늦은 끝날. */}
+        {open.length ? (
+          <p className={styles.period}>
+            {lastEnd ? <><strong>{kst(lastEnd, { year: 'numeric', month: 'long', day: 'numeric' })}</strong>까지 수강 가능</> : '기간 제한 없이 수강 가능'}
           </p>
-        )) : <p className={styles.period}>열린 편이 없어요.</p>}
-        <p className={`${styles.muted} ${styles.small}`}>결제일부터 {VIEW_DAYS}일</p>
+        ) : <p className={styles.period}>열린 편이 없어요.</p>}
       </section>    </div>
   );
 }
