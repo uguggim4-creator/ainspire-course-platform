@@ -15,7 +15,7 @@ export type ChatSection = { id: string; title: string; href: string; text: strin
 export type ChatMaterial = { ref: string; title: string; partId: string; sections: ChatSection[] };
 
 const BOOK_PART: Record<BookKey, { partId: string; name: string }> = {
-  plan: { partId: course.courseId, name: '1강 기획편' },
+  plan: { partId: course.courseId, name: '기획편' },
   direct: { partId: DIRECTING_PART_ID, name: '연출편' },
 };
 
