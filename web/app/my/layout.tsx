@@ -3,8 +3,7 @@ import { AppFrame, type MenuItem } from '@/components/frame/AppFrame';
 import { ChatGate } from '@/components/materials/ChatGate';
 import { partStatuses } from '@/lib/access';
 import { chatSlot } from '@/lib/chat/slot';
-import { ADVANCED_PART_ID, CLASSROOM_PATH, course, DIRECTING_PART_ID, LIBRARY_PATH, libraryPartPath, SITE_LINKS } from '@/lib/catalog';
-import { getLessonContent } from '@/lib/lesson-content';
+import { CLASSROOM_PATH, LIBRARY_PATH, SITE_LINKS, weekLabel, weekPath, weeks } from '@/lib/catalog';
 import { maskEmail } from '@/lib/mask';
 import { getSession } from '@/lib/session';
 
@@ -14,10 +13,10 @@ export default async function MyLayout({ children }: { children: React.ReactNode
   if (!session) redirect('/login'); // /my is the default after login, so no ?next
   const statuses = await partStatuses(session.userId);
 
-  // 강의 자료 opens into its parts (기획편 교재, 영상 기본편 교안); picking one filters the cards.
-  const librarySub = statuses.filter((status) => status.open)
-    .filter(({ part }) => part.id === course.courseId || part.id === ADVANCED_PART_ID || part.id === DIRECTING_PART_ID || part.lessonIds.some((id) => getLessonContent(course.courseId, id)?.guide))
-    .flatMap(({ part }) => (part.slug ? [{ id: part.id, label: part.name, href: libraryPartPath(part.slug) }] : []));
+  // 강의 자료 opens into its weeks (사용자 지시 2026-12-07): one link per week with an open part.
+  const openIds = new Set(statuses.filter((status) => status.open).map(({ part }) => part.id));
+  const librarySub = weeks.filter((week) => week.partIds.some((id) => openIds.has(id)))
+    .map((week) => ({ id: `w${week.n}`, label: `${weekLabel(week)} ${week.title}`, href: weekPath(week) }));
 
   const menu: MenuItem[] = [
     { href: '/my', long: '홈', short: '홈', icon: 'dash' },

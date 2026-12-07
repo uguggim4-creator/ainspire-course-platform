@@ -2,11 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { ChapterIndex } from '@/components/library/ChapterIndex';
+import { LibraryIndex } from '@/components/library/LibraryIndex';
 import { Checks } from '@/components/materials/Checks';
 import { GuideView } from '@/components/materials/Guide';
 import { ReadingLayout, type OutlineItem } from '@/components/materials/ReadingLayout';
 import { partStatuses } from '@/lib/access';
-import { course, lessonLabel, lessonName, LIBRARY_PATH, materialPath, partBySlug } from '@/lib/catalog';
+import { course, lessonLabel, lessonName, LIBRARY_PATH, materialPath, partBySlug, weekBySlug, weekLabel, weekPath } from '@/lib/catalog';
 import { getLessonContent, isPractice, type Material } from '@/lib/lesson-content';
 import { buildGuideOutline, buildLessonDocGroups, loadPlanningDocGroups } from '@/lib/reading-toc';
 import { getSession } from '@/lib/session';
@@ -18,6 +19,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { lessonId } = await params;
   const part = partBySlug(lessonId);
   if (part) return { title: `${part.name} · 강의 자료` };
+  const week = weekBySlug(lessonId);
+  if (week) return { title: `${weekLabel(week)} ${week.title} · 강의 자료` };
   const lesson = course.lessons.find((item) => item.id === lessonId);
   return { title: lesson ? `${lessonName(lesson)} · 강의 자료` : '강의 자료' };
 }
@@ -27,6 +30,12 @@ export default async function MaterialPage({ params }: Props) {
   // /my/library/<part slug>: that part's chapters as cards (사용자 지시 2026-12-04, 2강 기획 심화편처럼).
   const partOnly = partBySlug(lessonId);
   if (partOnly) return <ChapterIndex part={partOnly} />;
+  // /my/library/wN: that week's parts as cards (사용자 지시 2026-12-07). One part → its chapter cards.
+  const week = weekBySlug(lessonId);
+  if (week) {
+    if (week.partIds.length < 2) redirect(week.partIds.length ? weekPath(week) : LIBRARY_PATH);
+    return <LibraryIndex week={week} />;
+  }
   const session = await getSession();
   if (!session) redirect('/login');
   const lesson = course.lessons.find((item) => item.id === lessonId);

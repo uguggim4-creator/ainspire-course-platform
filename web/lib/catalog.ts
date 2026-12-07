@@ -23,7 +23,7 @@ export type Course = {
 };
 
 export const DIRECTING_PART_ID = 'gen5-directing';
-/** 2강 기획 심화편: 완성된 HTML 교재(10장)를 그대로 올린 편, /my/advanced (사용자 지시 2026-12-03). */
+/** 기획 심화편(3주차): 완성된 HTML 교재(10장)를 그대로 올린 편, /my/advanced (사용자 지시 2026-12-03). */
 export const ADVANCED_PART_ID = 'gen5-advanced';
 export const ADVANCED_PATH = '/my/advanced';
 
@@ -76,27 +76,48 @@ export const course: Course = {
  * GET /member-info/groups) is the only way to open the part on this site.
  * The id doubles as the grant courseId. One group per part for now (operator decision 2026-10-29).
  *
- * 5기 is 1강~9강 plus 시크릿강의, one part each (user decision 2026-10-30).
+ * Parts are grouped into weeks (`weeks`, user decision 2026-12-07).
  * A part with no lessons yet is shown as 준비 중: name and lock only.
  */
 export type Part = { id: string; name: string; imwebGroups: string[]; lessonIds: string[]; /** Short address word: /my/library/<slug>. */ slug?: string };
 
 export const parts: Part[] = [
-  // 아임웹 그룹 "5기 강의 수강생" (2026-10-29 생성).
-  { id: course.courseId, name: '1강 기획편', slug: 'planning', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'] },
-  // 2강 기획 심화편: 기획편을 깊게 다룬 10장. 이 편이 들어오며 뒤 강의 번호를 한 칸씩 밀었다(사용자 지시 2026-12-03). id는 그대로 둔다(수강 근거가 id에 매달림).
-  { id: ADVANCED_PART_ID, name: '2강 기획 심화편', slug: 'advanced', imwebGroups: ['g20261029d88221d84b922'], lessonIds: [] },
-  // 연출편: 1강 교재의 샷·렌즈~콘티(옛 7~14장)를 떼어 낸 따로운 강의(사용자 지시 2026-12-02). 번호는 아직 정하지 않음.
+  // 5기는 주차로 연다(사용자 지시 2026-12-07). 이름에서 "N강"을 빼고 주차(weeks)가 번호를 맡는다. 순서는 주차 순서.
+  // 1주차 초보자 가이드. id gen5-part4는 옛 번호 그대로(수강 근거가 id에 매달림).
+  { id: 'gen5-part4', name: 'AI 생성 기본', slug: 'gen', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['g1', 'g2', 'g3', 'g4', 'g5'] },
+  // 2주차 영상제작 기초 이론. 아임웹 그룹 "5기 강의 수강생" (2026-10-29 생성).
+  { id: course.courseId, name: '기획편', slug: 'planning', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'] },
+  // 3주차 영상제작 심화 이론: 기획 심화편(HTML 교재 10장, 2026-12-03)과 연출편(옛 1강 7~14장, 2026-12-02).
+  { id: ADVANCED_PART_ID, name: '기획 심화편', slug: 'advanced', imwebGroups: ['g20261029d88221d84b922'], lessonIds: [] },
   { id: DIRECTING_PART_ID, name: '연출편', slug: 'directing', imwebGroups: ['g20261029d88221d84b922'], lessonIds: [] },
-  // 당분간 기획편과 같은 그룹으로 연다(사용자 결정 2026-10-30 "일단 다 열어봐"). 전용 그룹이 생기면 바꾼다.
-  { id: 'gen5-basic', name: '3강 기본 영상 편집', slug: 'basic', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'bc'] },
-  // 4강(옛 3강)도 같은 5기 그룹으로 연다. /basic처럼 공개하지는 않는다. id gen5-part3은 옛 번호 그대로.
-  { id: 'gen5-part3', name: '4강 AI 영상 편집', slug: 'ai', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['a1', 'a2', 'a4', 'a5', 'a6', 'a3'] },
-  // 5강(옛 4강)도 같은 5기 그룹으로 연다. id gen5-part4는 옛 번호 그대로.
-  { id: 'gen5-part4', name: '5강 AI 생성 기본', slug: 'gen', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['g1', 'g2', 'g3', 'g4', 'g5'] },
-  ...[6, 7, 8, 9].map((n) => ({ id: `gen5-part${n}`, name: `${n}강`, imwebGroups: [], lessonIds: [] })),
+  // 4주차 AI 영상 제작 OS 세팅 · 기초. 당분간 기획편과 같은 그룹으로 연다(사용자 결정 2026-10-30 "일단 다 열어봐").
+  { id: 'gen5-basic', name: '기본 영상 편집', slug: 'basic', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'bc'] },
+  // /basic처럼 공개하지는 않는다. id gen5-part3은 옛 번호 그대로.
+  { id: 'gen5-part3', name: 'AI 영상 편집', slug: 'ai', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['a1', 'a2', 'a4', 'a5', 'a6', 'a3'] },
   { id: 'gen5-secret', name: '시크릿강의', imwebGroups: [], lessonIds: [] },
 ];
+
+/**
+ * 5기 10주 편성 (사용자 지시 2026-12-07, 5기 소개 페이지의 W01~W10). 강의 자료는
+ * 주차 카드로 연다. 편이 없는 주차는 카드만 보이고 열리지 않는다.
+ */
+export type Week = { n: number; title: string; date: string; partIds: string[] };
+export const weeks: Week[] = [
+  { n: 1, title: '초보자 가이드', date: '12.18', partIds: ['gen5-part4'] },
+  { n: 2, title: '영상제작 기초 이론', date: '12.24', partIds: [course.courseId] },
+  { n: 3, title: '영상제작 심화 이론', date: '12.31', partIds: [ADVANCED_PART_ID, DIRECTING_PART_ID] },
+  { n: 4, title: 'AI 영상 제작 OS 세팅 · 기초', date: '01.08', partIds: ['gen5-basic', 'gen5-part3'] },
+  { n: 5, title: '이미지·영상 실습과 30초 광고', date: '01.15', partIds: [] },
+  { n: 6, title: 'AI 영상 제작 OS 세팅 · 심화', date: '01.22', partIds: [] },
+  { n: 7, title: '영화 제작 · 〈as if〉 튜토리얼', date: '01.29', partIds: [] },
+  { n: 8, title: '30초 SNS 드라마 제작', date: '02.05', partIds: [] },
+  { n: 9, title: '애니메이션 제작', date: '02.12', partIds: [] },
+  { n: 10, title: '내 작품을 쇼릴 포트폴리오로', date: '02.19', partIds: [] },
+];
+export const weekLabel = (week: Week) => `${week.n}주차`;
+export const weekSlug = (week: Week) => `w${week.n}`;
+export const weekBySlug = (slug: string) => weeks.find((week) => weekSlug(week) === slug);
+export const weekOfPart = (partId: string) => weeks.find((week) => week.partIds.includes(partId));
 
 /** A part whose lessons are not in yet: shown by name and lock only. */
 /** 영상 기본편 is also open to anyone at /basic/<id> (operator's decision 2026-10-31). */
@@ -114,6 +135,11 @@ export const classPath = (lessonId: string) => `${CLASSROOM_PATH}/${lessonId}`;
 export const LIBRARY_PATH = '/my/library';
 export const libraryPartPath = (slug: string) => `${LIBRARY_PATH}/${slug}`;
 export const partBySlug = (slug: string) => parts.find((part) => part.slug === slug);
+/** A week with one part opens that part's chapter cards; a week with two or more opens /my/library/wN, one card per part. */
+export const weekPath = (week: Week) => {
+  const only = week.partIds.length === 1 ? parts.find((part) => part.id === week.partIds[0]) : undefined;
+  return only?.slug ? libraryPartPath(only.slug) : `${LIBRARY_PATH}/${weekSlug(week)}`;
+};
 
 /**
  * Outside links in the left menu. A null link hides its menu item until the

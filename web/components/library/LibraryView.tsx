@@ -24,6 +24,10 @@ export type LibraryPart = {
   points: string[];
   /** Chapters in the book, for the reading progress bar (기획편). */
   total?: number;
+  /** Week number over the title ("1주차"), for the week cards. */
+  num?: string;
+  /** A week with nothing in it yet: shown, not opened, no purchase dialog. */
+  soon?: boolean;
 };
 
 type Props = { parts: LibraryPart[]; imwebHref: string };
@@ -54,7 +58,8 @@ export function LibraryView({ parts, imwebHref }: Props) {
           const body = (
             <>
               <span className={styles.cardTop} aria-hidden="true">
-                <span className={`${styles.ic} ${styles[part.tone]}`}><Icon name={part.open ? 'read' : 'lock'} /></span>
+                <span className={`${styles.ic} ${styles[part.tone]}`}><Icon name={part.open || part.soon ? 'read' : 'lock'} /></span>
+                {part.num && <span className={styles.num}>{part.num}</span>}
               </span>
               <strong className={styles.title}>{part.title}</strong>
               <span className={styles.points}>{part.points.map((point) => <span key={point}>{point}</span>)}</span>
@@ -69,6 +74,7 @@ export function LibraryView({ parts, imwebHref }: Props) {
               </span>
             </>
           );
+          if (part.soon) return <div key={part.id} className={`${styles.card} ${styles.locked}`}>{body}</div>;
           return part.open && href
             ? <Link key={part.id} className={styles.card} href={href} title={part.subtitle}>{body}</Link>
             : <button key={part.id} type="button" className={`${styles.card} ${styles.locked}`} onClick={() => setLocked(part.name)}>{body}<span className={styles.sr}> (잠김)</span></button>;

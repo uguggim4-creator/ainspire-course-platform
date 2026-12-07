@@ -22,7 +22,7 @@ const chapterNumber = (value: string) => (/^\d{1,2}$/.test(value) ? Number(value
 
 /** Which catalog part opens each book, and its name on the page (2026-12-02: 연출편 is its own part). */
 const BOOK_PART: Record<BookKey, { partId: string; name: string }> = {
-  plan: { partId: course.courseId, name: '1강 기획편' },
+  plan: { partId: course.courseId, name: '기획편' },
   direct: { partId: DIRECTING_PART_ID, name: '연출편' },
 };
 

@@ -1,26 +1,28 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { LibraryView, type LibraryPart } from '@/components/library/LibraryView';
 import { partStatuses } from '@/lib/access';
-import { ADVANCED_PART_ID, ADVANCED_PATH, course, DIRECTING_PART_ID, libraryPartPath, SITE_LINKS } from '@/lib/catalog';
+import { ADVANCED_PART_ID, ADVANCED_PATH, course, DIRECTING_PART_ID, LIBRARY_PATH, libraryPartPath, SITE_LINKS, weekLabel, weekPath, weeks, type Week } from '@/lib/catalog';
 import { getLessonContent } from '@/lib/lesson-content';
 import { getSession } from '@/lib/session';
 import { textbookContents } from '@/lib/textbook';
 import styles from '@/components/dashboard/dashboard.module.css';
 
 /**
- * 강의 자료 tab: one card per part that has something to read (기획편 교재,
- * 영상 기본편 교안). The card opens the first page; chapters and 회 are in the
- * reading page's left table of contents. Locked parts get no link.
+ * 강의 자료 tab: one card per week, W01~W10 (사용자 지시 2026-12-07). A week
+ * with one part opens that part's chapter cards; a week with two parts opens
+ * /my/library/wN, one card per part (`week`). Weeks with no part yet are
+ * shown as 공개 예정 and do not open.
  */
-/** Card text for the parts read as 회 guides (3강, 4강, 5강). */
+/** Card text for the parts read as 회 guides. */
 const GUIDE_CARDS: Record<string, Pick<LibraryPart, 'tone' | 'points'>> = {
   'gen5-basic': { tone: 'teal', points: ['컷 · 화면 → 움직임 · 색 · 소리', '다듬기 → AI · Export'] },
   'gen5-part3': { tone: 'amber', points: ['Claude Code · Codex · 지시문', 'FFmpeg · FilmCraft · CapCut · Premiere MCP'] },
   'gen5-part4': { tone: 'violet', points: ['플랫폼별 금액 · 구도 Prompt · 캐릭터 시트', '장면 재현 · 제품샷 · 상세페이지 · 2D · 3D 캐릭터'] },
 };
 
-/** `only`: a part id, for /my/library/<slug> (the 강의 자료 sub menu). */
-export async function LibraryIndex({ only }: { only?: string }) {
+/** `week`: show that week's parts as cards (/my/library/wN) instead of the week cards. */
+export async function LibraryIndex({ week }: { week?: Week }) {
   const session = await getSession();
   if (!session) redirect('/login');
   const [statuses, book, directing] = await Promise.all([partStatuses(session.userId), textbookContents(), textbookContents('direct')]);
@@ -33,7 +35,6 @@ export async function LibraryIndex({ only }: { only?: string }) {
     if (hasBook) {
       return [{
         id: part.id, name: part.name, open, kind: `교재 · ${book.chapters.length}장`, title: part.name, subtitle: book.subtitle,
-        // 강별 자료 sit in the reading page's table of contents, not on the card.
         href: open ? libraryPartPath('planning') : undefined, resume: false, tone: 'violet',
         points: ['영화·드라마 기획(1~6장) → 광고 기획(7~11장)', `교재 ${book.chapters.length}장 · 실습`], total: book.chapters.length,
       }];
@@ -64,14 +65,33 @@ export async function LibraryIndex({ only }: { only?: string }) {
     return [];
   });
 
+  const weekCards: LibraryPart[] = weeks.map((item) => {
+    const inside = item.partIds.flatMap((id) => parts.filter((part) => part.id === id));
+    const label = weekLabel(item);
+    if (!inside.length) {
+      return { id: `w${item.n}`, name: label, open: false, soon: true, num: label, kind: `공개 예정 · ${item.date}`, title: item.title, subtitle: item.title, resume: false, tone: 'violet', points: [] };
+    }
+    const open = inside.some((part) => part.open);
+    return {
+      id: `w${item.n}`, name: `${label} ${item.title}`, open, num: label, title: item.title, subtitle: item.title,
+      kind: `${item.date} · ${inside.length === 1 ? inside[0].kind : `${inside.length}편`}`,
+      href: open ? weekPath(item) : undefined, resume: false, tone: inside[0].tone,
+      points: inside.length === 1 ? inside[0].points : inside.map((part) => `${part.name} · ${part.kind}`),
+    };
+  });
+
+  const anyOpen = statuses.some((status) => status.open);
+  const shown = week ? week.partIds.flatMap((id) => parts.filter((part) => part.id === id)) : weekCards;
+
   return (
     <div className={styles.dash}>
       <header className={styles.span2} style={{ padding: '8px 4px 4px' }}>
-        <h1 style={{ margin: 0, fontSize: 30, fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.2 }}>강의 자료</h1>
+        {week && <Link href={LIBRARY_PATH} className={styles.muted} style={{ fontSize: 14 }}>← 강의 자료</Link>}
+        <h1 style={{ margin: week ? '6px 0 0' : 0, fontSize: 30, fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.2 }}>{week ? `${weekLabel(week)} ${week.title}` : '강의 자료'}</h1>
       </header>
       <div className={styles.span2} style={{ display: 'grid', gap: 14 }}>
-        {statuses.some((status) => status.open)
-          ? <LibraryView parts={only ? parts.filter((part) => part.id === only) : parts} imwebHref={SITE_LINKS.imweb} />
+        {anyOpen
+          ? <LibraryView parts={shown} imwebHref={SITE_LINKS.imweb} />
           : <p className={styles.muted}>열린 편이 없어 볼 수 있는 자료가 없어요.</p>}
       </div>
     </div>

@@ -8,7 +8,6 @@
 
 | 에이전트 | 할 일 | 파일·폴더 | 가지 | 시작 |
 | --- | --- | --- | --- | --- |
-| Claude | 강의 자료를 주차(W01~W10) 카드로 바꾸기 | web/lib/catalog.ts, web/components/library/, web/app/my/ | main | 2026-12-07 |
 
 ## 다음에 할 일 (사용자가 정한 것만)
 
