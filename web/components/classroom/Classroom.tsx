@@ -3,8 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { classPath, lessonLabel, lessonName, materialPath, type Lesson } from '@/lib/catalog';
-import { guideSummary } from '@/lib/guide';
-import { summaryLines, type LessonContent } from '@/lib/lesson-content';
+import type { LessonContent } from '@/lib/lesson-content';
 import { clock } from '@/lib/video';
 import { ScenePlaceholder } from './ScenePlaceholder';
 import { VimeoPlayer } from './VimeoPlayer';
@@ -43,7 +42,7 @@ const num = (lesson: Lesson, position: number) => {
 };
 
 /** 2안 classroom: lesson card, video with this lesson's materials beside it, prev/next across open parts, lesson list by part. */
-export function Classroom({ courseSlug, cohort, parts, weeks, currentId, content, book, videoEmbed, tab, imwebHref, resumeAt }: Props) {
+export function Classroom({ courseSlug, cohort, parts, weeks, currentId, content, book, videoEmbed, imwebHref, resumeAt }: Props) {
   const href = (id: string) => classPath(id);
   const sequence = parts.filter((part) => part.open).flatMap((part) => part.lessons.map((lesson, position) => ({ part, lesson, position })));
   const at = sequence.findIndex((entry) => entry.lesson.id === currentId);
@@ -93,28 +92,25 @@ export function Classroom({ courseSlug, cohort, parts, weeks, currentId, content
             <header className={styles.matsHead}>
               <span className={styles.eyebrow}>{weekWord && `${weekWord} · `}{part.name} · {label(lesson)}</span>
               <h1>{short(lesson.title)}</h1>
-              {lesson.question && <p className={styles.q}>{lesson.question}</p>}
             </header>
+            {/* Title and links only: no question line or summary lines under the video (user 2026-12-07). */}
             {guide && (
-              <details className={styles.mat} open>
-                <summary><span className={styles.tag}>교안</span><b>{lessonName(lesson)}</b></summary>
-                <ul className={styles.sum}>{guideSummary(guide).map((line, at) => <li key={at}>{line}</li>)}</ul>
+              <div className={styles.mat}>
+                <span className={styles.tag}>교안</span>
                 <Link className={styles.more} href={materialPath(lesson.id)}>교안 페이지에서 읽기 →</Link>
-              </details>
+              </div>
             )}
             {book && (
-              <details className={styles.mat} open>
-                <summary><span className={styles.tag}>교재</span><b>{lessonName(lesson)}</b></summary>
-                <ul className={styles.sum}>{book.sections.map((title) => <li key={title}>{title}</li>)}</ul>
+              <div className={styles.mat}>
+                <span className={styles.tag}>교재</span>
                 <Link className={styles.more} href={book.href}>교재에서 읽기 →</Link>
-              </details>
+              </div>
             )}
-            {guide || book ? null : materials.length ? materials.map((material, index) => (
-              <details key={material.id} className={styles.mat} open={index === 0 || tab === 'materials'}>
-                <summary><span className={styles.tag}>{material.kind}</span><b>{material.title}</b></summary>
-                <ul className={styles.sum}>{summaryLines(material).slice(0, 2).map((line, at) => <li key={at}>{line}</li>)}</ul>
+            {guide || book ? null : materials.length ? materials.map((material) => (
+              <div key={material.id} className={styles.mat}>
+                <span className={styles.tag}>{material.kind} · {material.title}</span>
                 <Link className={styles.more} href={materialPath(lesson.id, material.id)}>자료 페이지에서 읽기 →</Link>
-              </details>
+              </div>
             )) : <p className={styles.empty}>이 강의 자료는 아직 없어요.</p>}
           </aside>
         </div>
