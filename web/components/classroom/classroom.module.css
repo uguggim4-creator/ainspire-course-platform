@@ -69,6 +69,7 @@
 .part > summary h3:has(.badge)::after { margin-left: 10px; }
 .part[open] > summary h3::after { margin-bottom: -3px; transform: rotate(-135deg); }
 .n { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.sub { margin: 10px 4px 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
 .badge { margin-left: auto; font-size: 12px; color: var(--accent); }
 .badge.soon { color: var(--muted); }
 .part ol:empty { display: none; }

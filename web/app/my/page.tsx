@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { partStatuses } from '@/lib/access';import { ADVANCED_PART_ID, ADVANCED_PATH, classPath, course, isPreparing, SITE_LINKS, VIEW_DAYS } from '@/lib/catalog';
+import { partStatuses } from '@/lib/access';import { classPath, course, isPreparing, SITE_LINKS, VIEW_DAYS, weekLabel, weekPath, weeks } from '@/lib/catalog';
 import { latestNotices } from '@/lib/notices';
 import { allProgress, latestResumable, partWatched } from '@/lib/progress';
 import { clock } from '@/lib/video';
@@ -44,20 +44,25 @@ export default async function DashboardPage() {
       )}
 
       <section className={`${styles.card} ${styles.span2}`} aria-labelledby="parts-title">
-        <h2 id="parts-title">내 편 현황</h2>
+        <h2 id="parts-title">주차별 현황</h2>
         <div className={styles.parts}>
-          {statuses.map(({ part, open: isOpen }) => {
-            // 2강 기획 심화편은 영상 없이 교재만 있는 편: 강의 수 대신 교재로 들어간다.
-            const book = part.id === ADVANCED_PART_ID;
-            const preparing = isPreparing(part) && !book;
-            const shut = !isOpen || preparing;
+          {weeks.map((week) => {
+            // 1~10주차 (사용자 지시 2026-12-07). 편이 없는 주차는 공개 예정, 영상 없이 교재만 있는 주차는 강의 자료로 들어간다.
+            const inside = statuses.filter(({ part }) => week.partIds.includes(part.id));
+            const isOpen = inside.some((status) => status.open);
+            const lessonIds = inside.filter((status) => status.open).flatMap(({ part }) => part.lessonIds);
+            const videos = inside.flatMap(({ part }) => part.lessonIds).length;
+            const soon = !inside.length;
+            const shut = soon || !isOpen;
+            const watchedParts = inside.filter((status) => status.open && !isPreparing(status.part)).map(({ part }) => percentOf(part)).filter((value): value is number => value !== null);
+            const percent = watchedParts.length ? Math.round(watchedParts.reduce((sum, value) => sum + value, 0) / watchedParts.length) : null;
             return (
-              <div key={part.id} className={`${styles.part} ${shut ? styles.locked : ''}`}>
-                <strong>{shut && <InlineIcon name="lock" />}{part.name}{shut && <span className={styles.sr}> (잠김)</span>}</strong>
-                {!preparing && <span className={styles.meta}>{book ? '교재 10장' : `${part.lessonIds.length}개 강의`}{isOpen && percentOf(part) !== null && ` · ${percentOf(part)}% 수강`}</span>}
-                {isOpen && percentOf(part) !== null && <span className={styles.bar} aria-hidden="true"><span style={{ width: `${percentOf(part)}%` }} /></span>}
-                {preparing ? <span className={`${styles.pill} ${styles.soon}`}>공개 예정</span>
-                  : isOpen ? <Link className={styles.pill} href={book ? `${ADVANCED_PATH}/index.html` : classPath(part.lessonIds[0])}>들어가기 →</Link>
+              <div key={week.n} className={`${styles.part} ${shut ? styles.locked : ''}`}>
+                <strong>{shut && <InlineIcon name="lock" />}{weekLabel(week)} {week.title}{shut && <span className={styles.sr}> (잠김)</span>}</strong>
+                <span className={styles.meta}>{soon ? week.date : `${week.date} · ${videos ? `${videos}개 강의` : inside.map(({ part }) => part.name).join(' · ')}`}{isOpen && percent !== null && ` · ${percent}% 수강`}</span>
+                {isOpen && percent !== null && <span className={styles.bar} aria-hidden="true"><span style={{ width: `${percent}%` }} /></span>}
+                {soon ? <span className={`${styles.pill} ${styles.soon}`}>공개 예정</span>
+                  : isOpen ? <Link className={styles.pill} href={lessonIds.length ? classPath(lessonIds[0]) : weekPath(week)}>들어가기 →</Link>
                   : <a className={styles.pill} href={SITE_LINKS.imweb} target="_blank" rel="noopener">아임웹에서 신청</a>}
               </div>
             );

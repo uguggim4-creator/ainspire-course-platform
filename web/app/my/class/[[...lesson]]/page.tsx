@@ -3,7 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { Classroom } from '@/components/classroom/Classroom';
 import { partStatuses } from '@/lib/access';
 import { bookChapterPath, loadChapter } from '@/lib/book';
-import { course, SITE_LINKS } from '@/lib/catalog';
+import { course, SITE_LINKS, weekLabel, weekPath, weeks } from '@/lib/catalog';
 import { getLessonContent } from '@/lib/lesson-content';
 import { lessonProgress, resumeAt } from '@/lib/progress';
 import { getSession } from '@/lib/session';
@@ -59,6 +59,11 @@ export default async function ClassroomPage({ params }: Props) {
       courseSlug={course.slug}
       cohort={course.cohort}
       parts={parts}
+      weeks={weeks.map((week) => ({
+        id: `w${week.n}`, name: `${weekLabel(week)} ${week.title}`, partIds: week.partIds,
+        // A week of 교재 only (3주차) points to 강의 자료 when one of its parts is open.
+        libraryHref: statuses.some(({ part, open }) => open && week.partIds.includes(part.id)) ? weekPath(week) : undefined,
+      }))}
       currentId={current.id}
       content={getLessonContent(course.courseId, current.id)}
       book={book}
