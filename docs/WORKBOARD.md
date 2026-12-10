@@ -8,6 +8,7 @@
 
 | 에이전트 | 할 일 | 파일·폴더 | 가지 | 시작 |
 | --- | --- | --- | --- | --- |
+| Claude | 2강에서 「3번 건조기」 빼기 | `web/content/guides/basic/`, `web/lib/basic-guides.ts`, `web/app/basic/page.tsx` | main | 2026-12-10 |
 
 ## 다음에 할 일 (사용자가 정한 것만)
 
