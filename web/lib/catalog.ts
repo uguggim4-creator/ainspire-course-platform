@@ -132,6 +132,8 @@ export const VIEW_DAYS = 360;
 export const CLASSROOM_PATH = '/my/class';
 export const classPath = (lessonId: string) => `${CLASSROOM_PATH}/${lessonId}`;
 export const LIBRARY_PATH = '/my/library';
+/** 4기 CineGuide v2를 그대로 옮긴 화면, 강의 자료 아래 별도 메뉴 (사용자 지시 2026-12-11). */
+export const CINEGUIDE_PATH = '/my/cineguide';
 export const libraryPartPath = (slug: string) => `${LIBRARY_PATH}/${slug}`;
 /** "←" on a chapter page: one step back, to that part's chapter cards (사용자 지시 2026-12-11). */
 export const partBack = (partId: string) => {

@@ -8,7 +8,6 @@
 
 | 에이전트 | 할 일 | 파일·폴더 | 가지 | 시작 |
 | --- | --- | --- | --- | --- |
-| Claude | 왼쪽 메뉴에 CineGuide 넣기 | `web/app/my/cineguide/`, `web/app/my/layout.tsx`, `web/lib/storage-file.ts`, `web/components/frame/`, `web/scripts/upload-advanced.mjs` | main | 2026-12-11 |
 
 ## 다음에 할 일 (사용자가 정한 것만)
 

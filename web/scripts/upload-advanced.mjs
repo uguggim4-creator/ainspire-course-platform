@@ -7,7 +7,9 @@
  * 2026-12-03, so the HTML labels are renamed here and the back link is made
  * relative. The source folder is left as it was.
  *
- * Usage: node scripts/upload-advanced.mjs <folder> [--only-html]   (reads SUPABASE_* from .env.local)
+ * CineGuide(/my/cineguide)도 같은 방식으로 올린다: --prefix=cineguide (이름 바꾸기는 하지 않음).
+ *
+ * Usage: node scripts/upload-advanced.mjs <folder> [--only-html] [--prefix=advanced]   (reads SUPABASE_* from .env.local)
  * Files already in the bucket with the same size are skipped (HTML/CSS/JS are always sent).
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -21,7 +23,7 @@ const base = env.SUPABASE_URL.replace(/\/$/, '');
 const key = env.SUPABASE_SERVICE_ROLE_KEY;
 const folder = resolve(process.argv[2]);
 const onlyHtml = process.argv.includes('--only-html');
-const PREFIX = 'advanced';
+const PREFIX = process.argv.find((arg) => arg.startsWith('--prefix='))?.slice(9) || 'advanced';
 
 const TYPES = {
   html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8',
@@ -78,7 +80,7 @@ let failed = 0;
 async function upload(file) {
   const path = `${PREFIX}/${relative(folder, file).split('\\').join('/')}`;
   let body = readFileSync(file);
-  if (/\.html$/.test(file)) {
+  if (PREFIX === 'advanced' && /\.html$/.test(file)) {
     let text = body.toString('utf8');
     for (const [from, to] of RENAMES) text = text.split(from).join(to);
     body = Buffer.from(text, 'utf8');

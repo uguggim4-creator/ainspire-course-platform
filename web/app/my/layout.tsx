@@ -3,7 +3,7 @@ import { AppFrame, type MenuItem } from '@/components/frame/AppFrame';
 import { ChatGate } from '@/components/materials/ChatGate';
 import { partStatuses } from '@/lib/access';
 import { chatSlot } from '@/lib/chat/slot';
-import { CLASSROOM_PATH, LIBRARY_PATH, libraryPartPath, parts, SITE_LINKS, weekLabel, weekPath, weeks } from '@/lib/catalog';
+import { CINEGUIDE_PATH, CLASSROOM_PATH, LIBRARY_PATH, libraryPartPath, parts, SITE_LINKS, weekLabel, weekPath, weeks } from '@/lib/catalog';
 import { maskEmail } from '@/lib/mask';
 import { getSession } from '@/lib/session';
 
@@ -22,6 +22,7 @@ export default async function MyLayout({ children }: { children: React.ReactNode
     { href: '/my', long: '홈', short: '홈', icon: 'dash' },
     { href: CLASSROOM_PATH, long: '강의실', short: '강의실', icon: 'class' },
     { href: LIBRARY_PATH, long: '강의 자료', short: '자료', icon: 'mats', sub: librarySub },
+    ...(openIds.size ? [{ href: CINEGUIDE_PATH, long: 'CineGuide', short: 'CineGuide', icon: 'cine' } as const] : []),
     ...(SITE_LINKS.faq ? [{ href: SITE_LINKS.faq, long: 'FAQ', short: 'FAQ', icon: 'faq', external: true } as const] : []),
     ...(SITE_LINKS.ask ? [{ href: SITE_LINKS.ask, long: '질문하기', short: '질문', icon: 'ask', external: true } as const] : []),
     { href: SITE_LINKS.imweb, long: 'AInspire 홈', short: '아임웹', icon: 'out', external: true },

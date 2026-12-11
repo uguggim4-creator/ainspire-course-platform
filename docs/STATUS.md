@@ -25,6 +25,8 @@
 
 ## 최근 작업
 
+- 2026-12-11 Claude: 왼쪽 메뉴 "강의 자료" 아래에 CineGuide를 따로 넣음(사용자 지시). 4기에서 쓰던 v2를 내용 그대로 옮김. 화면 `/my/cineguide`(사이트 틀 안 iframe), 파일 `/my/cineguide/files/…`는 비공개 버킷 `gen5-materials/cineguide/`에서 편이 하나라도 열린 수강생에게만 줌(`serveMemberFile`의 `partId: 'any'`). 사진은 webp, 영상은 폭 1280 이하로 줄여 200MB → 28MB. 원본 묶음 `기획강의/cineguide_5기`, 다시 올리기 `node scripts/upload-advanced.mjs <폴더> --prefix=cineguide`. 4기 폴더는 손대지 않음. 확인: typecheck, npm test 29개, 로컬 PC·휴대폰(사진 10장·영상 27개 열림, 안쪽 메뉴 이동), 로그인 없이 열면 로그인 화면. 남은 것: sputlab 링크 앞 YouTube 아이콘은 4기 아이콘 파일에 없어 비어 있음, 운영 배포 안 함.
+
 - 2026-12-11 Claude: 기획편에서 글자가 작던 도식 7개도 글 상자로 바꿈(사용자 지시 "나머지도 고치기"): 2장 02 짝 표(`pairs`), 3장 02·6장 06·11장 01 한 줄씩 쌓는 단계(`steps.list`), 4장 01·10장 03 구간 띠(`bar`), 7장 02 네 상자와 결과(`label`·`cards`·`result`). 4장은 같은 띠 모양이라 함께 바꿈. 그림 도식은 1장 01·02, 9장 04만 남음. 확인: typecheck, check-book, npm test 29개, 로컬 1~11장, 휴대폰 2·4·6·7·10장, EDIT 열기 5곳(저장은 안 해 봄). 남은 것: 운영 배포 안 함.
 
 - 2026-12-11 Claude: 기획편의 단계 도식 6개(1장 05, 3장 01, 5장 04, 6장 02, 8장 03, 11장 03)를 그림에서 글 상자로 바꿈(사용자 지적 "타이틀보다 텍스트가 커서 안 읽힌다"). 슬라이드 `blocks`에 `{steps:{title?,items}}`를 적으면 번호·이름·설명 상자가 화살표로 이어짐. 설명 문장을 위로 올리고, 마지막 칸만 보라색이던 강조를 없앰. 장 제목과 겹치던 도식 제목은 1·3·11장에서 뺌. 이 글은 화면 EDIT로 열림. 쓰지 않게 된 도식은 `figure-specs.json`·`figures.json`에서 지움. 확인: typecheck, check-book, npm test 29개, 로컬 1~11장, 휴대폰 1·5장, EDIT 열기 4곳(저장은 안 해 봄). 남은 것: 운영 배포 안 함.
