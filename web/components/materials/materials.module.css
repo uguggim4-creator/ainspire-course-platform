@@ -495,11 +495,14 @@
 .shot .zoom img { display: block; max-height: 68vh; margin-inline: auto; }
 .zoom { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
 .zoom img { width: auto !important; max-width: 100%; }
-.zoomed { width: calc(100vw / var(--z)); height: calc(100dvh / var(--z)); max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #000; cursor: zoom-out; }
+.zoomed { width: calc(100vw / var(--z)); height: calc(100dvh / var(--z)); max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #000; overflow: hidden; touch-action: none; user-select: none; cursor: zoom-in; }
+.zoomed[data-zoom='in'] { cursor: grab; }
+.zoomed[data-zoom='in']:active { cursor: grabbing; }
 .zoomed::backdrop { background: #000; }
-.zoomed[open] { display: grid; place-items: center; }
-.zoomed img { max-width: 100%; max-height: 100%; width: auto !important; height: auto; border: 0 !important; border-radius: 0 !important; }
-.zoomHint { position: fixed; bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); padding: 4px 12px; border-radius: 999px; background: #0c0913cc; color: #f4f0fa; font-size: 13px; }
+.zoomed img { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: 100% !important; max-height: 100% !important; width: auto !important; height: auto; border: 0 !important; border-radius: 0 !important; }
+.zoomHint { position: fixed; bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); padding: 4px 12px; border-radius: 999px; background: #0c0913cc; color: #f4f0fa; font-size: 13px; white-space: nowrap; pointer-events: none; }
+.byTouch { display: none; }
+@media (hover: none) and (pointer: coarse) { .byMouse { display: none; } .byTouch { display: inline; } }
 
 .tag {
   position: absolute;
@@ -711,8 +714,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .practice { padding: 20px 16px 18px; }
-  .zoomed[open] { display: block; overflow: auto; }
-  .zoomed img { width: 230vw; max-width: none !important; max-height: none; margin-top: 30dvh; }
 }
 
 @media (max-width: 560px) {
