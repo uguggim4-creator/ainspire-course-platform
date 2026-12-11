@@ -1046,3 +1046,21 @@
   .slide .pair > .photo figcaption { margin-top: 5px; font-size: .74em; }
   .slide .pair > .photo small { display: inline; margin-left: .6em; }
 }
+/* 단계 상자: 번호 → 이름 → 설명 순서로 읽히게. 칸끼리 색은 같고 화살표로 차례를 보인다. */
+.slide .stepsTitle { margin: 6px 0 10px; color: var(--accent); font-weight: 700; }
+.stepCards { display: grid; gap: 26px; margin: 10px 0 0; padding: 0; list-style: none; counter-reset: step; }
+.stepCards > li { position: relative; counter-increment: step; padding: 18px 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.stepCards > li::before { content: counter(step); display: grid; place-items: center; width: 1.8em; height: 1.8em; margin-bottom: 10px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; }
+.stepCards > li:not(:last-child)::after { content: ''; position: absolute; left: 50%; bottom: -16px; width: 8px; height: 8px; border: solid var(--accent); border-width: 0 2px 2px 0; transform: translateX(-50%) rotate(45deg); }
+.stepCards b { display: block; margin-bottom: 6px; color: var(--ink); font-size: 1.16em; line-height: 1.4; }
+.stepCards > li > span { display: block; color: var(--soft-ink); line-height: 1.65; text-wrap: balance; word-break: keep-all; white-space: pre-line; }
+@media (min-width: 900px) {
+  .stepCards { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 38px; }
+  .stepCards:not(:has(> :nth-child(4))) { font-size: 1.14em; }
+  .slideBody > .stepCards { flex: 1 1 auto; grid-template-rows: 1fr auto auto auto 1fr; }
+  .stepCards > li { display: grid; grid-row: span 5; grid-template-rows: subgrid; padding: 20px 26px; }
+  .stepCards > li::before { grid-row: 2; margin-bottom: 16px; }
+  .stepCards > li > b { grid-row: 3; margin-bottom: 8px; }
+  .stepCards > li > span { grid-row: 4; }
+  .stepCards > li:not(:last-child)::after { left: auto; right: -22px; bottom: 50%; width: 10px; height: 10px; transform: translateY(50%) rotate(-45deg); }
+}

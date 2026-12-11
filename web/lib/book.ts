@@ -17,6 +17,8 @@ export type BookBlock =
   | string
   | { cmp: { label: string; quote: string; text?: string; example?: string; kind?: 'no' | 'yes' }[] }
   | { cards: string[][] }
+  /** 차례가 있는 단계: 번호, 이름, 설명. title은 무엇의 단계인지 알려야 할 때만. */
+  | { steps: { title?: string; items: string[][] } }
   | { example: { title: string; text: string } }
   | { tip: { title: string; text: string } };
 export type BookSlide = { title?: string; blocks: BookBlock[]; photos?: BookPhoto[] };
@@ -74,6 +76,7 @@ export const slideWords = (section: BookSection) => (section.slides ?? []).flatM
   if (typeof block === 'string') return [];
   if ('cmp' in block) return block.cmp.map((item) => [item.label, item.quote, item.text, item.example && `예: ${item.example}`].filter(Boolean).join(' — '));
   if ('cards' in block) return block.cards.map((row) => row.join(' — '));
+  if ('steps' in block) return [block.steps.title ?? '', ...block.steps.items.map((row, at) => `${at + 1}. ${row.join(' — ')}`)].filter(Boolean);
   if ('example' in block) return [`${block.example.title}: ${block.example.text}`];
   return [`${block.tip.title} ${block.tip.text}`];
 }));
