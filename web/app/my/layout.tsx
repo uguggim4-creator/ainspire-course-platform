@@ -3,7 +3,7 @@ import { AppFrame, type MenuItem } from '@/components/frame/AppFrame';
 import { ChatGate } from '@/components/materials/ChatGate';
 import { partStatuses } from '@/lib/access';
 import { chatSlot } from '@/lib/chat/slot';
-import { CLASSROOM_PATH, LIBRARY_PATH, SITE_LINKS, weekLabel, weekPath, weeks } from '@/lib/catalog';
+import { CLASSROOM_PATH, LIBRARY_PATH, libraryPartPath, parts, SITE_LINKS, weekLabel, weekPath, weeks } from '@/lib/catalog';
 import { maskEmail } from '@/lib/mask';
 import { getSession } from '@/lib/session';
 
@@ -16,7 +16,7 @@ export default async function MyLayout({ children }: { children: React.ReactNode
   // 강의 자료 opens into its weeks (사용자 지시 2026-12-07): one link per week with an open part.
   const openIds = new Set(statuses.filter((status) => status.open).map(({ part }) => part.id));
   const librarySub = weeks.filter((week) => week.partIds.some((id) => openIds.has(id)))
-    .map((week) => ({ id: `w${week.n}`, label: `${weekLabel(week)} ${week.title}`, href: weekPath(week) }));
+    .map((week) => ({ id: `w${week.n}`, label: `${weekLabel(week)} ${week.title}`, href: weekPath(week), pages: parts.flatMap((part) => (part.slug && week.partIds.includes(part.id) ? [libraryPartPath(part.slug)] : [])) }));
 
   const menu: MenuItem[] = [
     { href: '/my', long: '홈', short: '홈', icon: 'dash' },

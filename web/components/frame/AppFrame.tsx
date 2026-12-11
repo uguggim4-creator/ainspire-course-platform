@@ -9,8 +9,8 @@ import { BrandSymbol, BrandWord } from './BrandLogo';
 import { Icon, type IconName } from './Icon';
 import styles from './frame.module.css';
 
-/** A sub link under a menu item (강의 자료 → each part): that part's cards only, at /my/library/<slug>. */
-export type SubItem = { id: string; label: string; href: string };
+/** A sub link under a menu item (강의 자료 → each week). `pages`: the chapter lists of that week's parts, which keep the menu with this link lit. */
+export type SubItem = { id: string; label: string; href: string; pages: string[] };
 export type MenuItem = { href: string; long: string; short: string; icon: IconName; external?: boolean; sub?: SubItem[] };
 
 type Props = {
@@ -37,7 +37,7 @@ export function AppFrame({ menu, displayName, email, upsellHref, children }: Pro
   }, []);
 
   const isCurrent = (item: MenuItem) => !item.external && (item.href === '/my' ? pathname === '/my' : pathname.startsWith(item.href));
-  const subCurrent = (sub: SubItem) => pathname === sub.href;
+  const subCurrent = (sub: SubItem) => pathname === sub.href || sub.pages.includes(pathname);
   const external = (item: MenuItem) => (item.external ? { target: '_blank', rel: 'noopener' } : {});
   const link = (item: MenuItem) => {
     // With a part picked, the part's sub link is the current one, not the parent.
@@ -71,7 +71,7 @@ export function AppFrame({ menu, displayName, email, upsellHref, children }: Pro
   const here = inside.find(isCurrent);
   // Reading a book chapter or a 교안 (anything under 강의 자료/…): the page's own
   // table of contents is the only menu; its "←" link (the part's chapter list) brings the site menu back.
-  const partPage = menu.some((item) => item.sub?.some((sub) => sub.href === pathname));
+  const partPage = menu.some((item) => item.sub?.some(subCurrent));
   const reading = pathname.startsWith('/my/library/') && !partPage;
 
   if (reading) {
