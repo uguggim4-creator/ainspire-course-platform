@@ -184,6 +184,13 @@ export function splitSections(markdown: string): { id: string; text: string }[] 
   return sections.map((section, n) => ({ id: section.id, text: lines.slice(section.start, sections[n + 1]?.start ?? lines.length).join('\n') }));
 }
 
+/**
+ * A ## group whose ### steps each compare pictures (2장 이미지 모델 비교): every
+ * ### is a topic of its own, with its own slide title and chat section.
+ */
+export const isTopicGroup = (blocks: Block[]) =>
+  blocks[0]?.t === 'h3' && blocks.some((block) => block.t === 'slides');
+
 /** Fixed section names in a guide, in order. */
 export const headingIds = (markdown: string) =>
   parseGuide(markdown).blocks.flatMap((block) => (block.t === 'h2' || block.t === 'h3' ? [block.id] : []));

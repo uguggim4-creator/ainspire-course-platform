@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { BOOK_IMAGES_PATH } from '@/lib/book';
-import type { Block, Guide } from '@/lib/guide';
+import { isTopicGroup, type Block, type Guide } from '@/lib/guide';
 import { isStyled, parseStyle, stripStyle, styleToCss } from '@/lib/text-style';
 import { BasicDiagram } from './BasicDiagrams';
 import { Checks } from './Checks';
@@ -157,6 +157,18 @@ export function GuideView({ guide, where, lessonId, files = BOOK_IMAGES_PATH }: 
     if (block.t === 'h2') sections.push({ head: block, blocks: [] });
     else sections[sections.length - 1].blocks.push(block);
   }
+  // One slide run per ## section, or per ### in a group of picture comparisons.
+  const grouped = sections.some((section) => isTopicGroup(section.blocks));
+  const runs = sections.slice(1).flatMap((section, n) => {
+    const head = section.head!;
+    if (!isTopicGroup(section.blocks)) return [{ label: grouped ? stripStyle(guide.title) : String(n + 1).padStart(2, '0'), head, anchor: undefined as string | undefined, blocks: section.blocks }];
+    const topics: { label: string; head: { text: string; id: string }; anchor: string | undefined; blocks: Block[] }[] = [];
+    for (const block of section.blocks) {
+      if (block.t === 'h3') topics.push({ label: stripStyle(head.text), head: block, anchor: topics.length ? undefined : head.id, blocks: [] });
+      else topics[topics.length - 1].blocks.push(block);
+    }
+    return topics;
+  });
   const heads = sections.flatMap((section) => (section.head ? [section.head] : []));
   const render = (block: Block, at: number) => <GuideBlock key={at} block={block} storageKey={`gen5:check:${lessonId}:guide`} files={files} />;
   return (
@@ -166,13 +178,14 @@ export function GuideView({ guide, where, lessonId, files = BOOK_IMAGES_PATH }: 
         {heads.length > 0 && <div className={styles.chips}>{heads.map((head) => <a key={head.id} href={`#${head.id}`} className={styles.chipLink}><Styled text={head.text} /></a>)}</div>}
         {sections[0].blocks.map(render)}
       </Slide>
-      {sections.slice(1).flatMap((section, n) => packSlides(pieces(section.blocks, render)).map((page, p) => (
+      {runs.flatMap((run) => packSlides(pieces(run.blocks, render)).map((page, p) => (
         <Slide
-          key={`${section.head!.id}-${p}`}
-          label={`${String(n + 1).padStart(2, '0')}${p ? ' · 이어서' : ''}`}
-          title={<Styled text={section.head!.text} />}
-          titleId={p ? undefined : section.head!.id}
+          key={`${run.head.id}-${p}`}
+          label={`${run.label}${p ? ' · 이어서' : ''}`}
+          title={<Styled text={run.head.text} />}
+          titleId={p ? undefined : run.head.id}
         >
+          {p === 0 && run.anchor && <span id={run.anchor} />}
           {page}
         </Slide>
       )))}

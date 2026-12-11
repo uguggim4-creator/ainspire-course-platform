@@ -2,7 +2,7 @@ import 'server-only';
 import { bookChapterPath, loadChapter, type BookKey } from '@/lib/book';
 import { course, DIRECTING_PART_ID, materialPath, parts } from '@/lib/catalog';
 import { getLessonContent } from '@/lib/lesson-content';
-import type { Block } from '@/lib/guide';
+import { isTopicGroup, type Block } from '@/lib/guide';
 import { stripStyle } from '@/lib/text-style';
 
 /**
@@ -113,10 +113,15 @@ function guideMaterial(ref: string, lessonId: string): ChatMaterial | null {
   if (!lesson || !guide || !part) return null;
   const sections: ChatSection[] = [];
   let current: ChatSection = { id: '', title: clean(guide.title), href: materialPath(lessonId), text: '' };
-  for (const block of guide.blocks) {
+  let group = ''; // the ## title while its ### topics are sections of their own
+  for (const [at, block] of guide.blocks.entries()) {
     if (block.t === 'h2') {
+      const next = guide.blocks.findIndex((other, n) => n > at && other.t === 'h2');
+      group = isTopicGroup(guide.blocks.slice(at + 1, next < 0 ? undefined : next)) ? `${clean(block.text)} · ` : '';
+    }
+    if (block.t === 'h2' || (block.t === 'h3' && group)) {
       if (current.text.trim()) sections.push(current);
-      current = { id: block.id, title: clean(block.text), href: `${materialPath(lessonId)}#${block.id}`, text: '' };
+      current = { id: block.id, title: `${block.t === 'h3' ? group : ''}${clean(block.text)}`, href: `${materialPath(lessonId)}#${block.id}`, text: '' };
       continue;
     }
     const text = block.t === 'h3' ? `## ${block.text}` : blockText(block);

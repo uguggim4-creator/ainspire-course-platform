@@ -7,7 +7,7 @@ import { Checks } from '@/components/materials/Checks';
 import { GuideView } from '@/components/materials/Guide';
 import { ReadingLayout, type OutlineItem } from '@/components/materials/ReadingLayout';
 import { partStatuses } from '@/lib/access';
-import { course, lessonLabel, lessonName, LIBRARY_PATH, materialPath, partBack, partBySlug, weekBySlug, weekLabel, weekPath } from '@/lib/catalog';
+import { course, lessonLabel, lessonName, LIBRARY_PATH, materialPath, MERGED_LESSONS, partBack, partBySlug, weekBySlug, weekLabel, weekPath } from '@/lib/catalog';
 import { getLessonContent, isPractice, type Material } from '@/lib/lesson-content';
 import { buildGuideOutline, buildLessonDocGroups, loadPlanningDocGroups } from '@/lib/reading-toc';
 import { getSession } from '@/lib/session';
@@ -27,6 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function MaterialPage({ params }: Props) {
   const { lessonId } = await params;
+  if (Object.hasOwn(MERGED_LESSONS, lessonId)) redirect(`${LIBRARY_PATH}/${MERGED_LESSONS[lessonId]}`);
   // /my/library/<part slug>: that part's chapters as cards (사용자 지시 2026-12-04, 심화 이론 교재처럼).
   const partOnly = partBySlug(lessonId);
   if (partOnly) return <ChapterIndex part={partOnly} />;
