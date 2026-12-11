@@ -8,6 +8,7 @@
 
 | 에이전트 | 할 일 | 파일·폴더 | 가지 | 시작 |
 | --- | --- | --- | --- | --- |
+| Claude | 1주차 3장 영상 모델 비교 새로 쓰기, 2장 이미지 금액 추가 | `web/content/guides/gen/`, `web/lib/guide.ts`, `web/lib/catalog.ts`, `web/components/materials/Guide.tsx`, `materials.module.css` | main | 2026-12-11 |
 
 ## 다음에 할 일 (사용자가 정한 것만)
 
