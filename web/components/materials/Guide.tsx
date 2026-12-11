@@ -84,7 +84,7 @@ function GuideBlock({ block, storageKey, files }: { block: Block; storageKey: st
               </div>
             ))}
           </div>
-          <figcaption><Styled text={block.caption} /></figcaption>
+          {block.caption && <figcaption><Styled text={block.caption} /></figcaption>}
         </figure>
       );
     case 'code':
