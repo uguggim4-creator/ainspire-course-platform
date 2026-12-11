@@ -62,7 +62,7 @@ export default async function DashboardPage() {
             return (
               <div key={week.n} className={`${styles.part} ${shut ? styles.locked : ''}`}>
                 <strong>{shut && <InlineIcon name="lock" />}{weekLabel(week)} {week.title}{shut && <span className={styles.sr}> (잠김)</span>}</strong>
-                <span className={styles.meta}>{soon ? week.date : `${week.date} · ${videos ? `${videos}개 강의` : inside.map(({ part }) => part.name).join(' · ')}`}{isOpen && percent !== null && ` · ${percent}% 수강`}</span>
+                <span className={styles.meta}>{soon ? week.date : `${week.date} · ${videos ? `${videos}개 강의` : inside.map(({ part }) => (part.name === week.title ? '교재' : part.name)).join(' · ')}`}{isOpen && percent !== null && ` · ${percent}% 수강`}</span>
                 {isOpen && percent !== null && <span className={styles.bar} aria-hidden="true"><span style={{ width: `${percent}%` }} /></span>}
                 {soon ? <span className={`${styles.pill} ${styles.soon}`}>공개 예정</span>
                   : isOpen ? <Link className={styles.pill} href={lessonIds.length ? classPath(lessonIds[0]) : weekPath(week)}>들어가기 →</Link>

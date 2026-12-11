@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function MaterialPage({ params }: Props) {
   const { lessonId } = await params;
-  // /my/library/<part slug>: that part's chapters as cards (사용자 지시 2026-12-04, 2강 기획 심화편처럼).
+  // /my/library/<part slug>: that part's chapters as cards (사용자 지시 2026-12-04, 심화 이론 교재처럼).
   const partOnly = partBySlug(lessonId);
   if (partOnly) return <ChapterIndex part={partOnly} />;
   // /my/library/wN: that week's parts as cards (사용자 지시 2026-12-07). One part → its chapter cards.

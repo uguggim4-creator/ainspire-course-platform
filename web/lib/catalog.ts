@@ -23,7 +23,7 @@ export type Course = {
 };
 
 export const DIRECTING_PART_ID = 'gen5-directing';
-/** 기획 심화편(3주차): 완성된 HTML 교재(10장)를 그대로 올린 편, /my/advanced (사용자 지시 2026-12-03). */
+/** 영상제작 심화 이론(3주차, 옛 이름 기획 심화편): 완성된 HTML 교재(10장)를 그대로 올린 편, /my/advanced (사용자 지시 2026-12-03). */
 export const ADVANCED_PART_ID = 'gen5-advanced';
 export const ADVANCED_PATH = '/my/advanced';
 
@@ -87,9 +87,10 @@ export const parts: Part[] = [
   { id: 'gen5-part4', name: 'AI 생성 기본', slug: 'gen', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['g1', 'g2', 'g3', 'g4', 'g5'] },
   // 2주차 영상제작 기초 이론. 아임웹 그룹 "5기 강의 수강생" (2026-10-29 생성).
   { id: course.courseId, name: '기획편', slug: 'planning', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'] },
-  // 3주차 영상제작 심화 이론: 기획 심화편(HTML 교재 10장, 2026-12-03)과 연출편(옛 1강 7~14장, 2026-12-02).
-  { id: ADVANCED_PART_ID, name: '기획 심화편', slug: 'advanced', imwebGroups: ['g20261029d88221d84b922'], lessonIds: [] },
+  // 2주차의 두 번째 편(사용자 지시 2026-12-11, 전에는 3주차). 옛 1강 7~14장.
   { id: DIRECTING_PART_ID, name: '연출편', slug: 'directing', imwebGroups: ['g20261029d88221d84b922'], lessonIds: [] },
+  // 3주차는 이 편 하나: HTML 교재 10장. 옛 이름 "기획 심화편"은 버림(사용자 지시 2026-12-11).
+  { id: ADVANCED_PART_ID, name: '영상제작 심화 이론', slug: 'advanced', imwebGroups: ['g20261029d88221d84b922'], lessonIds: [] },
   // 4주차 AI 영상 제작 OS 세팅 · 기초. 당분간 기획편과 같은 그룹으로 연다(사용자 결정 2026-10-30 "일단 다 열어봐").
   { id: 'gen5-basic', name: '기본 영상 편집', slug: 'basic', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'bc'] },
   // /basic처럼 공개하지는 않는다. id gen5-part3은 옛 번호 그대로.
@@ -104,8 +105,8 @@ export const parts: Part[] = [
 export type Week = { n: number; title: string; date: string; partIds: string[] };
 export const weeks: Week[] = [
   { n: 1, title: '초보자 가이드', date: '12.18', partIds: ['gen5-part4'] },
-  { n: 2, title: '영상제작 기초 이론', date: '12.24', partIds: [course.courseId] },
-  { n: 3, title: '영상제작 심화 이론', date: '12.31', partIds: [ADVANCED_PART_ID, DIRECTING_PART_ID] },
+  { n: 2, title: '영상제작 기초 이론', date: '12.24', partIds: [course.courseId, DIRECTING_PART_ID] },
+  { n: 3, title: '영상제작 심화 이론', date: '12.31', partIds: [ADVANCED_PART_ID] },
   { n: 4, title: 'AI 영상 제작 OS 세팅 · 기초', date: '01.08', partIds: ['gen5-basic', 'gen5-part3'] },
   { n: 5, title: '이미지·영상 실습과 30초 광고', date: '01.15', partIds: [] },
   { n: 6, title: 'AI 영상 제작 OS 세팅 · 심화', date: '01.22', partIds: [] },

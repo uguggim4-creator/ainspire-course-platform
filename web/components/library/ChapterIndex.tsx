@@ -10,7 +10,7 @@ import dash from '@/components/dashboard/dashboard.module.css';
 import styles from './library.module.css';
 
 /**
- * /my/library/<part slug>: one card per chapter of that part, like the 2강 기획 심화편
+ * /my/library/<part slug>: one card per chapter of that part, like the 심화 이론
  * index (사용자 지시 2026-12-04). A chapter card opens its slides.
  */
 type Card = { key: string; num: string; title: string; points: string[]; foot: string; href: string };
