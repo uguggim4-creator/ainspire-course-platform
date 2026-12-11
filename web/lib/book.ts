@@ -7,6 +7,19 @@ import { cache } from 'react';
  * read on the server. Chapters are rendered in the site's own reading layout;
  * images and clips are served from the built textbook through /my/textbook.
  */
+export type BookPhoto = { src: string; alt: string; caption?: string; credit?: string; /** object-position */ focus?: string; poster?: string };
+/**
+ * One piece of a slide. A string points at the section's own text so nothing is written twice:
+ * L lead · P0.. paragraphs · F 도식 · E 예시 · R 표(카드) · Q 표(번호 붙은 질문) · K 강조 · X0.. site-extras 그림 · M0.. media.
+ * The objects hold words that are only on the slide.
+ */
+export type BookBlock =
+  | string
+  | { cmp: { label: string; quote: string; text?: string; kind?: 'no' | 'yes' }[] }
+  | { cards: string[][] }
+  | { example: { title: string; text: string } }
+  | { tip: { title: string; text: string } };
+export type BookSlide = { title?: string; blocks: BookBlock[]; photos?: BookPhoto[] };
 export type BookSection = {
   id: string; title: string; lead: string; paragraphs: string[]; key?: string;
   /** Which half of the chapter the section belongs to: general planning theory or its AI counterpart (2026-11-18). */
@@ -22,10 +35,16 @@ export type BookSection = {
   details?: { title: string; paragraphs: string[] };
   terms?: string[];
   media?: { id: string; placement?: string }[];
+  /** 3주차 양식(2026-12-11): how the section is cut into slides. Without it the old automatic packing is used (연출편). */
+  slides?: BookSlide[];
+  /** The photo on the section's opening slide. false: no opening slide, the section is one slide. */
+  cover?: BookPhoto | false;
 };
 export type BookTerm = { id: string; term: string; definition: string; example?: string; caution?: string };
 export type BookChapter = {
   id: string; number: number; title: string; intro: string; outcome?: string; partId?: string;
+  /** 장 첫 슬라이드의 배경 사진. */
+  cover?: BookPhoto;
   sections: BookSection[];
   glossary?: BookTerm[];
   exercise?: { title: string; intro: string; fields: { id?: string; label: string; help?: string; example?: string }[]; checklist: ({ id?: string; text: string } | string)[] };
@@ -49,6 +68,15 @@ export const BOOK_PATHS: Record<BookKey, string> = { plan: '/my/library/book', d
 export const BOOK_PATH = BOOK_PATHS.plan;
 export const BOOK_IMAGES_PATH = '/my/book-images';
 export const bookChapterPath = (number: number, anchor?: string, key: BookKey = 'plan') => `${BOOK_PATHS[key]}/${number}${anchor ? `#${anchor}` : ''}`;
+
+/** Words that are only in `slides`, for the chatbot. */
+export const slideWords = (section: BookSection) => (section.slides ?? []).flatMap((slide) => slide.blocks.flatMap((block) => {
+  if (typeof block === 'string') return [];
+  if ('cmp' in block) return block.cmp.map((item) => [item.label, item.quote, item.text].filter(Boolean).join(' — '));
+  if ('cards' in block) return block.cards.map((row) => row.join(' — '));
+  if ('example' in block) return [`${block.example.title}: ${block.example.text}`];
+  return [`${block.tip.title} ${block.tip.text}`];
+}));
 
 async function load<T>(key: BookKey, name: string): Promise<T | null> {
   try {

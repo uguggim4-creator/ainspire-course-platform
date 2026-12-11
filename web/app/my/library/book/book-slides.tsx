@@ -1,0 +1,124 @@
+/** A textbook section in the 3주차 format (사용자 승인 2026-12-11): an opening slide, then the slides its `slides` list names. */
+import type { ReactNode } from 'react';
+import { Slide } from '@/components/materials/Deck';
+import { TermChips } from '@/components/materials/ReadingTools';
+import { Styled } from '@/components/materials/Styled';
+import { ZoomImage } from '@/components/materials/ZoomImage';
+import { BOOK_IMAGES_PATH, type BookBlock, type BookPhoto, type BookSection, type BookTerm } from '@/lib/book';
+import styles from '@/components/materials/materials.module.css';
+
+/** A photo or clip of a past work. Backgrounds (zoom false) are not buttons. */
+export function Photo({ photo, zoom = true }: { photo: BookPhoto; zoom?: boolean }) {
+  const src = `${BOOK_IMAGES_PATH}/${photo.src}`;
+  const video = /\.(mp4|webm)$/i.test(photo.src);
+  return (
+    <figure className={styles.photo} style={photo.focus ? ({ '--focus': photo.focus } as React.CSSProperties) : undefined}>
+      <div className={styles.photoFrame}>
+        {video
+          ? <video src={src} poster={photo.poster && `${BOOK_IMAGES_PATH}/${photo.poster}`} controls muted loop playsInline preload="none" aria-label={photo.alt} />
+          // eslint-disable-next-line @next/next/no-img-element -- served by the access-checked image route
+          : zoom ? <ZoomImage src={src} alt={photo.alt} /> : <img src={src} alt={photo.alt} loading="lazy" />}
+      </div>
+      {(photo.caption || photo.credit) && (
+        <figcaption>{photo.caption && <Styled text={photo.caption} />}{photo.credit && <small>〈{photo.credit}〉 {video ? '클립' : '스틸'}</small>}</figcaption>
+      )}
+    </figure>
+  );
+}
+
+type Compare = { label: string; quote: string; text?: string; kind?: 'no' | 'yes' };
+const Compared = ({ items }: { items: Compare[] }) => (
+  <div className={styles.cmp}>
+    {items.map((item) => (
+      <div key={item.label} className={item.kind && styles[item.kind]}>
+        <b>{item.label}</b>
+        <span className={styles.quote}><Styled text={item.quote} /></span>
+        {item.text && <span><Styled text={item.text} /></span>}
+      </div>
+    ))}
+  </div>
+);
+const Cards = ({ rows, ask }: { rows: string[][]; ask?: boolean }) => (
+  <dl className={styles.cards} data-ask={ask ? '' : undefined} style={{ '--cols': rows.length === 4 ? 2 : rows.length } as React.CSSProperties}>
+    {rows.map(([label, text]) => <div key={label}><dt><Styled text={label} /></dt><dd><Styled text={text} /></dd></div>)}
+  </dl>
+);
+
+/** 예시: "✕ … / ○ …" and "… → …" as two boxes, a request to AI as a Prompt box, anything else as an example box. */
+function Example({ title, text }: { title: string; text: string }) {
+  const pair = /^✕\s*([\s\S]+?)\s*\/\s*○\s*([\s\S]+)$/.exec(text) ?? (title.startsWith('이렇게') ? /^([\s\S]+?)\s*→\s*([\s\S]+)$/.exec(text) : null);
+  if (pair) return <Compared items={[{ label: '고치기 전', quote: pair[1], kind: 'no' }, { label: '고친 뒤', quote: pair[2], kind: 'yes' }]} />;
+  if (title === '요청 예') return <figure className={styles.code}><figcaption>예시 · 요청 문구</figcaption><pre><code><Styled text={text} /></code></pre></figure>;
+  return (
+    <div className={styles.example}>
+      <span className={styles.eyebrow}>예시</span>
+      <b><Styled text={title} /></b>
+      <p><Styled text={text} /></p>
+    </div>
+  );
+}
+
+export function plannedSlides({ section, index, figures, extras, media, terms }: {
+  section: BookSection; index: number; figures: Record<string, string>; terms: BookTerm[];
+  /** The section's other pictures, already drawn, for X0.. and M0.. */
+  extras: ReactNode[]; media: ReactNode[];
+}) {
+  const number = String(index + 1).padStart(2, '0');
+  const plan = section.slides ?? [];
+  const named = new Set(plan.flatMap((slide) => slide.blocks).filter((block) => typeof block === 'string'));
+  // A paragraph added later in EDIT has no place yet: it goes on the section's last slide.
+  const rest = section.paragraphs.flatMap((_, at) => (named.has(`P${at}`) ? [] : [`P${at}`]));
+  const opening = section.cover !== false;
+
+  const draw = (block: BookBlock, key: string): ReactNode => {
+    if (typeof block !== 'string') {
+      if ('cmp' in block) return <Compared key={key} items={block.cmp} />;
+      if ('cards' in block) return <Cards key={key} rows={block.cards} />;
+      if ('example' in block) return <Example key={key} {...block.example} />;
+      return <div key={key} className={`${styles.call} ${styles.tip}`}><b><Styled text={block.tip.title} /></b> <Styled text={block.tip.text} /></div>;
+    }
+    const at = Number(block.slice(1));
+    const figure = section.figure && figures[section.figure.id];
+    switch (block[0]) {
+      case 'L': return <p key={key}><Styled text={section.lead} /></p>;
+      case 'P': return section.paragraphs[at] ? <p key={key}><Styled text={section.paragraphs[at]} /></p> : null;
+      case 'F': return figure ? <figure key={key} className={styles.bookFigure} role="img" aria-label={section.figure!.alt} dangerouslySetInnerHTML={{ __html: figure }} /> : null;
+      case 'E': return section.example ? <Example key={key} {...section.example} /> : null;
+      case 'K': return section.key ? <div key={key} className={styles.key}><Styled text={section.key} /></div> : null;
+      case 'Q': return <Cards key={key} rows={section.rows ?? []} ask />;
+      case 'R': return section.rowsStyle === 'cards'
+        ? <dl key={key} className={styles.rowCards}>{section.rows?.map(([label, text]) => <div key={label}><dt><Styled text={label} /></dt><dd><Styled text={text} /></dd></div>)}</dl>
+        : <Cards key={key} rows={section.rows ?? []} />;
+      case 'X': return extras[at] ?? null;
+      case 'M': return media[at] ?? null;
+      default: return null;
+    }
+  };
+
+  return [
+    ...(opening ? [
+      <Slide key={section.id} layout="cover" label={number} title={<Styled text={section.title} />} titleId={section.id} photos={section.cover && <Photo photo={section.cover} zoom={false} />}>
+        <p className={styles.sectionLead}><Styled text={section.lead} /></p>
+      </Slide>,
+    ] : []),
+    ...plan.map((slide, at) => {
+      const last = at === plan.length - 1;
+      return (
+        <Slide
+          key={`${section.id}-${at}`}
+          layout={slide.photos ? 'side' : 'plain'}
+          label={opening && slide.title ? <>{number} · <Styled text={section.title} /></> : number}
+          title={<Styled text={slide.title ?? section.title} />}
+          titleId={!opening && at === 0 ? section.id : undefined}
+          photos={slide.photos?.map((photo) => <Photo key={photo.src} photo={photo} />)}
+        >
+          {[...slide.blocks, ...(last ? rest : [])].map((block, n) => draw(block, String(n)))}
+          {last && (section.notes?.length ?? 0) > 0 && (
+            <ol className={styles.notes} aria-label="주석">{section.notes!.map((note, n) => <li key={n}><Styled text={note} /></li>)}</ol>
+          )}
+          {last && terms.length > 0 && <TermChips terms={terms.map(({ id, term, definition, caution }) => ({ id, term, definition, caution }))} />}
+        </Slide>
+      );
+    }),
+  ];
+}

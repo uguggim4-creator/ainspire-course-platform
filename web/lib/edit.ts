@@ -144,6 +144,16 @@ function bookSections(chapter: any, extras: any): EditSection[] {
     if (item.example) fields.push(field(`${path}.example.title`, '예시 제목', item.example.title), field(`${path}.example.text`, '예시', item.example.text));
     (item.rows ?? []).forEach((row: string[], n: number) => fields.push(field(`${path}.rows.${n}.0`, `표 ${n + 1} 이름`, row[0]), field(`${path}.rows.${n}.1`, `표 ${n + 1} 내용`, row[1])));
     if (item.details) fields.push(field(`${path}.details.title`, '접기 제목', item.details.title), field(`${path}.details.paragraphs`, '접기 본문', item.details.paragraphs));
+    // 슬라이드에만 있는 글(작은 제목·비교 칸·사진 설명). blocks 안의 문자열은 원고를 가리키는 이름이라 뺀다.
+    const walk = (value: any, at: string) => {
+      if (Array.isArray(value)) value.forEach((entry, n) => { if (typeof entry === 'object') walk(entry, `${at}.${n}`); else if (!at.endsWith('.blocks')) fields.push(field(`${at}.${n}`, '슬라이드 글', entry)); });
+      else if (value && typeof value === 'object') Object.entries(value).forEach(([name, entry]) => {
+        if (typeof entry === 'object') walk(entry, `${at}.${name}`);
+        else if (['title', 'label', 'quote', 'text', 'caption'].includes(name)) fields.push(field(`${at}.${name}`, '슬라이드 글', entry));
+      });
+    };
+    walk(item.slides, `${path}.slides`);
+    walk(item.cover, `${path}.cover`);
     extras.add.forEach((extra: any, n: number) => {
       if (extra.chapter === chapter.number && extra.section === item.id) fields.push(field(`why.${n}`, '이미지 설명', extra.why));
     });

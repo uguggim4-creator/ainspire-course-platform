@@ -1,5 +1,5 @@
 import 'server-only';
-import { bookChapterPath, loadChapter, type BookKey } from '@/lib/book';
+import { bookChapterPath, loadChapter, slideWords, type BookKey } from '@/lib/book';
 import { course, DIRECTING_PART_ID, materialPath, parts } from '@/lib/catalog';
 import { getLessonContent } from '@/lib/lesson-content';
 import { isTopicGroup, type Block } from '@/lib/guide';
@@ -67,6 +67,7 @@ async function bookMaterial(ref: string, key: BookKey, number: number): Promise<
       ...(section.rows ?? []).map((row) => row.join(' — ')),
       section.example ? `${section.example.title}: ${section.example.text}` : '',
       ...(section.details ? [section.details.title, ...section.details.paragraphs] : []),
+      ...slideWords(section),
       ...(section.figure ? [`도식: ${section.figure.alt}`] : []),
       ...(section.notes ?? []).map((note) => `주석: ${note}`),
     ];

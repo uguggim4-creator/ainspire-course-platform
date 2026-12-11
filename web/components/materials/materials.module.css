@@ -907,3 +907,67 @@
 .slide .slides[data-portrait] { grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(100%, 150cqh); }
 @media (max-width: 899px) { .slides[data-portrait] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .slide .slides[data-portrait]:has(> :nth-child(5)) { grid-template-columns: repeat(5, minmax(0, 1fr)); width: min(100%, 170cqh); }
+
+/* ── 3주차 양식 배치 (2026-12-11, 2주차 기획편). 3주차 HTML 교재 assets/deck.css의 side·half·full과 같은 값. ── */
+.slide .photo { position: relative; min-width: 0; margin: 0; }
+.slide .photoFrame { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); }
+.slide .photoFrame > img, .slide .photoFrame > video, .slide .photoFrame > .zoom, .slide .photoFrame > .zoom > img {
+  position: absolute; inset: 0; display: block; width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important;
+  margin: 0; border: 0 !important; border-radius: 0 !important; object-fit: cover !important; object-position: var(--focus, 50% 50%);
+}
+.slide .photo figcaption { margin-top: 8px; font-size: .86em; line-height: 1.55; color: var(--soft-ink); }
+.slide .photo figcaption small { display: block; font-size: .84em; color: var(--muted); }
+.slide .photoCol { display: grid; gap: 14px; margin-top: 16px; }
+.slide[data-layout] p { margin: 0 0 .75em; }
+.slide[data-layout] .key { margin: 14px 0; }
+.slide[data-layout] .cmp { margin: 12px 0 14px; font-size: .95em; }
+.slide[data-layout] .cmp > div { padding: 18px 20px; }
+.cmp .quote { display: block; margin: 2px 0 0; font-weight: 700; line-height: 1.55; color: var(--ink); }
+.cmp .quote + span { display: block; margin-top: 6px; color: var(--soft-ink); }
+.cmp > .yes { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.cmp > .no b { color: var(--muted); }
+.cards { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 12px; margin: 14px 0; }
+.cards > div { padding: 18px 20px 20px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
+.cards dt { margin: 0 0 6px; font-size: 1.06em; font-weight: 800; line-height: 1.45; color: var(--accent); }
+.cards dd { margin: 0; line-height: 1.6; color: var(--soft-ink); }
+.cards[data-ask] { counter-reset: ask; }
+.cards[data-ask] > div { position: relative; padding-left: 58px; }
+.cards[data-ask] > div::before { counter-increment: ask; content: counter(ask); position: absolute; left: 18px; top: 18px; display: grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; background: var(--accent); color: #fff; font-size: .84em; font-weight: 800; }
+.cards[data-ask] dt { color: var(--ink); }
+.slide[data-layout] .code pre { font: 1em/1.75 'Paperlogy', var(--font-site), 'Malgun Gothic', sans-serif; padding: 16px 20px; background: color-mix(in srgb, var(--ink) 5%, var(--surface)); }
+.slide[data-layout] .rowCards > div { padding: 22px 18px 26px; }
+.slide[data-layout] .rowCards dt { font-size: 1.4em; }
+
+@media (min-width: 900px) {
+  .slide[data-layout='plain'] .slideInner { font-size: clamp(15px, 1.32vw, 20px); }
+  .slide[data-layout='plain'] .slideTitle { font-size: clamp(22px, 2.3vw, 34px); }
+
+  .slide[data-layout='side'] .sideWrap { display: grid; grid-template-columns: minmax(0, 1fr) 40cqw; column-gap: clamp(20px, 2.4cqw, 36px); align-items: start; }
+  .slide[data-layout='side'] .photoCol { margin-top: 0; }
+  .slide[data-layout='side'] .sideWrap:has(.photo + .photo) { grid-template-columns: minmax(0, 1fr) 30cqw; }
+  .slide[data-layout='side'] .photo + .photo { margin-top: -4px; }
+  .slide[data-layout='side'] .photoCol:has(.photo + .photo) figcaption { margin-top: 4px; font-size: .8em; }
+  .slide[data-layout='side'] .photoCol:has(.photo + .photo) small { display: inline; margin-left: .6em; }
+
+  .slide[data-layout='cover'] .slideInner { min-height: 100%; display: flex; flex-direction: column; justify-content: center; }
+  .slide[data-layout='cover'] .slideTitle { font-size: clamp(26px, 3vw, 44px); }
+  .slide[data-layout='cover'] .sectionLead { max-width: 40em; font-size: 1.12em; color: var(--soft-ink); }
+
+  .slide[data-photo][data-layout='cover'], .slide[data-photo][data-layout='full'] { isolation: isolate; }
+  .slide[data-layout='cover'] .photoCol, .slide[data-layout='full'] .photoCol { position: absolute; margin: 0; }
+  .slide[data-layout='cover'] .photo, .slide[data-layout='full'] .photo { position: absolute; inset: 0; }
+  .slide[data-layout='cover'] .photoFrame, .slide[data-layout='full'] .photoFrame { position: absolute; inset: 0; aspect-ratio: auto; border: 0; border-radius: 0; background: #0c0913; }
+  .slide[data-layout='cover'] .photoFrame::after, .slide[data-layout='full'] .photoFrame::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+  .slide[data-layout='cover'] .photo figcaption, .slide[data-layout='full'] .photo figcaption { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; margin: 0; font-size: .8em; color: #fff; text-shadow: 0 1px 2px rgba(12, 9, 19, .55); }
+  .slide[data-layout='cover'] .photo small, .slide[data-layout='full'] .photo small { color: rgba(255, 255, 255, .84); }
+  .slide[data-layout='cover'] .photoCol { z-index: 1; top: 0; right: 0; bottom: 0; width: 44cqw; }
+  .slide[data-photo][data-layout='cover'] .slideInner { padding-right: calc(44cqw + 28px); }
+  .slide[data-layout='cover'] .photoFrame::after { background: linear-gradient(90deg, #fff 0%, rgba(255, 255, 255, .72) 13%, rgba(255, 255, 255, 0) 34%), linear-gradient(180deg, rgba(12, 9, 19, 0) 52%, rgba(12, 9, 19, .86) 100%); }
+  .slide[data-layout='cover'] .photo figcaption { padding: 34px 18px 14px 42%; }
+  .slide[data-layout='full'] .photoCol { z-index: -1; inset: 0; pointer-events: none; }
+  .slide[data-layout='full'] .photoFrame::after { background: linear-gradient(180deg, rgba(12, 9, 19, .74) 0%, rgba(12, 9, 19, .8) 100%); }
+  .slide[data-layout='full'] .photo figcaption { padding: 28px 22px 14px 40%; text-align: right; }
+  .slide[data-photo][data-layout='full'] { --ink: #fff; --soft-ink: #ebe6f8; --muted: #d6cfea; --accent: #cdbcff; --accent-ink: #e4dbff; --line: rgba(255, 255, 255, .3); --surface: rgba(255, 255, 255, .12); border-color: #0c0913; }
+  .slide[data-photo][data-layout='full'] .outcome { color: #fff; border-left-color: #cdbcff; }
+}
+@media (max-width: 899px) { .cards, .slide[data-layout] .cmp { grid-template-columns: minmax(0, 1fr); } }

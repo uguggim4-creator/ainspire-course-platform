@@ -8,7 +8,6 @@
 
 | 에이전트 | 할 일 | 파일·폴더 | 가지 | 시작 |
 | --- | --- | --- | --- | --- |
-| Claude | 2주차 기획편 11장을 3주차 슬라이드 양식으로 | `web/content/book/`, `web/app/my/library/book/`, `Deck.tsx`, `materials.module.css`, `lib/book.ts`, `lib/edit.ts` | main | 2026-12-11 |
 
 ## 다음에 할 일 (사용자가 정한 것만)
 

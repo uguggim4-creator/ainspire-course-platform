@@ -9,13 +9,15 @@ import { ReadingLayout, type OutlineItem } from '@/components/materials/ReadingL
 import { CopyNotes, Note, TermChips } from '@/components/materials/ReadingTools';
 import { Styled } from '@/components/materials/Styled';
 import { ZoomImage } from '@/components/materials/ZoomImage';
-import { partStatuses } from '@/lib/access';import { BOOK_IMAGES_PATH, bookChapterPath, loadBook, loadChapter, loadExtras, loadFigures, loadMedia, type BookExtra, type BookKey, type BookMedia, type BookSection, type BookTerm } from '@/lib/book';
+import { partStatuses } from '@/lib/access';
+import { BOOK_IMAGES_PATH, bookChapterPath, loadBook, loadChapter, loadExtras, loadFigures, loadMedia, type BookExtra, type BookKey, type BookMedia, type BookSection, type BookTerm } from '@/lib/book';
 import { course, DIRECTING_PART_ID, LIBRARY_PATH, partBack } from '@/lib/catalog';
 import { loadPlanningDocGroups } from '@/lib/reading-toc';
 import { getSession } from '@/lib/session';
 import { lines, packSlides, type Piece } from '@/lib/slides';
 import { stripStyle } from '@/lib/text-style';
 import { TEXTBOOK_PATH, textbookContents } from '@/lib/textbook';
+import { Photo, plannedSlides } from './book-slides';
 import styles from '@/components/materials/materials.module.css';
 
 const chapterNumber = (value: string) => (/^\d{1,2}$/.test(value) ? Number(value) : NaN);
@@ -77,7 +79,7 @@ export async function renderBookChapter(raw: string, key: BookKey) {
       slides
     >
       <Deck>
-        <Slide center label={`${BOOK_PART[key].name}${part ? ` · ${part}` : ''} · ${String(number).padStart(2, '0')}장`} title={<Styled text={chapter.title} />} titleId="chapter">
+        <Slide center layout={chapter.cover && 'full'} photos={chapter.cover && <Photo photo={chapter.cover} zoom={false} />} label={`${BOOK_PART[key].name}${part ? ` · ${part}` : ''} · ${String(number).padStart(2, '0')}장`} title={<Styled text={chapter.title} />} titleId="chapter">
           <div data-edit="head">
             <p className={styles.slideLead}><Styled text={chapter.intro} /></p>
             {chapter.outcome && <p className={styles.outcome}><b>핵심 포인트</b><Styled text={chapter.outcome} /></p>}
@@ -130,7 +132,7 @@ export async function renderBookChapter(raw: string, key: BookKey) {
         })()}
 
         {((chapter.glossary?.length ?? 0) > 0 || chapter.bridge) && (
-          <Slide label="정리" title="핵심 용어" titleId="glossary">
+          <Slide label="정리" title={(chapter.glossary?.length ?? 0) > 0 ? '핵심 용어' : '다음 장'} titleId="glossary">
             {(chapter.glossary?.length ?? 0) > 0 && (
               <dl className={styles.glossary}>
                 {chapter.glossary!.map((term) => (
@@ -155,6 +157,18 @@ export async function renderBookChapter(raw: string, key: BookKey) {
 function sectionSlides({ section, index, figures, media, terms, hidden, extras }: { section: BookSection; index: number; figures: Record<string, string>; media: Record<string, BookMedia>; terms: Map<string, BookTerm>; hidden: Record<string, string>; extras: BookExtra[] }) {
   const items = (section.media ?? []).filter((item) => !hidden[item.id]).map((item) => media[item.id]).filter(Boolean);
   const sectionTerms = (section.terms ?? []).map((id) => terms.get(id)).filter((term): term is BookTerm => Boolean(term));
+  const mediaFigures = items.map((item) => (
+    <figure key={item.id} className={styles.figure}>
+      <div className={styles.figHead}><b>{item.title}</b></div>
+      {item.videoSrc
+        ? <video src={`${TEXTBOOK_PATH}/${item.videoSrc}`} poster={`${TEXTBOOK_PATH}/${item.src}`} controls muted playsInline preload="none" />
+        : <ZoomImage src={`${TEXTBOOK_PATH}/${item.src}`} alt={item.alt ?? item.title} />}
+      <figcaption>{item.caption}</figcaption>
+    </figure>
+  ));
+  if (section.slides) {
+    return plannedSlides({ section, index, figures, terms: sectionTerms, extras: extras.map((extra, at) => <ExtraFigure key={`x${at}`} extra={extra} />), media: mediaFigures });
+  }
   const figure = section.figure && figures[section.figure.id];
   const pieces: Piece<ReactNode>[] = [
     // 도식 중심 절: the diagram first and large, the short text under it.
@@ -170,15 +184,7 @@ function sectionSlides({ section, index, figures, media, terms, hidden, extras }
         <p><Styled text={section.example.text} /></p>
       </div>
     ) }] : []),
-    ...items.map((item) => ({ weight: 10, fresh: true, node: (
-      <figure key={item.id} className={styles.figure}>
-        <div className={styles.figHead}><b>{item.title}</b></div>
-        {item.videoSrc
-          ? <video src={`${TEXTBOOK_PATH}/${item.videoSrc}`} poster={`${TEXTBOOK_PATH}/${item.src}`} controls muted playsInline preload="none" />
-          : <ZoomImage src={`${TEXTBOOK_PATH}/${item.src}`} alt={item.alt ?? item.title} />}
-        <figcaption>{item.caption}</figcaption>
-      </figure>
-    ) })),
+    ...mediaFigures.map((node) => ({ weight: 10, fresh: true, node })),
     ...((section.rows?.length ?? 0) > 0 ? [{ weight: section.rowsStyle === 'cards' ? 4 : section.rows!.reduce((sum, [label, text]) => sum + Math.max(lines(text, 34), lines(label, 26)) + 1.1, 0), node: (
       <dl key="rows" className={section.rowsStyle === 'cards' ? styles.rowCards : styles.rows}>
         {section.rows!.map(([label, text]) => <div key={label}><dt><Styled text={label} /></dt><dd><Styled text={text} /></dd></div>)}
