@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { LibraryView, type LibraryPart } from '@/components/library/LibraryView';
 import { partStatuses } from '@/lib/access';
-import { ADVANCED_PART_ID, ADVANCED_PATH, course, DIRECTING_PART_ID, LIBRARY_PATH, libraryPartPath, SITE_LINKS, weekLabel, weekPath, weeks, type Week } from '@/lib/catalog';
+import { ADVANCED_PART_ID, course, DIRECTING_PART_ID, LIBRARY_PATH, libraryPartPath, SITE_LINKS, weekLabel, weekPath, weeks, type Week } from '@/lib/catalog';
 import { getLessonContent } from '@/lib/lesson-content';
 import { getSession } from '@/lib/session';
 import { textbookContents } from '@/lib/textbook';
@@ -42,7 +42,7 @@ export async function LibraryIndex({ week }: { week?: Week }) {
     if (part.id === ADVANCED_PART_ID) {
       return [{
         id: part.id, name: part.name, open, kind: '교재 · 10장', title: part.name, subtitle: '이야기의 본질부터 고쳐쓰기까지',
-        href: open ? `${ADVANCED_PATH}/index.html` : undefined, resume: false, tone: 'violet',
+        href: open ? libraryPartPath('advanced') : undefined, resume: false, tone: 'violet',
         points: ['전제 · 인물 · 갈등 → 구조 · 장면 · 정보', '서브텍스트 · 고쳐쓰기 · 사진 · 영상 · 실습'], total: 10,
       }];
     }

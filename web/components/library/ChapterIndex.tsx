@@ -13,7 +13,7 @@ import styles from './library.module.css';
  * /my/library/<part slug>: one card per chapter of that part, like the 심화 이론
  * index (사용자 지시 2026-12-04). A chapter card opens its slides.
  */
-type Card = { key: string; num: string; title: string; points: string[]; foot: string; href: string };
+type Card = { key: string; num: string; title: string; points: string[]; foot: string; href: string; /** A stored HTML page, not a page of this app. */ file?: boolean };
 
 const TONES: Record<string, 'violet' | 'teal' | 'amber'> = { [DIRECTING_PART_ID]: 'teal', 'gen5-basic': 'teal', 'gen5-part3': 'amber', 'gen5-part4': 'violet' };
 
@@ -46,15 +46,36 @@ function guideCards(part: Part): Card[] {
   });
 }
 
+/** 3주차 HTML 교재(/my/advanced/adv-NN.html)의 장. 교재 파일의 목록에서 옮김(사용자 지시 2026-12-11); 장마다 절 5개 · 실습 3칸 · 체크 3개. */
+const ADVANCED_CHAPTERS = [
+  { title: '이야기의 본질', terms: 10, slides: 59 },
+  { title: '전제와 로그라인', terms: 9, slides: 66 },
+  { title: '인물 ① 욕망·필요·결핍', terms: 7, slides: 59 },
+  { title: '인물 ② 압력 아래의 선택과 변화', terms: 8, slides: 60 },
+  { title: '갈등 설계', terms: 9, slides: 55 },
+  { title: '구조', terms: 14, slides: 60 },
+  { title: '장면과 비트', terms: 8, slides: 61 },
+  { title: '정보 설계', terms: 7, slides: 56 },
+  { title: '서브텍스트와 절제', terms: 11, slides: 59 },
+  { title: '통합 워크숍', terms: 5, slides: 68 },
+];
+
+function advancedCards(): Card[] {
+  return ADVANCED_CHAPTERS.map(({ title, terms, slides }, index) => {
+    const num = String(index + 1).padStart(2, '0');
+    return { key: num, num, title, points: ['절 5개 · 실습 3칸', `용어 ${terms}개 · 체크 3개`], foot: `교재 · 슬라이드 ${slides}장`, href: `${ADVANCED_PATH}/adv-${num}.html`, file: true };
+  });
+}
+
 export async function ChapterIndex({ part }: { part: Part }) {
   const session = await getSession();
   if (!session) redirect('/login');
-  if (part.id === ADVANCED_PART_ID) redirect(`${ADVANCED_PATH}/index.html`);
   const status = (await partStatuses(session.userId)).find((item) => item.part.id === part.id);
   if (!status?.open) redirect(LIBRARY_PATH);
 
   const cards = part.id === course.courseId ? await bookCards('plan')
     : part.id === DIRECTING_PART_ID ? await bookCards('direct')
+    : part.id === ADVANCED_PART_ID ? advancedCards()
     : guideCards(part);
   const tone = TONES[part.id] ?? 'violet';
   const week = weekOfPart(part.id);
@@ -64,12 +85,12 @@ export async function ChapterIndex({ part }: { part: Part }) {
     <div className={dash.dash}>
       <header className={dash.span2} style={{ padding: '8px 4px 4px' }}>
         <Link href={back.href} className={dash.muted} style={{ fontSize: 14 }}>{back.label}</Link>
-        {week && <p className={dash.muted} style={{ margin: '6px 0 0', fontSize: 14 }}>{weekLabel(week)} · {week.title}</p>}
+        {week && <p className={dash.muted} style={{ margin: '6px 0 0', fontSize: 14 }}>{weekLabel(week)}{week.title !== part.name && ` · ${week.title}`}</p>}
         <h1 style={{ margin: '6px 0 0', fontSize: 30, fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.2 }}>{part.name}</h1>
       </header>
       <div className={`${dash.span2} ${styles.grid}`}>
         {cards.map((card) => (
-          <Link key={card.key} className={styles.card} href={card.href}>
+          <Link key={card.key} className={styles.card} href={card.href} prefetch={card.file ? false : undefined}>
             <span className={styles.cardTop} aria-hidden="true">
               <span className={`${styles.ic} ${styles[tone]}`}><Icon name="read" /></span>
               <span className={styles.num}>{card.num}</span>
