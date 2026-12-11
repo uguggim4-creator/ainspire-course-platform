@@ -54,6 +54,9 @@ export async function renderBookChapter(raw: string, key: BookKey) {
   if (!chapter) notFound();
 
   const chapters = contents?.chapters ?? [];
+  const planned = chapter.sections.some((section) => section.slides);
+  // 용어가 없는 장은 "다음 장" 한 줄만 남은 빈 슬라이드가 되어, 마지막 실습 장 아래에 적는다(2026-12-11).
+  const bridgeHere = Boolean(planned && chapter.bridge && chapter.exercise && !chapter.glossary?.length);
   const part = book?.parts.find((item) => item.id === chapter.partId)?.title;
   const prev = chapters.find((item) => item.number === number - 1);
   const next = chapters.find((item) => item.number === number + 1);
@@ -101,7 +104,8 @@ export async function renderBookChapter(raw: string, key: BookKey) {
         {chapter.exercise && (() => {
           // 질문이 많으면 슬라이드 한 장에 3개씩 나눈다(글씨가 작아지지 않게, 2026-12-02 질문지로 바꾸며).
           const exercise = chapter.exercise;
-          const PER = 3;
+          const total = exercise.fields.length;
+          const PER = planned ? Math.ceil(total / Math.ceil(total / 3)) : 3; // 4개면 3+1 대신 2+2
           const groups = Array.from({ length: Math.ceil(exercise.fields.length / PER) }, (_, i) => exercise.fields.slice(i * PER, i * PER + PER));
           return groups.map((fields, page) => (
             <Slide
@@ -109,6 +113,8 @@ export async function renderBookChapter(raw: string, key: BookKey) {
               label={groups.length > 1 ? `실습 · ${page + 1}/${groups.length}` : '실습'}
               title={<Styled text={exercise.title} />}
               titleId={page === 0 ? 'exercise' : `exercise-${page + 1}`}
+              layout={planned ? 'plain' : undefined}
+              foot={page === groups.length - 1 && bridgeHere && <p className={styles.bridge} data-edit="bridge"><Styled text={chapter.bridge!} /></p>}
             >
               {page === 0 && <p><Styled text={exercise.intro} /></p>}
               <ol className={styles.fields} style={{ counterReset: `field ${page * PER}` }}>
@@ -131,8 +137,8 @@ export async function renderBookChapter(raw: string, key: BookKey) {
           ));
         })()}
 
-        {((chapter.glossary?.length ?? 0) > 0 || chapter.bridge) && (
-          <Slide label="정리" title={(chapter.glossary?.length ?? 0) > 0 ? '핵심 용어' : '다음 장'} titleId="glossary">
+        {((chapter.glossary?.length ?? 0) > 0 || (chapter.bridge && !bridgeHere)) && (
+          <Slide label="정리" title={(chapter.glossary?.length ?? 0) > 0 ? '핵심 용어' : '다음 장'} titleId="glossary" layout={planned ? 'plain' : undefined}>
             {(chapter.glossary?.length ?? 0) > 0 && (
               <dl className={styles.glossary}>
                 {chapter.glossary!.map((term) => (

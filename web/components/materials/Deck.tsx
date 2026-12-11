@@ -116,12 +116,15 @@ export function Deck({ children }: { children: ReactNode }) {
 }
 
 /** One slide: 4기 deck head (small purple label, big title, short purple rule) and body. */
-export function Slide({ label, title, titleId, center, layout, photos, children }: {
+export function Slide({ label, title, titleId, center, layout, photos, foot, children }: {
   label?: ReactNode; title?: ReactNode; titleId?: string; center?: boolean; children?: ReactNode;
   /** 3주차 배치(2026-12-11). cover: 절 첫 장, full: 사진이 전체 배경인 장 첫 장, side: 글 오른쪽에 사진, plain: 글만 있는 넓은 장. */
   layout?: 'cover' | 'full' | 'side' | 'plain';
   photos?: ReactNode;
+  /** side·plain: 주석과 용어. 내용 길이와 상관없이 슬라이드 맨 아래에 놓인다. */
+  foot?: ReactNode;
 }) {
+  const fills = layout === 'side' || layout === 'plain';
   return (
     <section className={styles.slide} data-slide data-center={center ? '' : undefined} data-layout={layout} data-photo={photos ? '' : undefined} aria-labelledby={titleId}>
       <div className={styles.slideInner} data-slide-inner>
@@ -130,7 +133,9 @@ export function Slide({ label, title, titleId, center, layout, photos, children 
         {title && !center && <div className={styles.divider} />}
         {photos && layout === 'side'
           ? <div className={styles.sideWrap}><div className={styles.sideText}>{children}</div><div className={styles.photoCol}>{photos}</div></div>
+          : fills ? <div className={styles.slideBody}>{children}</div>
           : <>{children}{photos && <div className={styles.photoCol}>{photos}</div>}</>}
+        {foot && <div className={styles.slideFoot}>{foot}</div>}
       </div>
     </section>
   );

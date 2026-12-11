@@ -65,6 +65,8 @@ export function ChatPanel({ material, faq, userKey }: { material: string; faq: F
   useEffect(() => { setChat(loadChat(userKey)); setLoaded(true); }, [userKey]);
   useEffect(() => { if (loaded) saveChat(userKey, chat); }, [chat, loaded, userKey]);
   const messages: Message[] = chat.current.messages;
+  // 처음 화면에는 가장 최근 대화 하나만 보인다(사용자 지시 2026-12-11).
+  const latest = messages.length > 0 ? chat.current : chat.previous;
   const setMessages = (update: (list: Message[]) => Message[]) =>
     setChat((state) => ({ ...state, current: { messages: update(state.current.messages), updatedAt: Date.now() } }));
   const newConversation = () => { setChat((state) => startNew(state)); setView('home'); };
@@ -180,22 +182,12 @@ export function ChatPanel({ material, faq, userKey }: { material: string; faq: F
                 <h2>무엇을 도와드릴까요?</h2>
                 <p>교재·교안 기준 AI 답변</p>
               </div>
-              {messages.length > 0 && (
-                <button type="button" className={styles.resume} onClick={() => setView('chat')}>
+              {latest && (
+                <button type="button" className={styles.resume} onClick={messages.length > 0 ? () => setView('chat') : openPrevious}>
                   <Icon d={I.history} size={18} />
                   <span>
-                    <b>이어서 대화</b>
-                    <small>{messages[messages.length - 1].text}</small>
-                  </span>
-                  <Icon d={I.next} size={18} />
-                </button>
-              )}
-              {chat.previous && (
-                <button type="button" className={`${styles.resume} ${styles.previous}`} onClick={openPrevious}>
-                  <Icon d={I.history} size={18} />
-                  <span>
-                    <b>이전 대화 · {when(chat.previous.updatedAt)}</b>
-                    <small>{chat.previous.messages.find((message) => message.role === 'user')?.text ?? ''}</small>
+                    <b>이전 대화 · {when(latest.updatedAt)}</b>
+                    <small>{latest.messages.find((message) => message.role === 'user')?.text ?? ''}</small>
                   </span>
                   <Icon d={I.next} size={18} />
                 </button>

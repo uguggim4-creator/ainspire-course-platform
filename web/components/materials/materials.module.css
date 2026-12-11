@@ -971,3 +971,56 @@
   .slide[data-photo][data-layout='full'] .outcome { color: #fff; border-left-color: #cdbcff; }
 }
 @media (max-width: 899px) { .cards, .slide[data-layout] .cmp { grid-template-columns: minmax(0, 1fr); } }
+
+/* 내용 슬라이드의 여백을 하나로 (사용자 지시 2026-12-11 "각 장마다 여백이 뒤죽박죽"):
+   제목은 같은 자리, 본문 상자는 아래 여백선까지 차고, 주석은 맨 아래. 휴대폰(쌓아 보기)에는 적용하지 않는다. */
+@media (min-width: 900px) {
+  .slide[data-layout='plain'] .slideInner, .slide[data-layout='side'] .slideInner { min-height: 100%; display: flex; flex-direction: column; }
+  .slide[data-layout='plain'] .slideInner { font-size: clamp(15px, 1.5cqw, 24px); }
+  .slide[data-layout='side'] .slideInner { font-size: clamp(14px, 1.35cqw, 21px); }
+  .slideBody, .slide[data-layout='side'] .sideWrap { flex: 1 1 auto; min-height: 0; }
+  .slideBody { display: flex; flex-direction: column; }
+  .slideBody > * { flex: 0 0 auto; }
+  .slideBody > :last-child { margin-bottom: 0 !important; }
+  .slideBody > .cmp, .slideBody > .cards, .slideBody > .rowCards, .slideBody > .code, .slideBody > .fields, .slideBody > .glossary,
+  .sideText > .cmp, .sideText > .cards, .sideText > .rowCards, .sideText > .code { flex: 1 1 auto; }
+  .slideBody > .bookFigure { flex: 1 1 0; }
+  .slideBody > .cmp, .slideBody > .cards { grid-auto-rows: 1fr; }
+  .slideBody > .cmp > div, .slideBody > .cards > div, .slideBody > .rowCards > div { display: flex; flex-direction: column; justify-content: center; }
+  .slideBody > .cmp > div, .slideBody > .cards > div { padding: 22px 30px; }
+  .slide[data-layout='plain'] .cmp, .slide[data-layout='plain'] .cards, .slide[data-layout='plain'] .rowCards { font-size: 1.14em; }
+  /* 나란한 상자: 제목끼리, 설명끼리 높이를 맞춘다. */
+  .slideBody > .cmp, .slideBody > .rowCards, .slideBody > .cards:not(:has(> :nth-child(4))) { grid-auto-rows: auto; grid-template-rows: 1fr auto auto 1fr; row-gap: 0; }
+  .slideBody > .cmp { grid-template-rows: 1fr auto auto auto 1fr; }
+  .slideBody > .cmp > div, .slideBody > .rowCards > div, .slideBody > .cards:not(:has(> :nth-child(4))) > div { display: grid; grid-row: span 4; grid-template-rows: subgrid; justify-content: stretch; }
+  .slideBody > .cmp > div { grid-row: span 5; }
+  .slideBody > .cmp > div > :first-child, .slideBody > .rowCards > div > :first-child, .slideBody > .cards:not(:has(> :nth-child(4))) > div > :first-child { grid-row: 2; }
+  .slideBody > .cmp > div > :nth-child(2), .slideBody > .rowCards > div > :nth-child(2), .slideBody > .cards:not(:has(> :nth-child(4))) > div > :nth-child(2) { grid-row: 3; }
+  .slideBody > .cmp > div > :nth-child(3) { grid-row: 4; }
+  .slideBody > .rowCards dt { margin-bottom: 8px; }
+  .slideBody > .cards[data-ask] > div { padding-left: 76px; }
+  .slideBody > .code, .sideText > .code { display: flex; flex-direction: column; }
+  .slideBody > .code > pre, .sideText > .code > pre { flex: 1 1 auto; display: flex; align-items: center; }
+  .slideBody > .fields { display: grid; grid-auto-rows: 1fr; margin: 4px 0 14px; }
+  .slideBody > .fields > li { align-content: center; padding-top: 7px; padding-bottom: 7px; }
+  .slideBody > .fields > li::before { top: 50%; transform: translateY(-50%); }
+  .slideBody > .glossary { display: grid; grid-auto-rows: 1fr; gap: 12px; }
+  .slideBody > .glossary > div { display: flex; flex-direction: column; justify-content: center; padding: 12px 26px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .slideBody > .cards[data-ask] > div::before { left: 28px; top: 50%; transform: translateY(-50%); }
+  /* 강조 상자까지 있어 글이 많은 장은 상자 글씨를 본문 크기로 둔다. */
+  .slide[data-layout='plain'] .slideBody:has(> .key) > .cards, .slide[data-layout='plain'] .slideBody:has(> .key) > .cmp { font-size: 1em; }
+  .slideBody:has(> .key) > .cards > div, .slideBody:has(> .key) > .cmp > div { padding-top: 12px; padding-bottom: 12px; }
+  /* 다른 상자 없이 강조·예시 상자만 있으면 그 상자가 채운다. */
+  .slideBody:not(:has(> .cmp, > .cards, > .rowCards, > .code, > .bookFigure, > .figure, > .fields, > .glossary)) > .key,
+  .slideBody:not(:has(> .cmp, > .cards, > .rowCards, > .code, > .bookFigure, > .figure, > .fields, > .glossary)) > .example { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; padding: 22px 30px; font-size: 1.14em; }
+  .slideBody > .figure { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; }
+  .slide[data-layout='plain'] .slideBody:not(:has(> .key)) .shot .zoom img, .slide[data-layout='plain'] .slideBody:not(:has(> .key)) .shot video { max-height: 44cqh; }
+  .slide[data-layout='plain'] .slideBody:has(> .key) .shot .zoom img { max-height: 36cqh; }
+  .slide[data-layout='side'] .sideWrap { align-content: center; align-items: stretch; }
+  .sideText { display: flex; flex-direction: column; justify-content: center; }
+  .sideText > :last-child { margin-bottom: 0 !important; }
+  .sideText > .cmp > div, .sideText > .cards > div { display: flex; flex-direction: column; justify-content: center; }
+  .slideFoot { flex: 0 0 auto; margin-top: 18px; font-size: .86em; }
+  .slideFoot > .notes { margin-top: 0; }
+  .slideFoot > * + * { margin-top: 8px !important; }
+}

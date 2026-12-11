@@ -68,7 +68,8 @@ export function plannedSlides({ section, index, figures, extras, media, terms }:
   const named = new Set(plan.flatMap((slide) => slide.blocks).filter((block) => typeof block === 'string'));
   // A paragraph added later in EDIT has no place yet: it goes on the section's last slide.
   const rest = section.paragraphs.flatMap((_, at) => (named.has(`P${at}`) ? [] : [`P${at}`]));
-  const opening = section.cover !== false;
+  // 사진이 있는 절만 첫 장을 따로 둔다. 사진이 없으면 제목만 뜬 빈 장이 되어 첫 내용 장에 합친다(2026-12-11).
+  const opening = Boolean(section.cover);
 
   const draw = (block: BookBlock, key: string): ReactNode => {
     if (typeof block !== 'string') {
@@ -103,20 +104,24 @@ export function plannedSlides({ section, index, figures, extras, media, terms }:
     ] : []),
     ...plan.map((slide, at) => {
       const last = at === plan.length - 1;
+      const first = !opening && at === 0;
+      const hasNotes = last && (section.notes?.length ?? 0) > 0;
       return (
         <Slide
           key={`${section.id}-${at}`}
           layout={slide.photos ? 'side' : 'plain'}
-          label={opening && slide.title ? <>{number} · <Styled text={section.title} /></> : number}
-          title={<Styled text={slide.title ?? section.title} />}
-          titleId={!opening && at === 0 ? section.id : undefined}
+          label={!slide.title ? number : <>{number} · <Styled text={first ? slide.title : section.title} /></>}
+          title={<Styled text={first ? section.title : slide.title ?? section.title} />}
+          titleId={first ? section.id : undefined}
           photos={slide.photos?.map((photo) => <Photo key={photo.src} photo={photo} />)}
-        >
-          {[...slide.blocks, ...(last ? rest : [])].map((block, n) => draw(block, String(n)))}
-          {last && (section.notes?.length ?? 0) > 0 && (
-            <ol className={styles.notes} aria-label="주석">{section.notes!.map((note, n) => <li key={n}><Styled text={note} /></li>)}</ol>
+          foot={(hasNotes || (last && terms.length > 0)) && (
+            <>
+              {hasNotes && <ol className={styles.notes} aria-label="주석">{section.notes!.map((note, n) => <li key={n}><Styled text={note} /></li>)}</ol>}
+              {last && terms.length > 0 && <TermChips terms={terms.map(({ id, term, definition, caution }) => ({ id, term, definition, caution }))} />}
+            </>
           )}
-          {last && terms.length > 0 && <TermChips terms={terms.map(({ id, term, definition, caution }) => ({ id, term, definition, caution }))} />}
+        >
+          {[...(first && !named.has('L') ? ['L' as BookBlock] : []), ...slide.blocks, ...(last ? rest : [])].map((block, n) => draw(block, String(n)))}
         </Slide>
       );
     }),
