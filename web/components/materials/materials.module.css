@@ -1064,3 +1064,48 @@
   .stepCards > li > span { grid-row: 4; }
   .stepCards > li:not(:last-child)::after { left: auto; right: -22px; bottom: 50%; width: 10px; height: 10px; transform: translateY(50%) rotate(-45deg); }
 }
+/* 한 줄에 하나씩 쌓는 단계 */
+.stepList { display: grid; gap: 10px; margin: 10px 0 0; padding: 0; list-style: none; counter-reset: step; }
+.stepList > li { counter-increment: step; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 14px; align-items: center; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.stepList > li::before { content: counter(step); display: grid; place-items: center; width: 1.8em; height: 1.8em; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; }
+.stepList b { color: var(--ink); font-size: 1.08em; }
+.stepList span { grid-column: 2; color: var(--soft-ink); line-height: 1.6; word-break: keep-all; }
+/* 상자들이 모여 나오는 결과 */
+.result { display: grid; gap: 4px; margin-top: 12px; padding: 16px 20px; border-radius: 12px; background: var(--accent); color: #fff; word-break: keep-all; }
+.result b { font-size: 1.08em; }
+/* 두 칸 짝 표 */
+.pairTable { display: grid; gap: 12px; margin: 10px 0 0; word-break: keep-all; }
+.pairHeads { display: none; }
+.pairRow { display: grid; gap: 8px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.slide .pairRow p { margin: 0; color: var(--soft-ink); line-height: 1.6; }
+.slide .pairRow p:last-child { color: var(--ink); font-weight: 700; }
+.pairRow p::before { content: attr(data-head); display: block; color: var(--accent); font-size: .82em; font-weight: 700; }
+/* 길이가 다른 구간 띠 */
+.bar { display: grid; gap: 10px; margin: 10px 0 0; word-break: keep-all; }
+.bar > div { position: relative; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.bar b { display: block; margin-bottom: 4px; font-size: 1.16em; }
+.bar span { display: block; color: var(--soft-ink); line-height: 1.6; text-wrap: balance; white-space: pre-line; }
+.bar i { display: inline-block; margin: 10px 8px 0 0; padding: 3px 12px; border-radius: 999px; background: var(--accent); color: #fff; font-size: .84em; font-style: normal; font-weight: 700; white-space: nowrap; }
+.bar i span { display: inline; color: inherit; }
+@media (min-width: 900px) {
+  .slideBody > .stepList, .slideBody > .pairTable, .slideBody > .bar { flex: 1 1 auto; }
+  .stepList { grid-auto-rows: 1fr; }
+  .stepList > li { grid-template-columns: auto 10em minmax(0, 1fr); gap: 0 20px; padding: 6px 24px; }
+  .stepList span { grid-column: 3; }
+  .result { grid-template-columns: auto minmax(0, 1fr); gap: 0 24px; align-items: center; padding: 16px 30px; }
+  .pairTable { grid-template-rows: auto; grid-auto-rows: 1fr; gap: 10px; }
+  .pairHeads, .pairRow { display: grid; grid-template-columns: 15em minmax(0, 1fr) minmax(0, 1fr); gap: 0 28px; padding: 0 26px; }
+  .pairRow { align-items: center; }
+  .pairHeads b { color: var(--accent); }
+  .pairHeads b:first-child { grid-column: 2; }
+  .pairRow p::before { display: none; }
+  .bar { grid-template-columns: var(--parts); grid-template-rows: 1fr auto auto 1fr; gap: 0; padding-top: 58px; }
+  .bar > div { display: grid; grid-row: span 4; grid-template-rows: subgrid; padding: 18px 22px; border-radius: 0; }
+  .bar > div > b { grid-row: 2; }
+  .bar > div > span { grid-row: 3; }
+  .bar > div + div { border-left: 0; }
+  .bar > div:first-child { border-radius: 14px 0 0 14px; }
+  .bar > div:last-child { border-radius: 0 14px 14px 0; }
+  .bar i { position: absolute; left: var(--at); bottom: calc(100% + 14px); margin: 0; transform: translateX(-50%); }
+  .bar i::after { content: ''; position: absolute; left: 50%; top: 100%; width: 2px; height: 15px; margin-left: -1px; background: var(--accent); }
+}

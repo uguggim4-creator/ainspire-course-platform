@@ -18,7 +18,15 @@ export type BookBlock =
   | { cmp: { label: string; quote: string; text?: string; example?: string; kind?: 'no' | 'yes' }[] }
   | { cards: string[][] }
   /** 차례가 있는 단계: 번호, 이름, 설명. title은 무엇의 단계인지 알려야 할 때만. */
-  | { steps: { title?: string; items: string[][] } }
+  | { steps: { title?: string; items: string[][]; /** 칸이 많거나 위에서 아래로 쌓는 것이면 한 줄에 하나씩. */ list?: boolean } }
+  /** 상자들 위에 붙는 작은 제목(무엇의 예인지). */
+  | { label: string }
+  /** 위 상자들이 모여 나오는 결과: 이름, 설명. */
+  | { result: string[] }
+  /** 두 칸 짝 표: 줄마다 누구, 왼쪽, 오른쪽. */
+  | { pairs: { heads: string[]; rows: string[][] } }
+  /** 길이가 다른 구간 띠. w는 길이 비율, marks의 at은 그 구간 안의 자리(%). */
+  | { bar: { title: string; text: string; w: number; marks?: { at: number; text: string }[] }[] }
   | { example: { title: string; text: string } }
   | { tip: { title: string; text: string } };
 export type BookSlide = { title?: string; blocks: BookBlock[]; photos?: BookPhoto[] };
@@ -76,6 +84,10 @@ export const slideWords = (section: BookSection) => (section.slides ?? []).flatM
   if (typeof block === 'string') return [];
   if ('cmp' in block) return block.cmp.map((item) => [item.label, item.quote, item.text, item.example && `예: ${item.example}`].filter(Boolean).join(' — '));
   if ('cards' in block) return block.cards.map((row) => row.join(' — '));
+  if ('label' in block) return [block.label];
+  if ('result' in block) return [block.result.join(' — ')];
+  if ('pairs' in block) return block.pairs.rows.map(([who, ...cells]) => `${who}: ${cells.map((cell, at) => `${block.pairs.heads[at]} — ${cell}`).join(' / ')}`);
+  if ('bar' in block) return block.bar.map((part) => [`${part.title} — ${part.text}`, ...(part.marks ?? []).map((mark) => mark.text)].join(' / '));
   if ('steps' in block) return [block.steps.title ?? '', ...block.steps.items.map((row, at) => `${at + 1}. ${row.join(' — ')}`)].filter(Boolean);
   if ('example' in block) return [`${block.example.title}: ${block.example.text}`];
   return [`${block.tip.title} ${block.tip.text}`];

@@ -43,13 +43,36 @@ const CompareBox = ({ item }: { item: Compare }) => (
   </div>
 );
 /** 차례가 있는 단계. 그림 도식은 화면 폭만큼 통째로 커져 제목보다 글자가 커지므로 글로 그린다 (사용자 지적 2026-12-11). */
-const Steps = ({ title, items }: { title?: string; items: string[][] }) => (
+const Steps = ({ title, items, list }: { title?: string; items: string[][]; list?: boolean }) => (
   <>
     {title && <p className={styles.stepsTitle}><Styled text={title} /></p>}
-    <ol className={styles.stepCards}>
+    <ol className={list ? styles.stepList : styles.stepCards}>
       {items.map(([name, text]) => <li key={name}><b><Styled text={name} /></b><span><Styled text={text} /></span></li>)}
     </ol>
   </>
+);
+const PairTable = ({ heads, rows }: { heads: string[]; rows: string[][] }) => (
+  <div className={styles.pairTable}>
+    <div className={styles.pairHeads}>{heads.map((head) => <b key={head}><Styled text={head} /></b>)}</div>
+    {rows.map(([who, left, right]) => (
+      <div key={who} className={styles.pairRow}>
+        <b><Styled text={who} /></b>
+        <p data-head={heads[0]}><Styled text={left} /></p>
+        <p data-head={heads[1]}><Styled text={right} /></p>
+      </div>
+    ))}
+  </div>
+);
+const Bar = ({ parts }: { parts: { title: string; text: string; w: number; marks?: { at: number; text: string }[] }[] }) => (
+  <div className={styles.bar} style={{ '--parts': parts.map((part) => `minmax(0, ${part.w}fr)`).join(' ') } as React.CSSProperties}>
+    {parts.map((part) => (
+      <div key={part.title}>
+        <b><Styled text={part.title} /></b>
+        <span><Styled text={part.text} /></span>
+        {part.marks?.map((mark) => <i key={mark.text} style={{ '--at': `${mark.at}%` } as React.CSSProperties}><Styled text={mark.text} /></i>)}
+      </div>
+    ))}
+  </div>
 );
 /** 상자마다 사진이 한 장씩 있으면 한 줄에 상자 하나와 그 사진을 나란히 (사용자 지시 2026-12-11). */
 const Pairs = ({ items, photos }: { items: Compare[]; photos: BookPhoto[] }) => (
@@ -99,6 +122,10 @@ export function plannedSlides({ section, index, figures, extras, media, terms }:
     if (typeof block !== 'string') {
       if ('cmp' in block) return <Compared key={key} items={block.cmp} />;
       if ('cards' in block) return <Cards key={key} rows={block.cards} />;
+      if ('label' in block) return <p key={key} className={styles.stepsTitle}><Styled text={block.label} /></p>;
+      if ('result' in block) return <div key={key} className={styles.result}><b><Styled text={block.result[0]} /></b><span><Styled text={block.result[1]} /></span></div>;
+      if ('pairs' in block) return <PairTable key={key} {...block.pairs} />;
+      if ('bar' in block) return <Bar key={key} parts={block.bar} />;
       if ('steps' in block) return <Steps key={key} {...block.steps} />;
       if ('example' in block) return <Example key={key} {...block.example} />;
       return <div key={key} className={`${styles.call} ${styles.tip}`}><b><Styled text={block.tip.title} /></b> <Styled text={block.tip.text} /></div>;
