@@ -38,7 +38,7 @@ export type Guide = { title: string; blocks: Block[] };
 
 const CALLS = { '✅': 'ok', '⚠': 'warn', '💡': 'tip' } as const;
 const HEADING_ID = /\s*\{#([a-z0-9-]+)\}$/;
-const MEDIA_LINE = /^> (도식: [\w-]+|사진: [\w-]+|영상(\(소리\))?: [\w-]+) \| .+$|^> (슬라이드|영상비교|첨부): [\w-]+=[^,|]+(, [\w-]+=[^,|]+)*( \| .+)?$|^> 그림:/;
+const MEDIA_LINE = /^> (도식: [\w-]+|사진: [\w-]+|영상(\(소리\))?: [\w-]+) \| .+$|^> (슬라이드|영상비교|첨부): [\w-]+=(?:[^,|]|,(?! ))+(, [\w-]+=(?:[^,|]|,(?! ))+)*( \| .+)?$|^> 그림:/;
 const cells = (line: string) => line.trim().replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim());
 
 export function parseGuide(markdown: string): Guide {
