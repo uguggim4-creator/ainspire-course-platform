@@ -79,7 +79,9 @@ function GuideBlock({ block, storageKey, files }: { block: Block; storageKey: st
           <div className={styles.slides} data-slides-grid>
             {block.items.map((item) => (
               <div key={item.src}>
-                <ZoomImage src={`${files}/${item.src}`} alt={item.label} />
+                {item.src.endsWith('.mp4')
+                  ? <video src={`${files}/${item.src}#t=0.5`} controls playsInline preload="metadata" aria-label={item.label} />
+                  : <ZoomImage src={`${files}/${item.src}`} alt={item.label} />}
                 <small>{item.label}</small>
               </div>
             ))}
@@ -136,14 +138,14 @@ function pieces(blocks: Block[], render: (block: Block, at: number) => ReactNode
       out.push({ weight: SLIDE_LINES, node: render(block, at), fresh: true, alone: true });
       return;
     }
-    // A translation right after its Prompt stays on the Prompt's slide.
+    // A translation right after its Prompt stays on the Prompt's slide, unless both are long (여러 샷 영상 Prompt).
     const last = out[out.length - 1];
-    if (block.t === 'code' && blocks[at - 1]?.t === 'code' && last) {
+    if (block.t === 'code' && blocks[at - 1]?.t === 'code' && last && last.weight + weight(block) < 60) {
       last.node = [last.node, render(block, at)];
       last.weight += weight(block);
       return;
     }
-    out.push({ weight: weight(block), node: render(block, at), fresh: ['h3', 'shot', 'video', 'code'].includes(block.t) });
+    out.push({ weight: weight(block), alone: block.t === 'code' && weight(block) > 30, node: render(block, at), fresh: ['h3', 'shot', 'video', 'code'].includes(block.t) });
   });
   return out;
 }

@@ -65,6 +65,7 @@ export const course: Course = {
     { id: 'g1', title: '1장 플랫폼별 금액', question: 'Claude · ChatGPT · Google AI · Higgsfield · Dreamina' },
     // 옛 2~5장(구도, 캐릭터 시트, 제품샷, 2D·3D)을 한 장으로 묶음(사용자 지시 2026-12-11).
     { id: 'g2', title: '2장 이미지 모델 비교', question: '구도 · 캐릭터 시트 · 제품샷 · 2D · 3D 캐릭터' },
+    { id: 'g3', title: '3장 영상 모델 비교', question: 'Kling · MAGI-2 · Happy Wan · Seedance · 금액' },
   ],
 };
 
@@ -82,7 +83,7 @@ export type Part = { id: string; name: string; imwebGroups: string[]; lessonIds:
 export const parts: Part[] = [
   // 5기는 주차로 연다(사용자 지시 2026-12-07). 이름에서 "N강"을 빼고 주차(weeks)가 번호를 맡는다. 순서는 주차 순서.
   // 1주차 초보자 가이드. id gen5-part4는 옛 번호 그대로(수강 근거가 id에 매달림).
-  { id: 'gen5-part4', name: 'AI 생성 기본', slug: 'gen', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['g1', 'g2'] },
+  { id: 'gen5-part4', name: 'AI 생성 기본', slug: 'gen', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['g1', 'g2', 'g3'] },
   // 2주차 영상제작 기초 이론. 아임웹 그룹 "5기 강의 수강생" (2026-10-29 생성).
   { id: course.courseId, name: '기획편', slug: 'planning', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'] },
   // 2주차의 두 번째 편(사용자 지시 2026-12-11, 전에는 3주차). 옛 1강 7~14장.
@@ -167,5 +168,5 @@ export const lessonLabel = (lesson: Lesson) => lesson.title.match(/^(\S+?)\.\s|^
 /** The title without its label prefix. */
 export const lessonName = (lesson: Lesson) => lesson.title.replace(/^(\S+\.|\d+장|부록)\s*/, '');
 /** Chapters merged into g2 on 2026-12-11: old address → its group there. */
-export const MERGED_LESSONS: Record<string, string> = { g3: 'g2#char', g4: 'g2#product', g5: 'g2#style' };
+export const MERGED_LESSONS: Record<string, string> = { g4: 'g2#product', g5: 'g2#style' };
 export const materialPath = (lessonId: string, materialId?: string) => `${LIBRARY_PATH}/${lessonId}${materialId ? `#${materialId}` : ''}`;
