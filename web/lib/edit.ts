@@ -149,7 +149,7 @@ function bookSections(chapter: any, extras: any): EditSection[] {
       if (Array.isArray(value)) value.forEach((entry, n) => { if (typeof entry === 'object') walk(entry, `${at}.${n}`); else if (!at.endsWith('.blocks')) fields.push(field(`${at}.${n}`, '슬라이드 글', entry)); });
       else if (value && typeof value === 'object') Object.entries(value).forEach(([name, entry]) => {
         if (typeof entry === 'object') walk(entry, `${at}.${name}`);
-        else if (['title', 'label', 'quote', 'text', 'caption'].includes(name)) fields.push(field(`${at}.${name}`, '슬라이드 글', entry));
+        else if (['title', 'label', 'quote', 'text', 'example', 'caption'].includes(name)) fields.push(field(`${at}.${name}`, '슬라이드 글', entry));
       });
     };
     walk(item.slides, `${path}.slides`);

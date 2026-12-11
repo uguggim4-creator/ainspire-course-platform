@@ -15,7 +15,7 @@ export type BookPhoto = { src: string; alt: string; caption?: string; credit?: s
  */
 export type BookBlock =
   | string
-  | { cmp: { label: string; quote: string; text?: string; kind?: 'no' | 'yes' }[] }
+  | { cmp: { label: string; quote: string; text?: string; example?: string; kind?: 'no' | 'yes' }[] }
   | { cards: string[][] }
   | { example: { title: string; text: string } }
   | { tip: { title: string; text: string } };
@@ -72,7 +72,7 @@ export const bookChapterPath = (number: number, anchor?: string, key: BookKey = 
 /** Words that are only in `slides`, for the chatbot. */
 export const slideWords = (section: BookSection) => (section.slides ?? []).flatMap((slide) => slide.blocks.flatMap((block) => {
   if (typeof block === 'string') return [];
-  if ('cmp' in block) return block.cmp.map((item) => [item.label, item.quote, item.text].filter(Boolean).join(' — '));
+  if ('cmp' in block) return block.cmp.map((item) => [item.label, item.quote, item.text, item.example && `예: ${item.example}`].filter(Boolean).join(' — '));
   if ('cards' in block) return block.cards.map((row) => row.join(' — '));
   if ('example' in block) return [`${block.example.title}: ${block.example.text}`];
   return [`${block.tip.title} ${block.tip.text}`];

@@ -997,6 +997,7 @@
   .slideBody > .cmp > div > :first-child, .slideBody > .rowCards > div > :first-child, .slideBody > .cards:not(:has(> :nth-child(4))) > div > :first-child { grid-row: 2; }
   .slideBody > .cmp > div > :nth-child(2), .slideBody > .rowCards > div > :nth-child(2), .slideBody > .cards:not(:has(> :nth-child(4))) > div > :nth-child(2) { grid-row: 3; }
   .slideBody > .cmp > div > :nth-child(3) { grid-row: 4; }
+  .slideBody > .cmp:has(.eg) > div { display: flex; flex-direction: column; justify-content: center; }
   .slideBody > .rowCards dt { margin-bottom: 8px; }
   .slideBody > .cards[data-ask] > div { padding-left: 76px; }
   .slideBody > .code, .sideText > .code { display: flex; flex-direction: column; }
@@ -1023,4 +1024,25 @@
   .slideFoot { flex: 0 0 auto; margin-top: 18px; font-size: .86em; }
   .slideFoot > .notes { margin-top: 0; }
   .slideFoot > * + * { margin-top: 8px !important; }
+}
+/* 상자 글은 두 줄 길이를 비슷하게 나눈다: 마지막 한 단어만 다음 줄로 떨어지지 않게(사용자 지시 2026-12-11). */
+.slide[data-layout] :is(.cards, .rowCards) dd, .slide[data-layout] .cmp span { text-wrap: balance; word-break: keep-all; }
+/* 줄을 나눌 자리를 원고에 줄바꿈으로 적어 두면 그대로 나눈다. */
+.slide[data-layout] :is(.cards, .rowCards) dd, .slide[data-layout] .cmp span { white-space: pre-line; }
+/* 비교 상자 안 예시 */
+.cmp .eg { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.cmp .eg i { display: inline-block; margin-bottom: 6px; padding: 1px 10px; border-radius: 999px; background: var(--accent-bg); color: var(--accent); font-size: .74em; font-style: normal; font-weight: 700; }
+.cmp .eg span { display: block; color: var(--ink); }
+/* 상자와 사진을 한 줄씩 짝지은 장 */
+.pairs, .pair { display: grid; gap: 12px; }
+.slide[data-layout] .pair > .cmp { grid-template-columns: minmax(0, 1fr); margin: 0; }
+@media (min-width: 900px) {
+  .pairs { flex: 1 1 auto; align-content: space-between; margin-top: 6px; }
+  .pair { grid-template-columns: minmax(0, 1fr) 30cqw; gap: 0 18px; }
+  .pair > .photo { display: contents; }
+  .pair > .photo > * { grid-column: 2; }
+  .pair > .cmp { grid-row: 1; }
+  .pair > .cmp > div { display: flex; flex-direction: column; justify-content: center; padding: 22px 34px; }
+  .slide .pair > .photo figcaption { margin-top: 5px; font-size: .74em; }
+  .slide .pair > .photo small { display: inline; margin-left: .6em; }
 }

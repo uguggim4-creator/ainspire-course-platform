@@ -26,14 +26,29 @@ export function Photo({ photo, zoom = true }: { photo: BookPhoto; zoom?: boolean
   );
 }
 
-type Compare = { label: string; quote: string; text?: string; kind?: 'no' | 'yes' };
+type Compare = { label: string; quote: string; text?: string; example?: string; kind?: 'no' | 'yes' };
 const Compared = ({ items, source }: { items: Compare[]; source?: string }) => (
   <div className={styles.cmp} data-source={source}>
     {items.map((item) => (
-      <div key={item.label} className={item.kind && styles[item.kind]}>
-        <b>{item.label}</b>
-        <span className={styles.quote}><Styled text={item.quote} /></span>
-        {item.text && <span><Styled text={item.text} /></span>}
+      <CompareBox key={item.label} item={item} />
+    ))}
+  </div>
+);
+const CompareBox = ({ item }: { item: Compare }) => (
+  <div className={item.kind && styles[item.kind]}>
+    <b>{item.label}</b>
+    <span className={styles.quote}><Styled text={item.quote} /></span>
+    {item.text && <span><Styled text={item.text} /></span>}
+    {item.example && <div className={styles.eg}><i>예시</i><span><Styled text={item.example} /></span></div>}
+  </div>
+);
+/** 상자마다 사진이 한 장씩 있으면 한 줄에 상자 하나와 그 사진을 나란히 (사용자 지시 2026-12-11). */
+const Pairs = ({ items, photos }: { items: Compare[]; photos: BookPhoto[] }) => (
+  <div className={styles.pairs}>
+    {items.map((item, at) => (
+      <div key={item.label} className={styles.pair}>
+        <div className={styles.cmp}><CompareBox item={item} /></div>
+        <Photo photo={photos[at]} />
       </div>
     ))}
   </div>
@@ -105,15 +120,16 @@ export function plannedSlides({ section, index, figures, extras, media, terms }:
     ...plan.map((slide, at) => {
       const last = at === plan.length - 1;
       const first = !opening && at === 0;
+      const paired = slide.photos && slide.photos.length > 1 && slide.blocks.some((block) => typeof block !== 'string' && 'cmp' in block && block.cmp.length === slide.photos!.length) ? slide.photos : null;
       const hasNotes = last && (section.notes?.length ?? 0) > 0;
       return (
         <Slide
           key={`${section.id}-${at}`}
-          layout={slide.photos ? 'side' : 'plain'}
+          layout={slide.photos && !paired ? 'side' : 'plain'}
           label={!slide.title ? number : <>{number} · <Styled text={first ? slide.title : section.title} /></>}
           title={<Styled text={first ? section.title : slide.title ?? section.title} />}
           titleId={first ? section.id : undefined}
-          photos={slide.photos?.map((photo) => <Photo key={photo.src} photo={photo} />)}
+          photos={!paired && slide.photos?.map((photo) => <Photo key={photo.src} photo={photo} />)}
           foot={(hasNotes || (last && terms.length > 0)) && (
             <>
               {hasNotes && <ol className={styles.notes} aria-label="주석">{section.notes!.map((note, n) => <li key={n}><Styled text={note} /></li>)}</ol>}
@@ -121,7 +137,9 @@ export function plannedSlides({ section, index, figures, extras, media, terms }:
             </>
           )}
         >
-          {[...(first && !named.has('L') ? ['L' as BookBlock] : []), ...slide.blocks, ...(last ? rest : [])].map((block, n) => draw(block, String(n)))}
+          {[...(first && !named.has('L') ? ['L' as BookBlock] : []), ...slide.blocks, ...(last ? rest : [])].map((block, n) => (
+            paired && typeof block !== 'string' && 'cmp' in block ? <Pairs key={n} items={block.cmp} photos={paired} /> : draw(block, String(n))
+          ))}
         </Slide>
       );
     }),
