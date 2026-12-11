@@ -4,7 +4,7 @@
 
 ## 운영 중인 것
 
-- 운영 주소 https://class5.ainspire.co.kr — 마지막 운영 배포 2026-11-17 (Claude, 배포 `ainspire-course-platform-acpfbkbgr`, 커밋 `0227e6a`까지)
+- 운영 주소 https://class5.ainspire.co.kr — 마지막 운영 배포 2026-12-11 (Claude, 배포 `ainspire-course-platform-7403h6ezc`, 커밋 `3b374b3`까지)
 - 로그인: 아임웹 회원 휴대폰 번호 → SENS 인증번호 → 세션 360일. 수강 권한은 페이지마다 다시 판단
 - 화면: 홈(`/my`), 강의실(`/my/class/...`, Vimeo), 강의 자료(`/my/library`)
   - 1강 기획편: 교재 10장(`/my/library/book/N`), AI 기획(1~4장)·AI 연출(5~10장), 사진·영상·도식 포함
@@ -22,6 +22,8 @@
 - 교재 이미지 생성은 Higgsfield CLI(`seedream_v5_pro`)로 했다. 비용이 드니 사용자 승인 후에만 한다.
 
 ## 최근 작업
+
+- 2026-12-11 Claude: 운영 배포(`7403h6ezc`, 커밋 `3b374b3`까지, 사용자 지시). 12-11의 교안·강의 자료 변경이 모두 나감(아래 항목의 "운영 배포 안 함"은 이 배포로 끝남). 확인: 배포 전 npm test 29개·typecheck, class5가 새 배포로 연결, `/login`·`/basic` 200, `/edit` 404, 보호 경로는 로그인으로 이동. 로그인 후 교안 화면은 운영에서 확인하지 못함(로컬에서만 확인).
 
 - 2026-12-11 Claude: 이미지 모델 비교의 Nano Banana 2.1 이미지 27장을 같은 Prompt로 만든 Nano Banana 3으로 모두 바꿈(사용자 승인, 20.25 Credit). 새 파일은 `-nano3` 이름으로 올려 운영에 남은 `-nano`는 그대로임. 라벨 글자만 바꾸기의 원본 1장은 편집 기준이라 2.1 그대로 둠. 비교 설명과 결론, 1장 금액표도 3 기준으로 고침. 금액은 두 서비스 생성 화면의 줄 그어진 정가(Higgsfield 1.75, Dreamina 42 Credit)이고 실제 청구는 할인가(0.75, 18)임. `higgsfield generate cost`는 할인가를 알려 주므로 정가는 화면에서 확인할 것. 확인: 교안 빌드, typecheck, npm test 29개, 로컬에서 이미지 28장 열림과 금액표·결론·2D·3D·라벨 슬라이드. 남은 것: 운영 배포 안 함.
 
