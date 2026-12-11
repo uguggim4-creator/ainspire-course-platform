@@ -4,7 +4,7 @@
 
 ## 운영 중인 것
 
-- 운영 주소 https://class5.ainspire.co.kr — 마지막 운영 배포 2026-12-11 (Claude, 배포 `ainspire-course-platform-7403h6ezc`, 커밋 `3b374b3`까지)
+- 운영 주소 https://class5.ainspire.co.kr — 마지막 운영 배포 2026-12-11 (Claude, 배포 `ainspire-course-platform-9xm44g661`, 커밋 `400038b`까지)
 - 로그인: 아임웹 회원 휴대폰 번호 → SENS 인증번호 → 세션 360일. 수강 권한은 페이지마다 다시 판단
 - 화면: 홈(`/my`), 강의실(`/my/class/...`, Vimeo), 강의 자료(`/my/library`)
   - 1강 기획편: 교재 10장(`/my/library/book/N`), AI 기획(1~4장)·AI 연출(5~10장), 사진·영상·도식 포함
@@ -22,6 +22,8 @@
 - 교재 이미지 생성은 Higgsfield CLI(`seedream_v5_pro`)로 했다. 비용이 드니 사용자 승인 후에만 한다.
 
 ## 최근 작업
+
+- 2026-12-11 Claude: 운영 배포(`9xm44g661`, 커밋 `400038b`까지, 사용자 지시). 1주차 1장 AI Agent 요금제와 4주차 1장 Claude Pro 금액이 나감. 확인: class5가 새 배포로 연결, `/login`·`/basic` 200, `/edit` 404, 교안 경로는 로그인으로 이동. 로그인 후 화면은 운영에서 확인하지 못함(로컬에서만 확인).
 
 - 2026-12-11 Claude: 1주차 1장 플랫폼별 금액 맨 앞에 "AI Agent 요금제"(Claude · ChatGPT · Google AI) 표를 넣음(사용자 지시). 금액은 12-11 공식 요금 페이지(claude.com/ko/pricing, chatgpt.com/ko-KR/pricing, one.google.com 한국 페이지, antigravity.google/pricing)에서 확인. Claude 한국 표시가는 부가세 포함이라 $20이 아니라 $22임. ChatGPT Pro $500 등급은 표에서 뺌. 기존 절 제목은 "이미지 · 영상 생성 금액"으로, 소개 멘트도 다시 씀. 4주차 1장의 Claude Pro $20도 $22로 고침. 확인: 교안 빌드, typecheck, npm test 29개, 로컬 화면. 남은 것: 운영 배포 안 함. 예산별 추천 조합은 제안만 함. 1·2주차를 3주차 양식으로 바꾸는 것은 가능 여부만 확인함(사용자 결정 대기).
 
