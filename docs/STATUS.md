@@ -23,6 +23,8 @@
 
 ## 최근 작업
 
+- 2026-12-11 Claude: 편이 둘인 주차(2·4주차)의 장 목록 위쪽에 주차 이름이 두 번 나오던 것 고침(사용자 지적). 돌아가기 링크에 주차 이름이 있으면 아래 주차 줄을 뺌(`ChapterIndex.tsx`). 편이 하나인 1·3주차는 그대로. 확인: typecheck, npm test 29개, 로컬 장 목록 6개. 남은 것: 운영 배포 안 함.
+
 - 2026-12-11 Claude: 운영 배포(`9xm44g661`, 커밋 `400038b`까지, 사용자 지시). 1주차 1장 AI Agent 요금제와 4주차 1장 Claude Pro 금액이 나감. 확인: class5가 새 배포로 연결, `/login`·`/basic` 200, `/edit` 404, 교안 경로는 로그인으로 이동. 로그인 후 화면은 운영에서 확인하지 못함(로컬에서만 확인).
 
 - 2026-12-11 Claude: 1주차 1장 플랫폼별 금액 맨 앞에 "AI Agent 요금제"(Claude · ChatGPT · Google AI) 표를 넣음(사용자 지시). 금액은 12-11 공식 요금 페이지(claude.com/ko/pricing, chatgpt.com/ko-KR/pricing, one.google.com 한국 페이지, antigravity.google/pricing)에서 확인. Claude 한국 표시가는 부가세 포함이라 $20이 아니라 $22임. ChatGPT Pro $500 등급은 표에서 뺌. 기존 절 제목은 "이미지 · 영상 생성 금액"으로, 소개 멘트도 다시 씀. 4주차 1장의 Claude Pro $20도 $22로 고침. 확인: 교안 빌드, typecheck, npm test 29개, 로컬 화면. 남은 것: 운영 배포 안 함. 예산별 추천 조합은 제안만 함. 1·2주차를 3주차 양식으로 바꾸는 것은 가능 여부만 확인함(사용자 결정 대기).
