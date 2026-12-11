@@ -79,16 +79,15 @@ export async function ChapterIndex({ part }: { part: Part }) {
     : guideCards(part);
   const tone = TONES[part.id] ?? 'violet';
   const week = weekOfPart(part.id);
-  /** With two parts in the week, the back link already names the week. */
-  const weekInBack = !!week && week.partIds.length > 1;
-  const back = weekInBack ? { href: weekPath(week), label: `← ${weekLabel(week)} ${week.title}` } : { href: LIBRARY_PATH, label: '← 강의 자료' };
+  // One line: "1주차 초보자 가이드 : AI 생성 기본" (사용자 지시 2026-12-11). The part name is left out when the week has the same name.
+  const title = week ? `${weekLabel(week)} ${week.title}${week.title === part.name ? '' : ` : ${part.name}`}` : part.name;
+  const back = week && week.partIds.length > 1 ? { href: weekPath(week), label: `← ${weekLabel(week)}` } : { href: LIBRARY_PATH, label: '← 강의 자료' };
 
   return (
     <div className={dash.dash}>
       <header className={dash.span2} style={{ padding: '8px 4px 4px' }}>
         <Link href={back.href} className={dash.muted} style={{ fontSize: 14 }}>{back.label}</Link>
-        {week && !weekInBack && <p className={dash.muted} style={{ margin: '6px 0 0', fontSize: 14 }}>{weekLabel(week)}{week.title !== part.name && ` · ${week.title}`}</p>}
-        <h1 style={{ margin: '6px 0 0', fontSize: 30, fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.2 }}>{part.name}</h1>
+        <h1 style={{ margin: '6px 0 0', fontSize: 30, fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.2 }}>{title}</h1>
       </header>
       <div className={`${dash.span2} ${styles.grid}`}>
         {cards.map((card) => (
