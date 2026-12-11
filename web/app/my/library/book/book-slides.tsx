@@ -27,8 +27,8 @@ export function Photo({ photo, zoom = true }: { photo: BookPhoto; zoom?: boolean
 }
 
 type Compare = { label: string; quote: string; text?: string; kind?: 'no' | 'yes' };
-const Compared = ({ items }: { items: Compare[] }) => (
-  <div className={styles.cmp}>
+const Compared = ({ items, source }: { items: Compare[]; source?: string }) => (
+  <div className={styles.cmp} data-source={source}>
     {items.map((item) => (
       <div key={item.label} className={item.kind && styles[item.kind]}>
         <b>{item.label}</b>
@@ -47,7 +47,7 @@ const Cards = ({ rows, ask }: { rows: string[][]; ask?: boolean }) => (
 /** 예시: "✕ … / ○ …" and "… → …" as two boxes, a request to AI as a Prompt box, anything else as an example box. */
 function Example({ title, text }: { title: string; text: string }) {
   const pair = /^✕\s*([\s\S]+?)\s*\/\s*○\s*([\s\S]+)$/.exec(text) ?? (title.startsWith('이렇게') ? /^([\s\S]+?)\s*→\s*([\s\S]+)$/.exec(text) : null);
-  if (pair) return <Compared items={[{ label: '고치기 전', quote: pair[1], kind: 'no' }, { label: '고친 뒤', quote: pair[2], kind: 'yes' }]} />;
+  if (pair) return <Compared source={text} items={[{ label: '고치기 전', quote: pair[1], kind: 'no' }, { label: '고친 뒤', quote: pair[2], kind: 'yes' }]} />;
   if (title === '요청 예') return <figure className={styles.code}><figcaption>예시 · 요청 문구</figcaption><pre><code><Styled text={text} /></code></pre></figure>;
   return (
     <div className={styles.example}>

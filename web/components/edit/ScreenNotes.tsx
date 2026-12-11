@@ -63,7 +63,8 @@ function pieceOf(start: Element, section: EditSection, node: Text): Piece | null
   for (let element: Element | null = start; element && !element.matches('article, section, header'); element = element.parentElement) {
     // The block around the words: its box and its size, not those of the saved style.
     if (element.matches('[data-styled]')) continue;
-    const shown = plain((element as HTMLElement).innerText ?? '');
+    // 한 줄 원고를 두 칸으로 나눠 보이는 곳(고치기 전·고친 뒤)은 data-source에 원래 줄이 있다.
+    const shown = plain(element.getAttribute('data-source') ?? (element as HTMLElement).innerText ?? '');
     if (!shown) continue;
     let best: Piece | null = null;
     let length = 0;
