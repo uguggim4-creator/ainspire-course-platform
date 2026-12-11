@@ -102,7 +102,7 @@ function blockText(block: Block): string {
     case 'table': return [block.head, ...block.rows].map((row) => row.join(' | ')).join('\n');
     case 'code': return `${block.label}:\n${block.text}`;
     case 'fig': case 'shot': case 'video': return block.caption ? `그림: ${block.caption}` : '';
-    case 'slides': return `그림 비교: ${block.items.map((item) => item.label).join(', ')}${block.caption ? ` — ${block.caption}` : ''}`;
+    case 'slides': return `${block.small ? '첨부 이미지' : '그림 비교'}: ${block.items.map((item) => item.label).join(', ')}${block.caption ? ` — ${block.caption}` : ''}`;
     default: return '';
   }
 }

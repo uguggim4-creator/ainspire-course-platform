@@ -473,6 +473,11 @@
 /* 한 Prompt를 여러 모델로 만든 그림을 나란히 (교안 `> 슬라이드:`) */
 .slides { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; align-items: start; }
 .slides small { margin-top: 4px; text-align: center; }
+/* Prompt에 첨부한 이미지 한 줄 (교안 `> 첨부:`). 폰에서는 두 개씩 */
+.attached { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.attached small { margin-top: 4px; text-align: center; }
+.slide .attached img { width: 100%; max-height: none; }
+@media (max-width: 899px) { .attached { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .stack { display: grid; gap: 10px; }
 .stack[data-count='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
 .stack[data-count='3'] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: start; }

@@ -9,6 +9,7 @@
  * `> 슬라이드: id=라벨, id=라벨 | caption` (no caption when it would repeat the heading) several pictures side by side, each
  * with its label (one prompt run through several models, 2026-12-02).
  * `> 영상비교: id=라벨, id=라벨` the same for clips with sound (…/<id>.mp4, 2026-12-11).
+ * `> 첨부: id=라벨, id=라벨` small pictures in one row: what was attached to the Prompt (2026-12-11).
  * `> 그림:` lines mark pictures still to be made and are not shown.
  * A line starting with ※ is a small note under the table or picture above it
  * (base date, unit, source).
@@ -29,7 +30,7 @@ export type Block =
   | { t: 'table'; head: string[]; rows: string[][] }
   | { t: 'fig'; diagram: string; caption: string }
   | { t: 'shot'; src: string; caption: string }
-  | { t: 'slides'; items: { src: string; label: string }[]; caption: string }
+  | { t: 'slides'; items: { src: string; label: string }[]; caption: string; small?: boolean }
   | { t: 'video'; src: string; caption: string; sound: boolean }
   | { t: 'code'; label: string; text: string };
 
@@ -37,7 +38,7 @@ export type Guide = { title: string; blocks: Block[] };
 
 const CALLS = { '✅': 'ok', '⚠': 'warn', '💡': 'tip' } as const;
 const HEADING_ID = /\s*\{#([a-z0-9-]+)\}$/;
-const MEDIA_LINE = /^> (도식: [\w-]+|사진: [\w-]+|영상(\(소리\))?: [\w-]+) \| .+$|^> (슬라이드|영상비교): [\w-]+=[^,|]+(, [\w-]+=[^,|]+)*( \| .+)?$|^> 그림:/;
+const MEDIA_LINE = /^> (도식: [\w-]+|사진: [\w-]+|영상(\(소리\))?: [\w-]+) \| .+$|^> (슬라이드|영상비교|첨부): [\w-]+=[^,|]+(, [\w-]+=[^,|]+)*( \| .+)?$|^> 그림:/;
 const cells = (line: string) => line.trim().replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim());
 
 export function parseGuide(markdown: string): Guide {
@@ -73,8 +74,8 @@ export function parseGuide(markdown: string): Guide {
       if (figure) blocks.push({ t: 'fig', diagram: figure[1], caption: figure[2] });
       const shot = line.match(/^> 사진: ([\w-]+) \| (.+)$/);
       if (shot) blocks.push({ t: 'shot', src: `basic/${shot[1]}.webp`, caption: shot[2] });
-      const slides = line.match(/^> (슬라이드|영상비교): (.+?)(?: \| (.+))?$/);
-      if (slides) blocks.push({ t: 'slides', items: slides[2].split(', ').map((pair) => { const [id, label] = pair.split('='); return { src: `basic/${id.trim()}.${slides[1] === '영상비교' ? 'mp4' : 'webp'}`, label: label.trim() }; }), caption: slides[3] ?? '' });
+      const slides = line.match(/^> (슬라이드|영상비교|첨부): (.+?)(?: \| (.+))?$/);
+      if (slides) blocks.push({ t: 'slides', items: slides[2].split(', ').map((pair) => { const [id, label] = pair.split('='); return { src: `basic/${id.trim()}.${slides[1] === '영상비교' ? 'mp4' : 'webp'}`, label: label.trim() }; }), caption: slides[3] ?? '', ...(slides[1] === '첨부' ? { small: true } : {}) });
       const video = line.match(/^> 영상(\(소리\))?: ([\w-]+) \| (.+)$/);
       if (video) blocks.push({ t: 'video', src: `basic/${video[2]}.mp4`, caption: video[3], sound: Boolean(video[1]) });
       continue; // `> 그림:` — not made yet

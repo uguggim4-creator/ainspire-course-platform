@@ -76,7 +76,7 @@ function GuideBlock({ block, storageKey, files }: { block: Block; storageKey: st
     case 'slides':
       return (
         <figure className={styles.figure}>
-          <div className={styles.slides} data-slides-grid>
+          <div className={block.small ? styles.attached : styles.slides} data-slides-grid={block.small ? undefined : ''}>
             {block.items.map((item) => (
               <div key={item.src}>
                 {item.src.endsWith('.mp4')
@@ -125,7 +125,8 @@ function weight(block: Block): number {
     case 'code': return block.text.split('\n').reduce((sum, line) => sum + lines(line || ' ', 80), 1.5);
     case 'h3': return 1.6;
     case 'fig': return 8;
-    default: return 9; // shot, video, slides
+    case 'slides': return block.small ? 0.5 : 9; // 첨부 줄은 바로 아래 비교표와 한 쪽에 둔다 (Deck이 크기를 맞춤)
+    default: return 9; // shot, video
   }
 }
 
@@ -134,7 +135,7 @@ function pieces(blocks: Block[], render: (block: Block, at: number) => ReactNode
   const out: Piece<ReactNode>[] = [];
   blocks.forEach((block, at) => {
     // A picture row fills a slide of its own, so the pictures show large.
-    if (block.t === 'slides') {
+    if (block.t === 'slides' && !block.small) {
       out.push({ weight: SLIDE_LINES, node: render(block, at), fresh: true, alone: true });
       return;
     }
