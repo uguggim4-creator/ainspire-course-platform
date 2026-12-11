@@ -4,7 +4,7 @@
 
 ## 운영 중인 것
 
-- 운영 주소 https://class5.ainspire.co.kr — 마지막 운영 배포 2026-12-11 (Claude, 배포 `ainspire-course-platform-diwh2ij4c`, 커밋 `78920b7`에서 `ChapterIndex.tsx`만 `400038b` 상태)
+- 운영 주소 https://class5.ainspire.co.kr — 마지막 운영 배포 2026-12-11 (Claude, 배포 `ainspire-course-platform-ezwtzu9wo`, 커밋 `230bb1d`에서 `ChapterIndex.tsx`만 `400038b` 상태)
 - 로그인: 아임웹 회원 휴대폰 번호 → SENS 인증번호 → 세션 360일. 수강 권한은 페이지마다 다시 판단
 - 화면: 홈(`/my`), 강의실(`/my/class/...`, Vimeo), 강의 자료(`/my/library`)
   - 1강 기획편: 교재 10장(`/my/library/book/N`), AI 기획(1~4장)·AI 연출(5~10장), 사진·영상·도식 포함
@@ -25,7 +25,7 @@
 
 ## 최근 작업
 
-- 2026-12-11 Claude: 교재·교안 이미지를 눌러 크게 본 뒤 스크롤(휴대폰은 두 손가락)로 6배까지 확대, 끌어서 이동(사용자 요청, `ZoomImage.tsx`). 누르면 닫힘. 크게 보는 동안 화살표 키로 뒤 슬라이드가 넘어가지 않음. 확인: typecheck, npm test, 로컬 PC·휴대폰 크기에서 확대·이동·닫기. 운영 배포 안 함.
+- 2026-12-11 Claude: 교재·교안 이미지를 눌러 크게 본 뒤 스크롤(휴대폰은 두 손가락)로 6배까지 확대, 끌어서 이동(사용자 요청, `ZoomImage.tsx`). 누르면 닫힘. 크게 보는 동안 화살표 키로 뒤 슬라이드가 넘어가지 않음. 확인: typecheck, npm test, 로컬 PC·휴대폰 크기에서 확대·이동·닫기. 운영 배포함(`ezwtzu9wo`, 사용자 지시, 장 목록 제목 변경은 뺌). 운영은 주소 연결과 로그인 제한만 확인, 로그인 후 화면은 확인하지 못함.
 - 2026-12-11 Claude: 운영 배포(`diwh2ij4c`, 사용자 지시). CineGuide 메뉴와 기획편 도식·1장 수정이 나감. 장 목록 제목 변경은 이번에도 뺌(별도 worktree에서 그 파일만 옛 상태로). 확인: class5가 새 배포로 연결, `/login`·`/basic` 200, `/edit` 404, CineGuide·교재 주소는 로그인 없이 열면 로그인으로 이동. 로컬에서 180도 법칙 카메라 버튼 동작 확인. 로그인 후 화면은 운영에서 확인하지 못함.
 - 2026-12-11 Claude: 왼쪽 메뉴 "강의 자료" 아래에 CineGuide를 따로 넣음(사용자 지시). 4기에서 쓰던 v2를 내용 그대로 옮김. 화면 `/my/cineguide`(사이트 틀 안 iframe), 파일 `/my/cineguide/files/…`는 비공개 버킷 `gen5-materials/cineguide/`에서 편이 하나라도 열린 수강생에게만 줌(`serveMemberFile`의 `partId: 'any'`). 사진은 webp, 영상은 폭 1280 이하로 줄여 200MB → 28MB. 원본 묶음 `기획강의/cineguide_5기`, 다시 올리기 `node scripts/upload-advanced.mjs <폴더> --prefix=cineguide`. 4기 폴더는 손대지 않음. 확인: typecheck, npm test 29개, 로컬 PC·휴대폰(사진 10장·영상 27개 열림, 안쪽 메뉴 이동), 로그인 없이 열면 로그인 화면. 남은 것: sputlab 링크 앞 YouTube 아이콘은 4기 아이콘 파일에 없어 비어 있음.
 
