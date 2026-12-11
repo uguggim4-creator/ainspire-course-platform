@@ -80,7 +80,7 @@ function GuideBlock({ block, storageKey, files }: { block: Block; storageKey: st
             {block.items.map((item) => (
               <div key={item.src}>
                 {item.src.endsWith('.mp4')
-                  ? <video src={`${files}/${item.src}#t=0.5`} controls playsInline preload="metadata" aria-label={item.label} />
+                  ? <video src={`${files}/${item.src}#t=0.5`} controls playsInline preload="none" aria-label={item.label} />
                   : <ZoomImage src={`${files}/${item.src}`} alt={item.label} />}
                 <small>{item.label}</small>
               </div>
@@ -100,7 +100,7 @@ function GuideBlock({ block, storageKey, files }: { block: Block; storageKey: st
       return (
         <figure className={styles.figure}>
           {block.sound
-            ? <video src={`${files}/${block.src}#t=0.5`} controls playsInline preload="metadata" aria-label={stripStyle(block.caption)} />
+            ? <video src={`${files}/${block.src}#t=0.5`} controls playsInline preload="none" aria-label={stripStyle(block.caption)} />
             : <video src={`${files}/${block.src}`} autoPlay muted loop playsInline controls preload="metadata" aria-label={stripStyle(block.caption)} />}
           <figcaption><Styled text={block.caption} /></figcaption>
         </figure>

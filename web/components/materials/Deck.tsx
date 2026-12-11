@@ -48,6 +48,13 @@ export function Deck({ children }: { children: ReactNode }) {
     all.forEach((slide, n) => { slide.dataset.active = n === next ? 'true' : 'false'; });
     now.current = next;
     setAt(next);
+    // Clips with sound load only for this slide and the next, and stop when the slide is left (2026-12-11).
+    if (window.matchMedia('(min-width: 900px)').matches) all.forEach((slide, n) => {
+      for (const clip of slide.querySelectorAll<HTMLVideoElement>('video:not([autoplay])')) {
+        if (n === next || n === next + 1) { if (clip.preload === 'none' && !clip.poster) clip.preload = 'metadata'; }
+        else clip.pause();
+      }
+    });
     requestAnimationFrame(() => { fit(all[next]); markOutline(all[next]); });
   }, [fit, markOutline]);
 
@@ -71,7 +78,7 @@ export function Deck({ children }: { children: ReactNode }) {
     const onKey = (event: KeyboardEvent) => {
       const el = event.target as HTMLElement | null;
       if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
-      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.altKey || event.ctrlKey || event.metaKey || document.fullscreenElement) return;
       if (!window.matchMedia('(min-width: 900px)').matches) return;
       if (event.key === 'ArrowRight' || event.key === 'PageDown') { event.preventDefault(); show(now.current + 1); }
       if (event.key === 'ArrowLeft' || event.key === 'PageUp') { event.preventDefault(); show(now.current - 1); }
@@ -81,6 +88,13 @@ export function Deck({ children }: { children: ReactNode }) {
     window.addEventListener('keydown', onKey);
     window.addEventListener('resize', onResize);
     window.addEventListener('hashchange', onHash);
+    // Phones stack the slides, so there a clip loads as it comes near the screen.
+    const near = new IntersectionObserver((entries) => entries.forEach(({ isIntersecting, target }) => {
+      if (!isIntersecting || window.matchMedia('(min-width: 900px)').matches) return;
+      (target as HTMLVideoElement).preload = 'metadata';
+      near.unobserve(target);
+    }), { rootMargin: '600px 0px' });
+    slides().forEach((slide) => slide.querySelectorAll('video[preload="none"]:not([poster])').forEach((clip) => near.observe(clip)));
     // Images load after the first fit and can make a slide taller.
     const onLoad = (event: Event) => {
       const img = event.target as HTMLImageElement;
@@ -91,6 +105,7 @@ export function Deck({ children }: { children: ReactNode }) {
       onResize();
     };
     root.current?.addEventListener('load', onLoad, true);
+    root.current?.addEventListener('loadedmetadata', onResize, true);
     // 캐시로 먼저 불러온 그림은 load가 이미 지나갔으니 한 번 살핀다.
     root.current?.querySelectorAll<HTMLImageElement>('[data-slides-grid] img').forEach((img) => { if (img.complete && img.naturalWidth) onLoad({ target: img } as unknown as Event); });
     const node = root.current;
@@ -99,6 +114,8 @@ export function Deck({ children }: { children: ReactNode }) {
       window.removeEventListener('resize', onResize);
       window.removeEventListener('hashchange', onHash);
       node?.removeEventListener('load', onLoad, true);
+      node?.removeEventListener('loadedmetadata', onResize, true);
+      near.disconnect();
     };
   }, [fit, openHash, show]);
 
