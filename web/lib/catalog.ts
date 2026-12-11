@@ -134,6 +134,11 @@ export const CLASSROOM_PATH = '/my/class';
 export const classPath = (lessonId: string) => `${CLASSROOM_PATH}/${lessonId}`;
 export const LIBRARY_PATH = '/my/library';
 export const libraryPartPath = (slug: string) => `${LIBRARY_PATH}/${slug}`;
+/** "←" on a chapter page: one step back, to that part's chapter cards (사용자 지시 2026-12-11). */
+export const partBack = (partId: string) => {
+  const part = parts.find((item) => item.id === partId);
+  return part?.slug ? { href: libraryPartPath(part.slug), label: `← ${part.name}` } : { href: LIBRARY_PATH, label: '← 강의 자료' };
+};
 export const partBySlug = (slug: string) => parts.find((part) => part.slug === slug);
 /** A week with one part opens that part's chapter cards; a week with two or more opens /my/library/wN, one card per part. */
 export const weekPath = (week: Week) => {

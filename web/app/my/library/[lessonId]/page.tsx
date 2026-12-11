@@ -7,7 +7,7 @@ import { Checks } from '@/components/materials/Checks';
 import { GuideView } from '@/components/materials/Guide';
 import { ReadingLayout, type OutlineItem } from '@/components/materials/ReadingLayout';
 import { partStatuses } from '@/lib/access';
-import { course, lessonLabel, lessonName, LIBRARY_PATH, materialPath, partBySlug, weekBySlug, weekLabel, weekPath } from '@/lib/catalog';
+import { course, lessonLabel, lessonName, LIBRARY_PATH, materialPath, partBack, partBySlug, weekBySlug, weekLabel, weekPath } from '@/lib/catalog';
 import { getLessonContent, isPractice, type Material } from '@/lib/lesson-content';
 import { buildGuideOutline, buildLessonDocGroups, loadPlanningDocGroups } from '@/lib/reading-toc';
 import { getSession } from '@/lib/session';
@@ -80,7 +80,7 @@ export default async function MaterialPage({ params }: Props) {
 
   return (
     <ReadingLayout
-      back={{ href: LIBRARY_PATH, label: '← 강의 자료' }}
+      back={partBack(part.part.id)}
       partTitle={part.part.name}
       groups={docGroups}
       outline={outline}

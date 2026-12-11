@@ -10,7 +10,7 @@ import { CopyNotes, Note, TermChips } from '@/components/materials/ReadingTools'
 import { Styled } from '@/components/materials/Styled';
 import { ZoomImage } from '@/components/materials/ZoomImage';
 import { partStatuses } from '@/lib/access';import { BOOK_IMAGES_PATH, bookChapterPath, loadBook, loadChapter, loadExtras, loadFigures, loadMedia, type BookExtra, type BookKey, type BookMedia, type BookSection, type BookTerm } from '@/lib/book';
-import { course, DIRECTING_PART_ID, LIBRARY_PATH } from '@/lib/catalog';
+import { course, DIRECTING_PART_ID, LIBRARY_PATH, partBack } from '@/lib/catalog';
 import { loadPlanningDocGroups } from '@/lib/reading-toc';
 import { getSession } from '@/lib/session';
 import { lines, packSlides, type Piece } from '@/lib/slides';
@@ -69,7 +69,7 @@ export async function renderBookChapter(raw: string, key: BookKey) {
 
   return (
     <ReadingLayout
-      back={{ href: LIBRARY_PATH, label: '← 강의 자료' }}
+      back={partBack(BOOK_PART[key].partId)}
       partTitle={BOOK_PART[key].name}
       groups={docGroups}
       outline={outline}

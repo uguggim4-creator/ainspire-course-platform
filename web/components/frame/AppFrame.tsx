@@ -70,7 +70,7 @@ export function AppFrame({ menu, displayName, email, upsellHref, children }: Pro
   const outside = menu.filter((item) => item.external);
   const here = inside.find(isCurrent);
   // Reading a book chapter or a 교안 (anything under 강의 자료/…): the page's own
-  // table of contents is the only menu; its "← 강의 자료" brings the site menu back.
+  // table of contents is the only menu; its "←" link (the part's chapter list) brings the site menu back.
   const partPage = menu.some((item) => item.sub?.some((sub) => sub.href === pathname));
   const reading = pathname.startsWith('/my/library/') && !partPage;
 
