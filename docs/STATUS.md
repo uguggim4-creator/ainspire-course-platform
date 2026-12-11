@@ -23,6 +23,8 @@
 
 ## 최근 작업
 
+- 2026-12-11 Claude: 1주차 1장 플랫폼별 금액 맨 앞에 "AI Agent 요금제"(Claude · ChatGPT · Google AI) 표를 넣음(사용자 지시). 금액은 12-11 공식 요금 페이지(claude.com/ko/pricing, chatgpt.com/ko-KR/pricing, one.google.com 한국 페이지, antigravity.google/pricing)에서 확인. Claude 한국 표시가는 부가세 포함이라 $20이 아니라 $22임. ChatGPT Pro $500 등급은 표에서 뺌. 기존 절 제목은 "이미지 · 영상 생성 금액"으로, 소개 멘트도 다시 씀. 4주차 1장의 Claude Pro $20도 $22로 고침. 확인: 교안 빌드, typecheck, npm test 29개, 로컬 화면. 남은 것: 운영 배포 안 함. 예산별 추천 조합은 제안만 함. 1·2주차를 3주차 양식으로 바꾸는 것은 가능 여부만 확인함(사용자 결정 대기).
+
 - 2026-12-11 Claude: 운영 배포(`7403h6ezc`, 커밋 `3b374b3`까지, 사용자 지시). 12-11의 교안·강의 자료 변경이 모두 나감(아래 항목의 "운영 배포 안 함"은 이 배포로 끝남). 확인: 배포 전 npm test 29개·typecheck, class5가 새 배포로 연결, `/login`·`/basic` 200, `/edit` 404, 보호 경로는 로그인으로 이동. 로그인 후 교안 화면은 운영에서 확인하지 못함(로컬에서만 확인).
 
 - 2026-12-11 Claude: 이미지 모델 비교의 Nano Banana 2.1 이미지 27장을 같은 Prompt로 만든 Nano Banana 3으로 모두 바꿈(사용자 승인, 20.25 Credit). 새 파일은 `-nano3` 이름으로 올려 운영에 남은 `-nano`는 그대로임. 라벨 글자만 바꾸기의 원본 1장은 편집 기준이라 2.1 그대로 둠. 비교 설명과 결론, 1장 금액표도 3 기준으로 고침. 금액은 두 서비스 생성 화면의 줄 그어진 정가(Higgsfield 1.75, Dreamina 42 Credit)이고 실제 청구는 할인가(0.75, 18)임. `higgsfield generate cost`는 할인가를 알려 주므로 정가는 화면에서 확인할 것. 확인: 교안 빌드, typecheck, npm test 29개, 로컬에서 이미지 28장 열림과 금액표·결론·2D·3D·라벨 슬라이드. 남은 것: 운영 배포 안 함.
