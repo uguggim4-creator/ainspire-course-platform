@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { ChapterIndex } from '@/components/library/ChapterIndex';
-import { LibraryIndex } from '@/components/library/LibraryIndex';
+import { ChapterIndex, WeekChapterIndex } from '@/components/library/ChapterIndex';
 import { Checks } from '@/components/materials/Checks';
 import { GuideView } from '@/components/materials/Guide';
 import { ReadingLayout, type OutlineItem } from '@/components/materials/ReadingLayout';
@@ -31,11 +30,11 @@ export default async function MaterialPage({ params }: Props) {
   // /my/library/<part slug>: that part's chapters as cards (사용자 지시 2026-12-04, 심화 이론 교재처럼).
   const partOnly = partBySlug(lessonId);
   if (partOnly) return <ChapterIndex part={partOnly} />;
-  // /my/library/wN: that week's parts as cards (사용자 지시 2026-12-07). One part → its chapter cards.
+  // /my/library/wN: every chapter card of that week's parts (사용자 지시 2026-12-14). One part → its chapter cards.
   const week = weekBySlug(lessonId);
   if (week) {
     if (week.partIds.length < 2) redirect(week.partIds.length ? weekPath(week) : LIBRARY_PATH);
-    return <LibraryIndex week={week} />;
+    return <WeekChapterIndex week={week} />;
   }
   const session = await getSession();
   if (!session) redirect('/login');
