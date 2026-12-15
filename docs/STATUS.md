@@ -4,7 +4,7 @@
 
 ## 운영 중인 것
 
-- 운영 주소 https://class5.ainspire.co.kr — 마지막 운영 배포 2026-12-15 (Claude, 배포 `ainspire-course-platform-qri2nwuq9`, 커밋 `06e3e5c`)
+- 운영 주소 https://class5.ainspire.co.kr — 마지막 운영 배포 2026-12-15 (Claude, 배포 `ainspire-course-platform-fa4m5lzl1`, 커밋 `82ec0e9`)
 - 로그인: 아임웹 회원 휴대폰 번호 → SENS 인증번호 → 세션 360일. 수강 권한은 페이지마다 다시 판단
 - 화면: 홈(`/my`), 강의실(`/my/class/...`, Vimeo), 강의 자료(`/my/library`)
   - 1강 기획편: 교재 10장(`/my/library/book/N`), AI 기획(1~4장)·AI 연출(5~10장), 사진·영상·도식 포함
@@ -25,7 +25,7 @@
 
 ## 최근 작업
 
-- 2026-12-15 Claude: 1주차 강의 자료와 CineGuide를 12.18 전에 먼저 공개(사용자 지시). 영상(강의실)은 그대로 12.18. `Week.materialsEarly`, `PartStatus.read`(자료를 볼 수 있음) 추가, 강의 자료·교안 화면·CineGuide·저장소 파일은 read 기준. 교안 그림 경로 `book-images/basic/`은 기획편 대신 '열린 편 아무거나' 기준으로 바꿈(전에는 기획편이 12.25에 열리기 전까지 1주차 교안 그림이 403이었음). 확인: 로컬 데모 계정 강의 자료 목록·1주차 교안 그림 258장·영상 13개·CineGuide, 강의실은 공개 예정 유지, test·typecheck. 배포 안 함.
+- 2026-12-15 Claude: 1주차 강의 자료와 CineGuide를 12.18 전에 먼저 공개(사용자 지시). 영상(강의실)은 그대로 12.18. `Week.materialsEarly`, `PartStatus.read`(자료를 볼 수 있음) 추가, 강의 자료·교안 화면·CineGuide·저장소 파일은 read 기준. 교안 그림 경로 `book-images/basic/`은 기획편 대신 '열린 편 아무거나' 기준으로 바꿈(전에는 기획편이 12.25에 열리기 전까지 1주차 교안 그림이 403이었음). 확인: 로컬 데모 계정 강의 자료 목록·1주차 교안 그림 258장·영상 13개·CineGuide, 강의실은 공개 예정 유지, test·typecheck. 운영 배포함(`fa4m5lzl1`).
 
 - 2026-12-15 Claude: 1주차도 12.18 0시까지 공개 예정(사용자 지시, `catalog.ts` opensAt). `PartStatus.granted`(결제·제공 여부, 공개일과 무관) 추가: 공개 전 결제자에게 홈 '아직 열린 편이 없어요/결제하면' 문구를 숨기고 수강 기간 '평생 수강 가능', 강의실 '공개 예정 / 1주차 공개 : 12.18', 강의 자료는 주차 카드(공개 예정)로, 안내 팝업도 결제자 기준으로 뜸. 운영자 번호는 그대로 전부 열림. 공개 전에는 질문 창(챗봇)과 CineGuide 메뉴가 안 보임(열린 편 기준 그대로). 확인: 로컬 데모 계정 홈·강의실·강의 자료, test·typecheck. 운영 배포함(`qri2nwuq9`, 사용자 지시, 원 세션의 1회 플랫폼별 금액 표 교체와 안내 팝업도 같이 나감).
 
