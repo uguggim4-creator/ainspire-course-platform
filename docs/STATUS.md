@@ -4,7 +4,7 @@
 
 ## 운영 중인 것
 
-- 운영 주소 https://class5.ainspire.co.kr — 마지막 운영 배포 2026-12-11 (Claude, 배포 `ainspire-course-platform-hftda4gmw`, 커밋 `83d9db2`에서 `ChapterIndex.tsx`만 `400038b` 상태)
+- 운영 주소 https://class5.ainspire.co.kr — 마지막 운영 배포 2026-12-15 (Claude, 배포 `ainspire-course-platform-7lw3ffa6d`, 커밋 `aee706b`)
 - 로그인: 아임웹 회원 휴대폰 번호 → SENS 인증번호 → 세션 360일. 수강 권한은 페이지마다 다시 판단
 - 화면: 홈(`/my`), 강의실(`/my/class/...`, Vimeo), 강의 자료(`/my/library`)
   - 1강 기획편: 교재 10장(`/my/library/book/N`), AI 기획(1~4장)·AI 연출(5~10장), 사진·영상·도식 포함
@@ -24,6 +24,8 @@
 - 교재 이미지 생성은 Higgsfield CLI(`seedream_v5_pro`)로 했다. 비용이 드니 사용자 승인 후에만 한다.
 
 ## 최근 작업
+
+- 2026-12-15 Claude: 운영 배포(`7lw3ffa6d`, 사용자 지시). 교안 이미지 크게 보기 창이 한쪽 끝에 붙던 문제 수정(`ZoomImage.tsx`, 창을 화면 크기로 맞춤), 2장 「패턴과 반복」 삭제, 2·3장 결과 평가 문장과 잘된 점·아쉬운 점 표 삭제(사용자 지시), 2장 라이프스타일·연출·상세페이지 첫 화면을 스튜디오 제품샷(Nano Banana 3)을 Reference로 첨부한 판 12장(`g4-r2~4-*`)으로 교체(Higgsfield 9장 약 13.5 Credit, Midjourney 3장). 확인: typecheck, npm test 29개, class5가 새 배포로 연결, `/login`·`/basic` 200, `/edit` 404. 로그인한 운영 화면은 보지 않음. push 안 함.
 
 - 2026-12-14 Claude: 운영 배포(`4mlassgnb`, 사용자 지시). 기획편 1·2장 교안 수정, AI 생성 기본 1장 사용량 표·2장 첫 화면 표, 주차 화면 장 카드 모두 보기가 나감. 그동안 빼 온 장 목록 제목 변경(`2c0d916`, `c2a5d05`)도 사용자 확인 후 이번에 함께 나감. 확인: class5가 새 배포로 연결, `/login`·`/basic` 200, `/edit` 404, 교재 주소는 로그인으로 이동. 로그인한 운영 화면은 보지 않음. push 안 함.
 - 2026-12-14 Claude: 편이 둘 이상인 주차 화면(/my/library/w2, w4)에서 편 카드를 없애고 그 주차의 장 카드를 편 이름 아래 한 화면에 모두 보이게 함(사용자 지시). `ChapterIndex.tsx`에 `WeekChapterIndex` 추가. 안 열린 편은 그 화면에서 빠짐. 커밋·배포 안 함.
