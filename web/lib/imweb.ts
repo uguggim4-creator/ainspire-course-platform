@@ -177,3 +177,27 @@ export async function firstPaidGroupPass(memberCode: string, groupCodes: string[
   }
   return best;
 }
+
+/** What the 안내 메일 job needs from one order. Personal fields stay in memory only. */
+export type PaidOrder = {
+  orderNo: number;
+  wtime: string;
+  ordererEmail?: string;
+  totalRefundedPrice?: number;
+  totalRefundPendingPrice?: number;
+  isCancelReq?: string;
+  sections?: { sectionItems?: { productInfo?: { groupPassCode?: string } }[] }[];
+  payments?: { paymentStatus?: string; isCancel?: string; paymentCompleteTime?: string }[];
+};
+
+/** Newest orders first, page by page, until an order older than `since` or `maxPages`. */
+export async function recentOrders(since: string, maxPages = 3): Promise<PaidOrder[]> {
+  const out: PaidOrder[] = [];
+  for (let page = 1; page <= maxPages; page += 1) {
+    const result = await apiGet<{ data?: { totalPage?: number; list?: PaidOrder[] } }>('/orders', { page: String(page), limit: '100' });
+    const list = result.data?.list ?? [];
+    out.push(...list);
+    if (page >= (result.data?.totalPage ?? 1) || !list.length || list[list.length - 1].wtime < since) break;
+  }
+  return out;
+}

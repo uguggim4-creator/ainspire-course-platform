@@ -51,3 +51,27 @@ export async function sendLoginCodeEmail(email: string, code: string): Promise<S
     return { sent: false };
   }
 }
+
+/** One plain mail through Resend (5기 결제자 안내 메일). Logs no address. */
+export async function sendMail(to: string, subject: string, text: string, html: string): Promise<boolean> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  if (!apiKey) {
+    console.error(JSON.stringify({ scope: 'mail', event: 'resend_not_configured' }));
+    return false;
+  }
+  const domain = process.env.RESEND_EMAIL_DOMAIN?.trim() || 'ainspire.co.kr';
+  try {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: `AInspire <no-reply@${domain}>`, to: [to], subject, text, html }),
+    });
+    if (response.ok) return true;
+    const body = await response.json().catch(() => ({}));
+    console.error(JSON.stringify({ scope: 'mail', event: 'resend_failed', status: response.status, name: body?.name }));
+    return false;
+  } catch (error) {
+    console.error(JSON.stringify({ scope: 'mail', event: 'resend_exception', error: String(error) }));
+    return false;
+  }
+}
