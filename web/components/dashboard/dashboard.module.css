@@ -1,7 +1,8 @@
 /* 2안 홈 (design/skeleton-20261029/b-dashboard.html) on the A palette, detail level of the
    operator's reference: small type, quiet section titles, tinted part cards. */
-/* Pages start at the breadcrumb's left edge, not centred: on wide screens a centred page left a gap after the menu (user report 2026-11-03). */
-.dash { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-content: start; padding: 24px; max-width: 1120px; width: 100%; font-size: 14px; line-height: 1.6; }
+/* 카드 줄은 패널 오른쪽 끝까지 채운다(사용자 지시 2026-12-15, 예전 max-width 1120px 뺌).
+   Pages start at the breadcrumb's left edge, not centred: on wide screens a centred page left a gap after the menu (user report 2026-11-03). */
+.dash { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-content: start; padding: 24px; width: 100%; font-size: 14px; line-height: 1.6; }
 .span2 { grid-column: 1 / -1; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
 .card h2 { margin: 0 0 12px; font-size: 13px; font-weight: 400; color: var(--muted); line-height: 1.3; }

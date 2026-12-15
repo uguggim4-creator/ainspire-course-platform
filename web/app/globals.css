@@ -90,13 +90,16 @@ main { flex: 1; }
    so a 2000px+ monitor does not show a small site in a sea of grey (user report 2026-11-03).
    Viewport units are divided by --z wherever they size a box. */
 :root { --z: 1; }
-@media (min-width: 1600px) { :root { --z: 1.1; } }
-@media (min-width: 1800px) { :root { --z: 1.2; } }
-@media (min-width: 2000px) { :root { --z: 1.3; } }
-@media (min-width: 2300px) { :root { --z: 1.45; } }
-@media (min-width: 2600px) { :root { --z: 1.6; } }
-@media (min-width: 3000px) { :root { --z: 1.8; } }
-@media (min-width: 3400px) { :root { --z: 2; } }
+/* 데스크톱은 브라우저 75% 배율로 본 모양을 기본으로 한다(사용자 지시 2026-12-15).
+   값 = 0.75 × 예전 값, 경계 = 예전 경계 × 0.75. 휴대폰·태블릿(1023px 이하)은 그대로 1. */
+@media (min-width: 1024px) { :root { --z: .75; } }
+@media (min-width: 1200px) { :root { --z: .825; } }
+@media (min-width: 1350px) { :root { --z: .9; } }
+@media (min-width: 1500px) { :root { --z: .975; } }
+@media (min-width: 1725px) { :root { --z: 1.0875; } }
+@media (min-width: 1950px) { :root { --z: 1.2; } }
+@media (min-width: 2250px) { :root { --z: 1.35; } }
+@media (min-width: 2550px) { :root { --z: 1.5; } }
 html { zoom: var(--z); }
 
 .wrap { width: 100%; max-width: var(--w); margin: 0 auto; padding: 0 16px; }
