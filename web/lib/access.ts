@@ -1,7 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import { evaluateAccess } from '@core/entitlements.mjs';
-import { parts, type Course, type Part } from './catalog';
+import { parts, weekOfPart, weekUpcoming, type Course, type Part } from './catalog';
 import { memberDirectory, type GrantInput } from './members';
 
 function allowed(userId: string, courseId: string, grants: GrantInput[], now: Date): boolean {
@@ -24,8 +24,11 @@ export async function hasAccess(userId: string | null, course: Course, now = new
   return allowed(userId, course.courseId, await grantsOf(userId), now);
 }
 
-/** paidAt: the Imweb payment time behind an active order grant (none for manual or group-only access). */
-export type PartStatus = { part: Part; open: boolean; endsAt: string | null; paidAt: string | null };
+/**
+ * paidAt: the Imweb payment time behind an active order grant (none for manual or group-only access).
+ * upcoming: the part's week has not opened yet (catalog `opensAt`), so it stays shut even for buyers.
+ */
+export type PartStatus = { part: Part; open: boolean; endsAt: string | null; paidAt: string | null; upcoming: boolean };
 
 /**
  * Every part with whether it is open now and, if so, until when (latest active
@@ -34,14 +37,17 @@ export type PartStatus = { part: Part; open: boolean; endsAt: string | null; pai
 export const partStatuses = cache(async (userId: string): Promise<PartStatus[]> => {
   const now = new Date();
   const grants = await grantsOf(userId);
+  // Operator-allowlist phones (members.ts allowedPhoneId) see every week before it opens.
+  const operator = userId.startsWith('allow:');
   return parts.map((part) => {
-    const open = allowed(userId, part.id, grants, now);
+    const upcoming = !operator && weekUpcoming(weekOfPart(part.id), now);
+    const open = !upcoming && allowed(userId, part.id, grants, now);
     const active = grants.filter((grant) => open && grant.courseId === part.id && grant.status === 'active' && Date.parse(grant.startsAt) <= now.getTime()
       && (grant.endsAt === null || now.getTime() < Date.parse(grant.endsAt)));
     const ends = active.map((grant) => grant.endsAt);
     const endsAt = ends.includes(null) ? null : ends.reduce<string | null>((latest, end) => (!latest || (end && end > latest) ? end : latest), null);
     // Order grants start at the Imweb paymentCompleteTime (members.ts, gen5_access_starts).
     const paid = active.filter((grant) => grant.source === 'imweb').map((grant) => grant.startsAt).sort();
-    return { part, open, endsAt, paidAt: paid[0] ?? null };
+    return { part, open, endsAt, paidAt: paid[0] ?? null, upcoming };
   });
 });

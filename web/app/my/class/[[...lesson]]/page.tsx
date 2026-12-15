@@ -22,10 +22,11 @@ export default async function ClassroomPage({ params }: Props) {
   if (!session) redirect('/login');
 
   const statuses = await partStatuses(session.userId);
-  const parts = statuses.map(({ part, open }) => ({
+  const parts = statuses.map(({ part, open, upcoming }) => ({
     id: part.id, name: part.name, open,
     // The list goes to the browser: titles only. A video link leaves the server only as this lesson's embed below.
-    lessons: part.lessonIds.map((id) => course.lessons.find((lesson) => lesson.id === id)!).filter(Boolean)
+    // A week before its opening day lists no lessons, so the list shows it as 공개 예정.
+    lessons: (upcoming ? [] : part.lessonIds).map((id) => course.lessons.find((lesson) => lesson.id === id)!).filter(Boolean)
       .map(({ id, title, question }) => ({ id, title, question })),
   }));
   const videoOf = (id: string) => course.lessons.find((lesson) => lesson.id === id)?.video;

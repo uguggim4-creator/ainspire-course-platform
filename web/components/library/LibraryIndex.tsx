@@ -18,7 +18,7 @@ import styles from '@/components/dashboard/dashboard.module.css';
 const GUIDE_CARDS: Record<string, Pick<LibraryPart, 'tone' | 'points'>> = {
   'gen5-basic': { tone: 'teal', points: ['컷 · 화면 → 움직임 · 색 · 소리', '다듬기 → AI · Export'] },
   'gen5-part3': { tone: 'amber', points: ['Claude Code · Codex · 지시문', 'FFmpeg · FilmCraft · CapCut · Premiere MCP'] },
-  'gen5-part4': { tone: 'violet', points: ['플랫폼별 금액 · 구도 Prompt · 캐릭터 시트', '장면 재현 · 제품샷 · 상세페이지 · 2D · 3D 캐릭터'] },
+  'gen5-part4': { tone: 'violet', points: ['플랫폼별 금액 · 이미지 모델 비교', '영상 모델 비교 · 플랫폼 사용법 · 연결'] },
 };
 
 /** `week`: show that week's parts as cards (/my/library/wN) instead of the week cards. */
@@ -27,6 +27,7 @@ export async function LibraryIndex({ week }: { week?: Week }) {
   if (!session) redirect('/login');
   const [statuses, book, directing] = await Promise.all([partStatuses(session.userId), textbookContents(), textbookContents('direct')]);
 
+  const upcomingIds = new Set(statuses.filter((status) => status.upcoming).map(({ part }) => part.id));
   const parts: LibraryPart[] = statuses.flatMap(({ part, open }): LibraryPart[] => {
     const lessons = part.lessonIds.map((id) => ({ id, lesson: course.lessons.find((item) => item.id === id), content: getLessonContent(course.courseId, id) }));
     const guides = lessons.filter((item) => item.content?.guide);
@@ -68,7 +69,7 @@ export async function LibraryIndex({ week }: { week?: Week }) {
   const weekCards: LibraryPart[] = weeks.map((item) => {
     const inside = item.partIds.flatMap((id) => parts.filter((part) => part.id === id));
     const label = weekLabel(item);
-    if (!inside.length) {
+    if (!inside.length || inside.every((part) => upcomingIds.has(part.id))) {
       return { id: `w${item.n}`, name: label, open: false, soon: true, num: label, kind: `공개 예정 · ${item.date}`, title: item.title, subtitle: item.title, resume: false, tone: 'violet', points: [] };
     }
     const open = inside.some((part) => part.open);

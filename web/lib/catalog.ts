@@ -33,8 +33,8 @@ export const course: Course = {
   title: '5기 기획 강의 — 비전 디렉터의 연출',
   cohort: '5기',
   lessons: [
-    // 2026-11-16: 강의 목록을 교재 10장(content/book)과 같은 제목으로 맞춤. 예시 영상(운영자 제공 테스트 영상)은 1장에만.
-    { id: 'l1', title: '1장 기획의 대상과 목적', video: 'https://vimeo.com/1213775307?fl=ip&fe=ec&share=copy' },
+    // 2026-11-16: 강의 목록을 교재 10장(content/book)과 같은 제목으로 맞춤. 1장의 테스트 영상은 공개 전에 뺌(2026-12-15).
+    { id: 'l1', title: '1장 기획의 대상과 목적' },
     { id: 'l2', title: '2장 자료조사와 씨앗 찾기' },
     { id: 'l3', title: '3장 클리셰 탈피와 고도화' },
     { id: 'l4', title: '4장 실전 기획 사례' },
@@ -102,19 +102,26 @@ export const parts: Part[] = [
  * 5기 10주 편성 (사용자 지시 2026-12-07, 5기 소개 페이지의 W01~W10). 강의 자료는
  * 주차 카드로 연다. 편이 없는 주차는 카드만 보이고 열리지 않는다.
  */
-export type Week = { n: number; title: string; date: string; partIds: string[] };
+/**
+ * `opensAt`: the week's parts stay 공개 예정 until this moment (KST 0시), even
+ * for buyers (사용자 지시 2026-12-15 "준비 안 된 건 공개 예정으로"). No
+ * `opensAt` means open now. Operator-allowlist phones see every week early.
+ */
+export type Week = { n: number; title: string; date: string; partIds: string[]; opensAt?: string };
 export const weeks: Week[] = [
   { n: 1, title: '초보자 가이드', date: '12.18', partIds: ['gen5-part4'] },
-  { n: 2, title: '영상제작 기초 이론', date: '12.24', partIds: [course.courseId, DIRECTING_PART_ID] },
-  { n: 3, title: '영상제작 심화 이론', date: '12.31', partIds: [ADVANCED_PART_ID] },
-  { n: 4, title: 'AI 영상 제작 OS 세팅 · 기초', date: '01.08', partIds: ['gen5-basic', 'gen5-part3'] },
-  { n: 5, title: '이미지·영상 실습과 30초 광고', date: '01.15', partIds: [] },
-  { n: 6, title: 'AI 영상 제작 OS 세팅 · 심화', date: '01.22', partIds: [] },
-  { n: 7, title: '영화 제작 · 〈as if〉 튜토리얼', date: '01.29', partIds: [] },
-  { n: 8, title: '30초 SNS 드라마 제작', date: '02.05', partIds: [] },
-  { n: 9, title: '애니메이션 제작', date: '02.12', partIds: [] },
-  { n: 10, title: '내 작품을 쇼릴 포트폴리오로', date: '02.19', partIds: [] },
+  { n: 2, title: '영상제작 기초 이론', date: '12.24', partIds: [course.courseId, DIRECTING_PART_ID], opensAt: '2026-12-24T00:00:00+09:00' },
+  { n: 3, title: '영상제작 심화 이론', date: '12.31', partIds: [ADVANCED_PART_ID], opensAt: '2026-12-31T00:00:00+09:00' },
+  { n: 4, title: 'AI 영상 제작 OS 세팅 · 기초', date: '01.08', partIds: ['gen5-basic', 'gen5-part3'], opensAt: '2027-01-08T00:00:00+09:00' },
+  { n: 5, title: '이미지·영상 실습과 30초 광고', date: '01.15', partIds: [], opensAt: '2027-01-15T00:00:00+09:00' },
+  { n: 6, title: 'AI 영상 제작 OS 세팅 · 심화', date: '01.22', partIds: [], opensAt: '2027-01-22T00:00:00+09:00' },
+  { n: 7, title: '영화 제작 · 〈as if〉 튜토리얼', date: '01.29', partIds: [], opensAt: '2027-01-29T00:00:00+09:00' },
+  { n: 8, title: '30초 SNS 드라마 제작', date: '02.05', partIds: [], opensAt: '2027-02-05T00:00:00+09:00' },
+  { n: 9, title: '애니메이션 제작', date: '02.12', partIds: [], opensAt: '2027-02-12T00:00:00+09:00' },
+  { n: 10, title: '내 작품을 쇼릴 포트폴리오로', date: '02.19', partIds: [], opensAt: '2027-02-19T00:00:00+09:00' },
 ];
+/** True while the week (or the week holding a part) is still 공개 예정. */
+export const weekUpcoming = (week: Week | undefined, now = new Date()) => Boolean(week?.opensAt && now.getTime() < Date.parse(week.opensAt));
 export const weekLabel = (week: Week) => `${week.n}주차`;
 export const weekSlug = (week: Week) => `w${week.n}`;
 export const weekBySlug = (slug: string) => weeks.find((week) => weekSlug(week) === slug);
