@@ -827,7 +827,7 @@
 }
 
 /* 슬라이드 화면의 위쪽 줄 (ReadingLayout slides): 4기 교안처럼 양쪽 칸 없이 돌아가기·목차만 */
-.deckPage { --deck-w: min(100%, calc((100dvh / var(--z) - 150px) * 16 / 9)); max-width: 1700px; margin: 0 auto; padding: 14px clamp(16px, 3vw, 40px) 80px; }
+.deckPage { --deck-w: min(100%, calc((100dvh / var(--z) - 230px) * 16 / 9)); /* 아래 '다음 장' 줄까지 한 화면에(사용자 지시 2026-12-15) */ max-width: 1700px; margin: 0 auto; padding: 14px clamp(16px, 3vw, 40px) 24px; }
 .deckTop { position: relative; display: flex; align-items: center; gap: 14px; width: var(--deck-w); height: 44px; margin: 0 auto 12px; }
 .deckBack { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: .86em; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .deckBack:hover { border-color: #6020ff; color: #6020ff; }
@@ -837,7 +837,7 @@
 .deckMenuBody { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; width: min(380px, 92vw); max-height: 70vh; overflow: auto; padding: 20px 22px; border-radius: 14px; border: 1px solid #e5dff0; background: #fff; color: #1a1530; box-shadow: 0 16px 48px rgba(26, 21, 48, .18); --ink: #1a1530; --muted: #7a7393; --line: #e5dff0; --accent: #6020ff; --surface: #f7f3ff; --accent-bg: #efe8ff; --soft-ink: #3d3658; }
 .deckMenuHead { margin: 0 0 8px; font-size: .74em; font-weight: 800; letter-spacing: .12em; color: #6020ff; }
 .deckArticle { width: var(--deck-w); margin: 0 auto; }
-.deckPage .foot { width: var(--deck-w); margin-left: auto; margin-right: auto; }
+.deckPage .foot { width: var(--deck-w); margin: 14px auto 0; padding-top: 12px; }
 @media (max-width: 899px) {
   .deckPage { --deck-w: 100%; padding: 12px 16px 72px; }
   .deckWhere { font-size: .78em; }
