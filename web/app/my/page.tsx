@@ -94,7 +94,7 @@ export default async function DashboardPage() {
         {/* 상품을 편별로 나눌지 아직 정하지 않아 한 줄로 둔다(사용자 지시 2026-12-07): 열린 편 중 가장 늦은 끝날. */}
         {open.length ? (
           <p className={styles.period}>
-            {lastEnd ? <><strong>{kst(lastEnd, { year: 'numeric', month: 'long', day: 'numeric' })}</strong>까지 수강 가능</> : '기간 제한 없이 수강 가능'}
+            {lastEnd ? <><strong>{kst(lastEnd, { year: 'numeric', month: 'long', day: 'numeric' })}</strong>까지 수강 가능</> : '평생 수강 가능'}
           </p>
         ) : <p className={styles.period}>열린 편이 없어요.</p>}
       </section>    </div>

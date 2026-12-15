@@ -134,8 +134,11 @@ export const basicPath = (lessonId: string) => `/basic/${lessonId}`;
 
 export const isPreparing = (part: Part) => part.lessonIds.length === 0;
 
-/** Viewing period from the Imweb payment date (user decision 2026-10-29). */
-export const VIEW_DAYS = 360;
+/**
+ * Viewing period in days from the Imweb payment date; null = no end (평생 시청).
+ * 2026-10-29 결정은 360일이었으나 5기 상품 페이지가 평생 시청이라 평생으로 바꿈(사용자 지시 2026-12-15).
+ */
+export const VIEW_DAYS: number | null = null;
 
 // Plain addresses without ?query (user request 2026-11-03 "전문 플랫폼으로 보이게").
 export const CLASSROOM_PATH = '/my/class';

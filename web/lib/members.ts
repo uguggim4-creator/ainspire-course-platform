@@ -67,7 +67,7 @@ const MOCK_MEMBERS: MockRecord[] = [
       {
         source: 'imweb', userId: 'demo-member-1', courseId: 'gen5-planning',
         orderId: 'demo-imweb-order-1', lineItemId: 'demo-line-1', paymentVerified: true,
-        status: 'active', startsAt: '2026-10-20T00:00:00+09:00', endsAt: '2027-10-15T00:00:00+09:00',
+        status: 'active', startsAt: '2026-10-20T00:00:00+09:00', endsAt: null,
       },
     ],
   },
@@ -306,7 +306,7 @@ const liveDirectory: MemberDirectory = {
         continue;
       }
       const startsAt = new Date(start.started_at).toISOString();
-      const endsAt = new Date(Date.parse(startsAt) + VIEW_DAYS * DAY_MS).toISOString();
+      const endsAt = VIEW_DAYS === null ? null : new Date(Date.parse(startsAt) + VIEW_DAYS * DAY_MS).toISOString();
       grants.push(start.basis === 'payment' && start.order_no
         ? { source: 'imweb', userId, courseId: part.id, orderId: start.order_no, lineItemId: part.id, paymentVerified: true, status: 'active', startsAt, endsAt }
         : { source: 'manual', userId, courseId: part.id, manualGrantId: `imweb-group:${memberCode}:${part.id}`, authorizedBy: 'imweb-group', authorizationVerified: true, status: 'active', startsAt, endsAt });
