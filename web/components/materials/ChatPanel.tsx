@@ -1,5 +1,6 @@
 'use client';
 
+import { OPS_ASK } from '@/lib/chat/ops';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import styles from './chat.module.css';
@@ -219,6 +220,9 @@ export function ChatPanel({ material, faq, userKey }: { material: string; faq: F
                             <a key={source.id} href={source.href}><Icon d={I.doc} size={15} /><span>{source.title}</span></a>
                           ))}
                         </div>
+                      )}
+                      {!message.error && message.text.includes(OPS_ASK) && (
+                        <a className={styles.contact} href={faq.contact.href} target="_blank" rel="noreferrer">{faq.contact.label}</a>
                       )}
                       {message.faq && <small className={styles.tag}>자주 묻는 질문</small>}
                     </div>

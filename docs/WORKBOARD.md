@@ -8,7 +8,6 @@
 
 | 에이전트 | 할 일 | 파일·폴더 | 가지 | 시작 |
 | --- | --- | --- | --- | --- |
-| Claude | 공개 전 정리: 주차별 공개일, 임시 영상·문구 빼기 | web/lib/catalog.ts, web/lib/access.ts, web/app/my, web/components/library, web/components/classroom | main | 2026-12-15 |
 
 ## 다음에 할 일 (사용자가 정한 것만)
 
