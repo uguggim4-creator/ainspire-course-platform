@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { AppFrame, type MenuItem } from '@/components/frame/AppFrame';
 import { ChatGate } from '@/components/materials/ChatGate';
+import { WelcomePopup } from '@/components/frame/WelcomePopup';
 import { partStatuses } from '@/lib/access';
 import { chatSlot } from '@/lib/chat/slot';
 import { CINEGUIDE_PATH, CLASSROOM_PATH, LIBRARY_PATH, libraryPartPath, parts, SITE_LINKS, weekLabel, weekPath, weeks } from '@/lib/catalog';
@@ -32,6 +33,7 @@ export default async function MyLayout({ children }: { children: React.ReactNode
   return (
     <AppFrame menu={menu} displayName={session.displayName} email={session.email ? maskEmail(session.email) : null} upsellHref={statuses.some((status) => !status.open && !status.upcoming && status.part.imwebGroups.length) ? SITE_LINKS.imweb : null}>
       {children}
+      {statuses.some((status) => status.open) && <WelcomePopup />}
       {statuses.some((status) => status.open) && (
         <ChatGate classroomPath={CLASSROOM_PATH} libraryPath={LIBRARY_PATH} librarySlugs={statuses.flatMap(({ part }) => (part.slug ? [part.slug] : []))}>{chatSlot('home', session.userId)}</ChatGate>
       )}

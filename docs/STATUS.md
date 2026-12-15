@@ -25,6 +25,8 @@
 
 ## 최근 작업
 
+- 2026-12-15 Claude: 처음 들어온 수강생에게 5기 안내 팝업(사용자 지시, 안내 메일과 같은 내용: 강의 공개 12.18부터 매주 금요일, 5기 수강생 채팅방 링크, 참여코드). `components/frame/WelcomePopup.tsx`, 열린 강의가 있을 때만, "확인" 누르면 그 브라우저에서 다시 안 뜸(localStorage `gen5-welcome-2026-12-15`, 내용 바꾸면 날짜를 바꿔 다시 띄움). 확인: 로컬 PC·좁은 화면, 확인 후 새로고침해도 안 뜸, typecheck. 배포 안 함.
+
 - 2026-12-15 Claude: 1회 플랫폼별 금액 s6을 7곳(Higgsfield·Magnific·빠나나·Dreamina·Artlist·TopView·Tapnow) 월간 결제 요금제 표와 Seedream 5.5 2K·Seedance 2.5 720p 5초 금액 표로 교체(12번 강의 영상과 같은 숫자). 로컬 화면 확인. 옛 Nano Banana 3·GPT Image·Kling 등 Higgsfield/Dreamina 비교 행은 빠짐. 배포 안 함.
 
 - 2026-12-15 Claude: 안내 메일을 5기 수강생 그룹 기준으로 바꾸고 운영에 켬(사용자 지시 "지금 수강생 기준으로 실제 배포한다 생각하고 보내봐"). 아임웹 회원 전체(약 1,740명, 18쪽, 한 번에 약 10초)를 읽어 5기 그룹 회원에게 한 사람당 한 번 보냄. 기록 표 `gen5_welcome_mails`(member_code, 비어 있을 때 다시 만듦). 시작 시각 환경변수는 없앰. 운영 `CRON_SECRET` 추가(무작위, 화면에 안 띄움), 배포 `2ghnzlzkt`, Vercel Schedules `welcome-mail` 10분마다 active. 수동 실행 1번: succeeded, 당시 그룹 회원 2명에게 발송(기록 sent 2). 메일 받은 화면은 확인 못 함. `vercel schedules`는 CLI 54에 없어 `npx vercel@latest`(69.2)로 확인.
