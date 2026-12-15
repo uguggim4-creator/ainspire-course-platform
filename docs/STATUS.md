@@ -4,7 +4,7 @@
 
 ## 운영 중인 것
 
-- 운영 주소 https://class5.ainspire.co.kr — 마지막 운영 배포 2026-12-15 (Claude, 배포 `ainspire-course-platform-ggexv0s0p`, 커밋 `339c3dd`)
+- 운영 주소 https://class5.ainspire.co.kr — 마지막 운영 배포 2026-12-15 (Claude, 배포 `ainspire-course-platform-f7u02hwsm`, 커밋 `2ca54fb`)
 - 로그인: 아임웹 회원 휴대폰 번호 → SENS 인증번호 → 세션 360일. 수강 권한은 페이지마다 다시 판단
 - 화면: 홈(`/my`), 강의실(`/my/class/...`, Vimeo), 강의 자료(`/my/library`)
   - 1강 기획편: 교재 10장(`/my/library/book/N`), AI 기획(1~4장)·AI 연출(5~10장), 사진·영상·도식 포함
