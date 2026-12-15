@@ -4,7 +4,7 @@
 
 ## 운영 중인 것
 
-- 운영 주소 https://class5.ainspire.co.kr — 마지막 운영 배포 2026-12-15 (Claude, 배포 `ainspire-course-platform-jkdwhpn9g`, 커밋 `189c9d9`)
+- 운영 주소 https://class5.ainspire.co.kr — 마지막 운영 배포 2026-12-15 (Claude, 배포 `ainspire-course-platform-2ghnzlzkt`, 커밋 `04cf850`)
 - 로그인: 아임웹 회원 휴대폰 번호 → SENS 인증번호 → 세션 360일. 수강 권한은 페이지마다 다시 판단
 - 화면: 홈(`/my`), 강의실(`/my/class/...`, Vimeo), 강의 자료(`/my/library`)
   - 1강 기획편: 교재 10장(`/my/library/book/N`), AI 기획(1~4장)·AI 연출(5~10장), 사진·영상·도식 포함
@@ -24,6 +24,8 @@
 - 교재 이미지 생성은 Higgsfield CLI(`seedream_v5_pro`)로 했다. 비용이 드니 사용자 승인 후에만 한다.
 
 ## 최근 작업
+
+- 2026-12-15 Claude: 안내 메일을 5기 수강생 그룹 기준으로 바꾸고 운영에 켬(사용자 지시 "지금 수강생 기준으로 실제 배포한다 생각하고 보내봐"). 아임웹 회원 전체(약 1,740명, 18쪽, 한 번에 약 10초)를 읽어 5기 그룹 회원에게 한 사람당 한 번 보냄. 기록 표 `gen5_welcome_mails`(member_code, 비어 있을 때 다시 만듦). 시작 시각 환경변수는 없앰. 운영 `CRON_SECRET` 추가(무작위, 화면에 안 띄움), 배포 `2ghnzlzkt`, Vercel Schedules `welcome-mail` 10분마다 active. 수동 실행 1번: succeeded, 당시 그룹 회원 2명에게 발송(기록 sent 2). 메일 받은 화면은 확인 못 함. `vercel schedules`는 CLI 54에 없어 `npx vercel@latest`(69.2)로 확인.
 
 - 2026-12-15 Claude: 5기 결제자 자동 안내 메일(사용자 지시, 4기 `imweb-order-mail`은 옛 API·Gmail이라 5기 사이트에 새로 만듦). `lib/welcome-mail.ts`(5기 그룹 이용권 상품 결제 완료 주문에 한 번, 입금 대기·취소 요청·환불·메일 없음은 제외), `app/api/jobs/welcome-mail`(CRON_SECRET 확인), `web/vercel.json` schedules `welcome-mail` 10분마다, 발송 기록 표 `gen5_welcome_mails`(주문 번호만, RLS on, 2026-12-15 Supabase에 적용). 환경변수: `CRON_SECRET`, `WELCOME_MAIL_START_AT`(이 시각 이후 결제만, 비면 안 보냄), `WELCOME_MAIL_DRY_RUN=1`(세기만). 확인: 실제 주문 18건으로 dry run(현재 보낼 대상 0, 11월 0원 테스트 주문은 취소 요청이라 제외), test·typecheck. 남은 것: 테스트 메일 1통 확인, 운영 환경변수 넣기, 배포. 배포 안 함.
 
