@@ -81,7 +81,7 @@ export async function LibraryIndex({ week }: { week?: Week }) {
     };
   });
 
-  const anyOpen = statuses.some((status) => status.open);
+  const anyOpen = statuses.some((status) => status.open || status.granted); // buyers see the 공개 예정 cards before 12.18 too
   const shown = week ? week.partIds.flatMap((id) => parts.filter((part) => part.id === id)) : weekCards;
 
   return (

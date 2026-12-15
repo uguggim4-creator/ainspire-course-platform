@@ -33,7 +33,7 @@ export default async function MyLayout({ children }: { children: React.ReactNode
   return (
     <AppFrame menu={menu} displayName={session.displayName} email={session.email ? maskEmail(session.email) : null} upsellHref={statuses.some((status) => !status.open && !status.upcoming && status.part.imwebGroups.length) ? SITE_LINKS.imweb : null}>
       {children}
-      {statuses.some((status) => status.open) && <WelcomePopup />}
+      {statuses.some((status) => status.granted) && <WelcomePopup />}
       {statuses.some((status) => status.open) && (
         <ChatGate classroomPath={CLASSROOM_PATH} libraryPath={LIBRARY_PATH} librarySlugs={statuses.flatMap(({ part }) => (part.slug ? [part.slug] : []))}>{chatSlot('home', session.userId)}</ChatGate>
       )}

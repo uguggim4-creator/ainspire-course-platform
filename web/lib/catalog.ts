@@ -109,7 +109,7 @@ export const parts: Part[] = [
  */
 export type Week = { n: number; title: string; date: string; partIds: string[]; opensAt?: string };
 export const weeks: Week[] = [
-  { n: 1, title: '초보자 가이드', date: '12.18', partIds: ['gen5-part4'] },
+  { n: 1, title: '초보자 가이드', date: '12.18', partIds: ['gen5-part4'], opensAt: '2026-12-18T00:00:00+09:00' }, // 1주차도 공개일까지 공개 예정(사용자 지시 2026-12-15)
   { n: 2, title: '영상제작 기초 이론', date: '12.25', partIds: [course.courseId, DIRECTING_PART_ID], opensAt: '2026-12-25T00:00:00+09:00' },
   { n: 3, title: '영상제작 심화 이론', date: '01.01', partIds: [ADVANCED_PART_ID], opensAt: '2027-01-01T00:00:00+09:00' },
   { n: 4, title: 'AI 영상 제작 OS 세팅 · 기초', date: '01.08', partIds: ['gen5-basic', 'gen5-part3'], opensAt: '2027-01-08T00:00:00+09:00' },

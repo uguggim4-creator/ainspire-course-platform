@@ -25,6 +25,8 @@
 
 ## 최근 작업
 
+- 2026-12-15 Claude: 1주차도 12.18 0시까지 공개 예정(사용자 지시, `catalog.ts` opensAt). `PartStatus.granted`(결제·제공 여부, 공개일과 무관) 추가: 공개 전 결제자에게 홈 '아직 열린 편이 없어요/결제하면' 문구를 숨기고 수강 기간 '평생 수강 가능', 강의실 '공개 예정 / 1주차 공개 : 12.18', 강의 자료는 주차 카드(공개 예정)로, 안내 팝업도 결제자 기준으로 뜸. 운영자 번호는 그대로 전부 열림. 공개 전에는 질문 창(챗봇)과 CineGuide 메뉴가 안 보임(열린 편 기준 그대로). 확인: 로컬 데모 계정 홈·강의실·강의 자료, test·typecheck. 배포 안 함.
+
 - 2026-12-15 Claude: 처음 들어온 수강생에게 5기 안내 팝업(사용자 지시, 안내 메일과 같은 내용: 강의 공개 12.18부터 매주 금요일, 5기 수강생 채팅방 링크, 참여코드). `components/frame/WelcomePopup.tsx`, 열린 강의가 있을 때만, "확인" 누르면 그 브라우저에서 다시 안 뜸(localStorage `gen5-welcome-2026-12-15`, 내용 바꾸면 날짜를 바꿔 다시 띄움). 확인: 로컬 PC·좁은 화면, 확인 후 새로고침해도 안 뜸, typecheck. 배포 안 함.
 
 - 2026-12-15 Claude: 1회 플랫폼별 금액 s6을 7곳(Higgsfield·Magnific·빠나나·Dreamina·Artlist·TopView·Tapnow) 월간 결제 요금제 표와 Seedream 5.5 2K·Seedance 2.5 720p 5초 금액 표로 교체(12번 강의 영상과 같은 숫자). 로컬 화면 확인. 옛 Nano Banana 3·GPT Image·Kling 등 Higgsfield/Dreamina 비교 행은 빠짐. 배포 안 함.

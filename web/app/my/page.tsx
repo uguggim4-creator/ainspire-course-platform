@@ -19,6 +19,8 @@ export default async function DashboardPage() {
   if (!session) redirect('/login'); // /my is the default after login, so no ?next
   const [statuses, notices] = await Promise.all([partStatuses(session.userId), latestNotices()]);
   const open = statuses.filter((status) => status.open && !isPreparing(status.part));
+  // Paid but no week open yet (before 12.18): not a buyer prompt (사용자 지시 2026-12-15).
+  const enrolled = statuses.some((status) => status.granted);
   const [recent, watched] = await Promise.all([latestResumable(session.userId, open.flatMap((status) => status.part.lessonIds)), allProgress(session.userId)]);
   const percentOf = (part: (typeof statuses)[number]['part']) => partWatched(part.lessonIds.map((id) => course.lessons.find((lesson) => lesson.id === id)).filter((lesson): lesson is NonNullable<typeof lesson> => Boolean(lesson)), watched);
   // Latest end over the open parts; one part without an end means no limit.
@@ -31,7 +33,7 @@ export default async function DashboardPage() {
     <div className={styles.dash}>
       <section className={`${styles.card} ${styles.span2}`} aria-labelledby="hello">
         <h1 id="hello" className={styles.title}>{session.displayName}님, 반가워요</h1>
-        {!open.length && <p className={styles.muted}>아직 열린 편이 없어요. 아임웹에서 결제하면 바로 열려요.</p>}
+        {!open.length && !enrolled && <p className={styles.muted}>아직 열린 편이 없어요. 아임웹에서 결제하면 바로 열려요.</p>}
       </section>
 
       {recent && recentLesson && (
@@ -92,7 +94,7 @@ export default async function DashboardPage() {
       <section className={`${styles.card} ${styles.span2}`} aria-labelledby="period-title">
         <h2 id="period-title">수강 기간</h2>
         {/* 상품을 편별로 나눌지 아직 정하지 않아 한 줄로 둔다(사용자 지시 2026-12-07): 열린 편 중 가장 늦은 끝날. */}
-        {open.length ? (
+        {open.length || enrolled ? (
           <p className={styles.period}>
             {lastEnd ? <><strong>{kst(lastEnd, { year: 'numeric', month: 'long', day: 'numeric' })}</strong>까지 수강 가능</> : '평생 수강 가능'}
           </p>

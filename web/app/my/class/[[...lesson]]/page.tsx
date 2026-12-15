@@ -31,6 +31,18 @@ export default async function ClassroomPage({ params }: Props) {
   }));
   const videoOf = (id: string) => course.lessons.find((lesson) => lesson.id === id)?.video;
   const openLessons = parts.filter((part) => part.open).flatMap((part) => part.lessons);
+  if (!openLessons.length && statuses.some((status) => status.granted)) {
+    // A buyer before the first week opens (사용자 지시 2026-12-15): the next opening day, no purchase text.
+    const next = weeks.find((week) => week.opensAt && Date.parse(week.opensAt) > Date.now());
+    return (
+      <div className={styles.dash}>
+        <section className={`${styles.card} ${styles.span2}`}>
+          <h1 className={styles.title}>공개 예정</h1>
+          {next && <p className={styles.muted}>{weekLabel(next)} 공개 : {next.date}</p>}
+        </section>
+      </div>
+    );
+  }
   if (!openLessons.length) {
     return (
       <div className={styles.dash}>
