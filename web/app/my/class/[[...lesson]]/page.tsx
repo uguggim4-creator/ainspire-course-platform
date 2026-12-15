@@ -31,18 +31,22 @@ export default async function ClassroomPage({ params }: Props) {
   }));
   const videoOf = (id: string) => course.lessons.find((lesson) => lesson.id === id)?.video;
   const openLessons = parts.filter((part) => part.open).flatMap((part) => part.lessons);
+  const weekList = weeks.map((week) => ({
+    id: `w${week.n}`, name: `${weekLabel(week)} ${week.title}`, partIds: week.partIds,
+    // A week with no open videos points to 강의 자료 when its materials can be read (3주차 교재, 공개 전 1주차).
+    libraryHref: statuses.some(({ part, read }) => read && week.partIds.includes(part.id)) ? weekPath(week) : undefined,
+  }));
+
   if (!openLessons.length && statuses.some((status) => status.granted)) {
-    // A buyer before the first week opens (사용자 지시 2026-12-15): the next opening day, no purchase text.
+    // A buyer before the first week opens (사용자 지시 2026-12-15 "목록 보이게"): the classroom as usual, the next week in the video spot.
     const next = weeks.find((week) => week.opensAt && Date.parse(week.opensAt) > Date.now());
     return (
-      <div className={styles.dash}>
-        <section className={`${styles.card} ${styles.span2}`}>
-          <h1 className={styles.title}>공개 예정</h1>
-          {next && <p className={styles.muted}>{weekLabel(next)} 공개 : {next.date}</p>}
-        </section>
-      </div>
+      <Classroom courseSlug={course.slug} cohort={course.cohort} parts={parts} weeks={weekList} currentId="" content={null}
+        videoEmbed={null} tab="lecture" imwebHref={SITE_LINKS.imweb} resumeAt={null}
+        upcoming={next ? { week: weekLabel(next), title: next.title, date: next.date } : null} />
     );
   }
+
   if (!openLessons.length) {
     return (
       <div className={styles.dash}>
@@ -72,11 +76,7 @@ export default async function ClassroomPage({ params }: Props) {
       courseSlug={course.slug}
       cohort={course.cohort}
       parts={parts}
-      weeks={weeks.map((week) => ({
-        id: `w${week.n}`, name: `${weekLabel(week)} ${week.title}`, partIds: week.partIds,
-        // A week of 교재 only (3주차) points to 강의 자료 when one of its parts is open.
-        libraryHref: statuses.some(({ part, open }) => open && week.partIds.includes(part.id)) ? weekPath(week) : undefined,
-      }))}
+      weeks={weekList}
       currentId={current.id}
       content={getLessonContent(course.courseId, current.id)}
       book={book}

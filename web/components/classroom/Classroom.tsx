@@ -31,6 +31,8 @@ type Props = {
   imwebHref: string;
   /** 이어서 보기: seconds to start from, or null to start at the beginning. */
   resumeAt: number | null;
+  /** No lesson open yet (before 12.18, 사용자 지시 2026-12-15): the next week in the video spot, the list as usual. */
+  upcoming?: { week: string; title: string; date: string } | null;
 };
 
 const short = (title: string) => lessonName({ title } as Lesson);
@@ -42,12 +44,12 @@ const num = (lesson: Lesson, position: number) => {
 };
 
 /** 2안 classroom: lesson card, video with this lesson's materials beside it, prev/next across open parts, lesson list by part. */
-export function Classroom({ cohort, parts, weeks, currentId, videoEmbed, imwebHref, resumeAt }: Props) {
+export function Classroom({ cohort, parts, weeks, currentId, videoEmbed, imwebHref, resumeAt, upcoming }: Props) {
   const href = (id: string) => classPath(id);
   const sequence = parts.filter((part) => part.open).flatMap((part) => part.lessons.map((lesson, position) => ({ part, lesson, position })));
   const at = sequence.findIndex((entry) => entry.lesson.id === currentId);
-  const { part, lesson, position } = sequence[at];
-  const weekWord = weeks.find((week) => week.partIds.includes(part.id))?.name.split(' ')[0];
+  const current = at >= 0 ? sequence[at] : null;
+  const weekWord = current ? weeks.find((week) => week.partIds.includes(current.part.id))?.name.split(' ')[0] : undefined;
   const prev = sequence[at - 1];
   const next = sequence[at + 1];
 
@@ -65,18 +67,19 @@ export function Classroom({ cohort, parts, weeks, currentId, videoEmbed, imwebHr
   return (
     <div className={`${styles.root} ${listOpen ? styles.listOpen : ''}`}>
       <section className={styles.center}>
+        {current ? (
         <div className={styles.stage}>
           <div className={styles.watch}>
             {videoEmbed && resumeAt && <p className={styles.resume}>지난 시청 : {clock(resumeAt)}</p>}
             <section className={styles.player} aria-label="강의 영상">
               {videoEmbed ? (
-                <VimeoPlayer src={videoEmbed} title={lesson.title} lessonId={lesson.id} resumeAt={resumeAt} />
+                <VimeoPlayer src={videoEmbed} title={current.lesson.title} lessonId={current.lesson.id} resumeAt={resumeAt} />
               ) : (
                 <>
                   <ScenePlaceholder className={styles.scene} />
                   <div className={styles.sceneLabel}>
-                    <span>{num(lesson, position)} · {cohort}</span>
-                    <strong>{short(lesson.title)}</strong>
+                    <span>{num(current.lesson, current.position)} · {cohort}</span>
+                    <strong>{short(current.lesson.title)}</strong>
                   </div>
                   <span className={styles.sampleLabel}>영상 준비 중</span>
                 </>
@@ -86,10 +89,27 @@ export function Classroom({ cohort, parts, weeks, currentId, videoEmbed, imwebHr
 
           {/* Title only under the video; the 교안 link box was dropped (사용자 지시 2026-12-15 "아래 교안을 빼고"). */}
           <header className={styles.lessonHead}>
-            <span className={styles.eyebrow}>{weekWord && `${weekWord} · `}{part.name} · {label(lesson)}</span>
-            <h1>{short(lesson.title)}</h1>
+            <span className={styles.eyebrow}>{weekWord && `${weekWord} · `}{current.part.name} · {label(current.lesson)}</span>
+            <h1>{short(current.lesson.title)}</h1>
           </header>
         </div>
+
+        ) : upcoming ? (
+          <div className={styles.stage}>
+            <section className={styles.player} aria-label="공개 예정">
+              <ScenePlaceholder className={styles.scene} />
+              <div className={styles.sceneLabel}>
+                <span>{upcoming.week} · {cohort}</span>
+                <strong>{upcoming.title}</strong>
+              </div>
+              <span className={styles.sampleLabel}>공개 예정 · {upcoming.date}</span>
+            </section>
+            <header className={styles.lessonHead}>
+              <span className={styles.eyebrow}>{upcoming.week} · 공개 : {upcoming.date}</span>
+              <h1>{upcoming.title}</h1>
+            </header>
+          </div>
+        ) : null}
 
         <nav className={styles.navRow} aria-label="강의 이동">
           {step(prev, 'prev')}
