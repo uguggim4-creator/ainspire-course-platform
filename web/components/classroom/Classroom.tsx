@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { classPath, lessonLabel, lessonName, materialPath, type Lesson } from '@/lib/catalog';
+import { classPath, lessonLabel, lessonName, type Lesson } from '@/lib/catalog';
 import type { LessonContent } from '@/lib/lesson-content';
 import { clock } from '@/lib/video';
 import { ScenePlaceholder } from './ScenePlaceholder';
@@ -42,7 +42,7 @@ const num = (lesson: Lesson, position: number) => {
 };
 
 /** 2안 classroom: lesson card, video with this lesson's materials beside it, prev/next across open parts, lesson list by part. */
-export function Classroom({ courseSlug, cohort, parts, weeks, currentId, content, book, videoEmbed, imwebHref, resumeAt }: Props) {
+export function Classroom({ cohort, parts, weeks, currentId, videoEmbed, imwebHref, resumeAt }: Props) {
   const href = (id: string) => classPath(id);
   const sequence = parts.filter((part) => part.open).flatMap((part) => part.lessons.map((lesson, position) => ({ part, lesson, position })));
   const at = sequence.findIndex((entry) => entry.lesson.id === currentId);
@@ -58,8 +58,6 @@ export function Classroom({ courseSlug, cohort, parts, weeks, currentId, content
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const materials = content?.materials ?? [];
-  const guide = content?.guide;
   const step = (entry: typeof prev, word: 'prev' | 'next') => entry
     ? <Link className={styles.pill} href={href(entry.lesson.id)}><span>{word === 'prev' && '← '}{entry.part.name} {label(entry.lesson)} · {short(entry.lesson.title)}{word === 'next' && ' →'}</span></Link>
     : <span />;
@@ -86,33 +84,11 @@ export function Classroom({ courseSlug, cohort, parts, weeks, currentId, content
             </section>
           </div>
 
-          {/* 영상 보면서: each material as three summary lines; 크게 보기 opens the reading page. */}
-          <aside id="materials" className={styles.mats} aria-label="이 강의 자료">
-            {/* The lesson's name sits here, small, instead of a title card above the video (user 2026-11-03). */}
-            <header className={styles.matsHead}>
-              <span className={styles.eyebrow}>{weekWord && `${weekWord} · `}{part.name} · {label(lesson)}</span>
-              <h1>{short(lesson.title)}</h1>
-            </header>
-            {/* Title and links only: no question line or summary lines under the video (user 2026-12-07). */}
-            {guide && (
-              <div className={styles.mat}>
-                <span className={styles.tag}>교안</span>
-                <Link className={styles.more} href={materialPath(lesson.id)}>교안 페이지에서 읽기 →</Link>
-              </div>
-            )}
-            {book && (
-              <div className={styles.mat}>
-                <span className={styles.tag}>교재</span>
-                <Link className={styles.more} href={book.href}>교재에서 읽기 →</Link>
-              </div>
-            )}
-            {guide || book ? null : materials.length ? materials.map((material) => (
-              <div key={material.id} className={styles.mat}>
-                <span className={styles.tag}>{material.kind} · {material.title}</span>
-                <Link className={styles.more} href={materialPath(lesson.id, material.id)}>자료 페이지에서 읽기 →</Link>
-              </div>
-            )) : <p className={styles.empty}>이 강의 자료는 아직 없어요.</p>}
-          </aside>
+          {/* Title only under the video; the 교안 link box was dropped (사용자 지시 2026-12-15 "아래 교안을 빼고"). */}
+          <header className={styles.lessonHead}>
+            <span className={styles.eyebrow}>{weekWord && `${weekWord} · `}{part.name} · {label(lesson)}</span>
+            <h1>{short(lesson.title)}</h1>
+          </header>
         </div>
 
         <nav className={styles.navRow} aria-label="강의 이동">

@@ -105,4 +105,20 @@
   .sceneLabel strong { font-size: 20px; }
 }
 
-:global(:root[data-theme='light']) .card, :global(:root[data-theme='light']) .part { border-color: transparent; box-shadow: 0 1px 2px #1018280a, 0 1px 3px #1018280f; }
+:global(:root[data-theme='light']) .card { border-color: transparent; box-shadow: 0 1px 2px #1018280a, 0 1px 3px #1018280f; }
+
+/* 강의실 정리 (사용자 지시 2026-12-15 "강의 목록 글씨 작게, 위계도"): 영상 아래는 제목만, 목록은 카드 없이
+   주차(굵게) > 편(작은 회색) > 강의(작게) 세 단계. 열리지 않은 주차는 한 줄로 흐리게. */
+.lessonHead { padding: 2px 4px; }
+.lessonHead h1 { margin: 4px 0 0; font-size: 20px; font-weight: 700; line-height: 1.35; letter-spacing: -.01em; }
+.t { font-size: 11px; letter-spacing: .04em; margin-bottom: 8px; }
+.part { margin: 0; padding: 10px 2px; border: 0; border-radius: 0; background: none; border-bottom: 1px solid var(--line); }
+.part:last-child { border-bottom: 0; }
+.part h3 { font-size: 13px; font-weight: 700; margin: 0 0 4px; padding: 2px 4px; }
+.part[open] > summary h3 { margin-bottom: 4px; }
+.locked h3 { font-size: 12.5px; font-weight: 400; }
+.sub { margin: 8px 6px 2px; font-size: 11px; font-weight: 500; }
+.badge { font-size: 11px; }
+.part li > a, .part li > span { gap: 8px; padding: 6px 8px; font-size: 13px; line-height: 1.4; border-radius: 8px; }
+.part li > a[aria-current='true'] { font-weight: 600; }
+.num { min-width: 18px; font-size: 11px; }
