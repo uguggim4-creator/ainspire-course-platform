@@ -27,7 +27,7 @@ export async function POST(request: Request) {
   if (!ref || !turns.length || turns[turns.length - 1].role !== 'user') return NextResponse.json({ error: 'bad_request' }, { status: 400 });
 
   // 'home' = 대시보드: 이 회원에게 열린 강의 자료만 묶는다. 그 밖에는 자료 하나(그 자료의 강의가 열려 있어야 함).
-  const openParts = (await partStatuses(session.userId)).filter((status) => status.open).map((status) => status.part.id);
+  const openParts = (await partStatuses(session.userId)).filter((status) => status.read).map((status) => status.part.id);
   const material = ref === 'home' ? await loadHomeMaterial(openParts) : await loadChatMaterial(ref);
   if (!material) return NextResponse.json({ error: 'not_found' }, { status: 404 });
   if (ref === 'home' ? !material.sections.length : !openParts.includes(material.partId)) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
