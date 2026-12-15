@@ -96,7 +96,7 @@ export async function ChapterIndex({ part }: { part: Part }) {
   const session = await getSession();
   if (!session) redirect('/login');
   const status = (await partStatuses(session.userId)).find((item) => item.part.id === part.id);
-  if (!status?.open) redirect(LIBRARY_PATH);
+  if (!status?.read) redirect(LIBRARY_PATH);
 
   const cards = await partCards(part);
   const tone = TONES[part.id] ?? 'violet';
@@ -125,7 +125,7 @@ export async function WeekChapterIndex({ week }: { week: Week }) {
   const session = await getSession();
   if (!session) redirect('/login');
   const statuses = await partStatuses(session.userId);
-  const open = week.partIds.flatMap((id) => statuses.filter((item) => item.part.id === id && item.open).map((item) => item.part));
+  const open = week.partIds.flatMap((id) => statuses.filter((item) => item.part.id === id && item.read).map((item) => item.part));
   if (!open.length) redirect(LIBRARY_PATH);
   const groups = await Promise.all(open.map(async (part) => ({ part, cards: await partCards(part) })));
 

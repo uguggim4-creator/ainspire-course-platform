@@ -27,7 +27,7 @@ export async function serveMemberFile(request: Request, prefix: string, path: st
   if (members) {
     const session = await getSession();
     if (!session) return NextResponse.redirect(new URL('/login', request.url));
-    const open = (await partStatuses(session.userId)).some((status) => status.open && (partId === 'any' || status.part.id === partId));
+    const open = (await partStatuses(session.userId)).some((status) => status.read && (partId === 'any' || status.part.id === partId));
     if (!open) return new NextResponse('수강생만 볼 수 있습니다.', { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
 

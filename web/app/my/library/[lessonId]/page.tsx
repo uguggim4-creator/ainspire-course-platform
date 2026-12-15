@@ -46,7 +46,7 @@ export default async function MaterialPage({ params }: Props) {
 
   const statuses = await partStatuses(session.userId);
   const part = statuses.find((status) => status.part.lessonIds.includes(lessonId));
-  if (!part?.open) redirect('/my/library');
+  if (!part?.read) redirect('/my/library');
 
   // Prev/next within the same part so navigation stays coherent.
   const siblings = part.part.lessonIds

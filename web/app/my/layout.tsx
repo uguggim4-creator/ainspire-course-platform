@@ -15,7 +15,7 @@ export default async function MyLayout({ children }: { children: React.ReactNode
   const statuses = await partStatuses(session.userId);
 
   // 강의 자료 opens into its weeks (사용자 지시 2026-12-07): one link per week with an open part.
-  const openIds = new Set(statuses.filter((status) => status.open).map(({ part }) => part.id));
+  const openIds = new Set(statuses.filter((status) => status.read).map(({ part }) => part.id)); // 자료가 먼저 열린 주차 포함
   const librarySub = weeks.filter((week) => week.partIds.some((id) => openIds.has(id)))
     .map((week) => ({ id: `w${week.n}`, label: `${weekLabel(week)} ${week.title}`, href: weekPath(week), pages: parts.flatMap((part) => (part.slug && week.partIds.includes(part.id) ? [libraryPartPath(part.slug)] : [])) }));
 

@@ -28,8 +28,11 @@ export async function hasAccess(userId: string | null, course: Course, now = new
  * paidAt: the Imweb payment time behind an active order grant (none for manual or group-only access).
  * upcoming: the part's week has not opened yet (catalog `opensAt`), so it stays shut even for buyers.
  */
-/** granted: the member has this part (paid or given), whether or not its week has opened. */
-export type PartStatus = { part: Part; open: boolean; granted: boolean; endsAt: string | null; paidAt: string | null; upcoming: boolean };
+/**
+ * granted: the member has this part (paid or given), whether or not its week has opened.
+ * read: its 강의 자료 can be read — open, or granted in a week marked materialsEarly.
+ */
+export type PartStatus = { part: Part; open: boolean; read: boolean; granted: boolean; endsAt: string | null; paidAt: string | null; upcoming: boolean };
 
 /**
  * Every part with whether it is open now and, if so, until when (latest active
@@ -44,12 +47,13 @@ export const partStatuses = cache(async (userId: string): Promise<PartStatus[]> 
     const upcoming = !operator && weekUpcoming(weekOfPart(part.id), now);
     const granted = allowed(userId, part.id, grants, now);
     const open = !upcoming && granted;
+    const read = open || (granted && Boolean(weekOfPart(part.id)?.materialsEarly));
     const active = grants.filter((grant) => open && grant.courseId === part.id && grant.status === 'active' && Date.parse(grant.startsAt) <= now.getTime()
       && (grant.endsAt === null || now.getTime() < Date.parse(grant.endsAt)));
     const ends = active.map((grant) => grant.endsAt);
     const endsAt = ends.includes(null) ? null : ends.reduce<string | null>((latest, end) => (!latest || (end && end > latest) ? end : latest), null);
     // Order grants start at the Imweb paymentCompleteTime (members.ts, gen5_access_starts).
     const paid = active.filter((grant) => grant.source === 'imweb').map((grant) => grant.startsAt).sort();
-    return { part, open, granted, endsAt, paidAt: paid[0] ?? null, upcoming };
+    return { part, open, read, granted, endsAt, paidAt: paid[0] ?? null, upcoming };
   });
 });

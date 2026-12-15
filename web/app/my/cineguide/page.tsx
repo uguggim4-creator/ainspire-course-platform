@@ -11,6 +11,6 @@ export const metadata: Metadata = { title: 'CineGuide' };
 export default async function CineGuidePage() {
   const session = await getSession();
   if (!session) redirect('/login');
-  if (!(await partStatuses(session.userId)).some((status) => status.open)) redirect('/my');
+  if (!(await partStatuses(session.userId)).some((status) => status.read)) redirect('/my');
   return <iframe className={styles.frame} src={`${CINEGUIDE_PATH}/files/index.html`} title="CineGuide" allow="clipboard-write; fullscreen" />;
 }

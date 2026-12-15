@@ -39,7 +39,7 @@ export async function renderBookChapter(raw: string, key: BookKey) {
   if (Number.isNaN(number)) notFound();
   const session = await getSession();
   if (!session) redirect('/login');
-  const open = (await partStatuses(session.userId)).some((status) => status.open && status.part.id === BOOK_PART[key].partId);
+  const open = (await partStatuses(session.userId)).some((status) => status.read && status.part.id === BOOK_PART[key].partId);
   if (!open) redirect(LIBRARY_PATH);
 
   const [chapter, book, contents, media, extras, docGroups, figures] = await Promise.all([

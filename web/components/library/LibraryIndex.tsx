@@ -27,8 +27,8 @@ export async function LibraryIndex({ week }: { week?: Week }) {
   if (!session) redirect('/login');
   const [statuses, book, directing] = await Promise.all([partStatuses(session.userId), textbookContents(), textbookContents('direct')]);
 
-  const upcomingIds = new Set(statuses.filter((status) => status.upcoming).map(({ part }) => part.id));
-  const parts: LibraryPart[] = statuses.flatMap(({ part, open }): LibraryPart[] => {
+  const upcomingIds = new Set(statuses.filter((status) => status.upcoming && !status.read).map(({ part }) => part.id));
+  const parts: LibraryPart[] = statuses.flatMap(({ part, read: open }): LibraryPart[] => {
     const lessons = part.lessonIds.map((id) => ({ id, lesson: course.lessons.find((item) => item.id === id), content: getLessonContent(course.courseId, id) }));
     const guides = lessons.filter((item) => item.content?.guide);
     const hasBook = part.id === course.courseId && book;
@@ -81,7 +81,7 @@ export async function LibraryIndex({ week }: { week?: Week }) {
     };
   });
 
-  const anyOpen = statuses.some((status) => status.open || status.granted); // buyers see the 공개 예정 cards before 12.18 too
+  const anyOpen = statuses.some((status) => status.read || status.granted); // buyers see the 공개 예정 cards before 12.18 too
   const shown = week ? week.partIds.flatMap((id) => parts.filter((part) => part.id === id)) : weekCards;
 
   return (
