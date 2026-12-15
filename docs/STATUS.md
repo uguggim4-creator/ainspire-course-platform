@@ -4,7 +4,7 @@
 
 ## 운영 중인 것
 
-- 운영 주소 https://class5.ainspire.co.kr — 마지막 운영 배포 2026-12-15 (Claude, 배포 `ainspire-course-platform-7lw3ffa6d`, 커밋 `aee706b`)
+- 운영 주소 https://class5.ainspire.co.kr — 마지막 운영 배포 2026-12-15 (Claude, 배포 `ainspire-course-platform-7lrndfabs`, 커밋 `3442c94`)
 - 로그인: 아임웹 회원 휴대폰 번호 → SENS 인증번호 → 세션 360일. 수강 권한은 페이지마다 다시 판단
 - 화면: 홈(`/my`), 강의실(`/my/class/...`, Vimeo), 강의 자료(`/my/library`)
   - 1강 기획편: 교재 10장(`/my/library/book/N`), AI 기획(1~4장)·AI 연출(5~10장), 사진·영상·도식 포함
@@ -24,6 +24,8 @@
 - 교재 이미지 생성은 Higgsfield CLI(`seedream_v5_pro`)로 했다. 비용이 드니 사용자 승인 후에만 한다.
 
 ## 최근 작업
+
+- 2026-12-15 Claude: 운영 배포(`7lrndfabs`, 사용자 지시). 주차별 공개일 잠금, 테스트 영상 빼기, 챗봇 5기 과정 안내·운영팀 카톡, 평생 수강 기간, 그 전 4회 교안·챗봇 수정 커밋이 함께 나감. 확인: class5가 새 배포로 연결, `/login`·`/basic` 200, `/edit` 404, `/my`·교재 주소는 로그인으로 이동. 로그인한 운영 화면과 운영 챗봇은 보지 않음. push 안 함.
 
 - 2026-12-15 Claude: 수강 기간을 평생으로(사용자 지시 "우리 사이트에는 평생으로"). `catalog.ts` VIEW_DAYS = null, `members.ts`가 끝나는 날 없이 근거를 만듦. 홈 「수강 기간」은 "평생 수강 가능", FAQ·AGENTS.md 9장 규칙도 고침. 환불·그룹 제외 시 닫히는 규칙은 그대로. 로그인 유지(세션 360일)는 그대로. 확인: typecheck, npm test 29개, 로컬 홈. 배포·push 안 함.
 
