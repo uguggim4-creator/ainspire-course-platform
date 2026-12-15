@@ -1,7 +1,7 @@
 import { sendWelcomeMails } from '@/lib/welcome-mail';
 
 /**
- * 5기 결제자 안내 메일, Vercel 예약 실행(vercel.json schedules "welcome-mail", 10분마다)이 부른다.
+ * 5기 수강생 안내 메일, Vercel 예약 실행(vercel.json schedules "welcome-mail", 10분마다)이 부른다.
  * 공개 주소라서 CRON_SECRET 이 맞을 때만 돈다. 결과는 숫자만 남긴다.
  */
 export const dynamic = 'force-dynamic';

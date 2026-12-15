@@ -124,12 +124,11 @@ $$;
 revoke all on function public.gen5_ai_usage_add(text, date, bigint, bigint, bigint, bigint, numeric) from public, anon, authenticated;
 grant execute on function public.gen5_ai_usage_add(text, date, bigint, bigint, bigint, bigint, numeric) to service_role;
 
--- 5기 결제자 안내 메일 발송 기록(사용자 지시 2026-12-15). 주문 하나에 한 번만 보낸다.
+-- 5기 수강생 안내 메일 발송 기록(사용자 지시 2026-12-15). 회원 한 사람에게 한 번만 보낸다.
 -- 메일 주소·이름은 남기지 않는다. status: sending(보내는 중) / sent(보냄).
 create table if not exists public.gen5_welcome_mails (
-  order_no bigint primary key,
+  member_code text primary key,
   status text not null default 'sending',
-  paid_at timestamptz,
   created_at timestamptz not null default now(),
   sent_at timestamptz
 );

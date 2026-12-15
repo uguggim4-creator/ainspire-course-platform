@@ -1,16 +1,15 @@
 import 'server-only';
 import { parts } from './catalog';
-import { recentOrders, type PaidOrder } from './imweb';
+import { allMembers } from './imweb';
 import { sendMail } from './mail';
 import { rest } from './supabase';
 
 /**
- * 5기 결제자 안내 메일 (사용자 지시 2026-12-15). 10분마다 예약 실행이 부른다(app/api/jobs/welcome-mail).
+ * 5기 수강생 안내 메일 (사용자 지시 2026-12-15). 10분마다 예약 실행이 부른다(app/api/jobs/welcome-mail).
  *
- * - 5기 그룹 이용권 상품이 결제 완료된 주문에 한 번만 보낸다. 기록은 gen5_welcome_mails(주문 번호만).
- * - WELCOME_MAIL_START_AT(ISO 시각)보다 먼저 결제된 주문은 건너뛴다. 비어 있으면 아무것도 보내지 않는다.
+ * - 아임웹 5기 수강생 그룹에 들어 있는 회원에게 한 사람당 한 번 보낸다. 결제하면 이용권이 그룹에 넣어 주고,
+ *   운영자가 손으로 넣은 회원도 같이 받는다. 기록은 gen5_welcome_mails(회원 코드만).
  * - WELCOME_MAIL_DRY_RUN=1 이면 보낼 대상 수만 세고 보내지 않는다.
- * - 입금 대기·결제 취소·환불(진행 중 포함)·메일 주소 없는 주문은 보내지 않는다.
  * - 메일 주소, 이름, 번호는 로그에 남기지 않는다.
  */
 
@@ -46,54 +45,34 @@ export const WELCOME_HTML = `<div style="font-family:sans-serif;color:#1a1530;li
     .split('\n').join('<br>')
   + `</div>`;
 
-/** When this order's 5기 payment completed, or null if it should get no mail. */
-export function paidAt(order: PaidOrder): string | null {
-  const is5 = order.sections?.some((section) => section.sectionItems?.some((item) => GROUPS.has(item.productInfo?.groupPassCode ?? '')));
-  if (!is5) return null;
-  if ((order.totalRefundedPrice ?? 0) > 0 || (order.totalRefundPendingPrice ?? 0) > 0 || order.isCancelReq === 'Y') return null;
-  const done = order.payments?.find((payment) => payment.paymentStatus === 'PAYMENT_COMPLETE' && payment.isCancel !== 'Y' && payment.paymentCompleteTime);
-  return done?.paymentCompleteTime ?? null;
-}
+export type WelcomeRun = { dryRun: boolean; members: number; due: number; sent: number; failed: number };
 
-export type WelcomeRun = { started: boolean; dryRun: boolean; checked: number; due: number; sent: number; failed: number };
-
-export async function sendWelcomeMails(now = new Date()): Promise<WelcomeRun> {
-  const start = process.env.WELCOME_MAIL_START_AT?.trim();
+export async function sendWelcomeMails(): Promise<WelcomeRun> {
   const dryRun = process.env.WELCOME_MAIL_DRY_RUN?.trim() === '1';
-  const run: WelcomeRun = { started: Boolean(start), dryRun, checked: 0, due: 0, sent: 0, failed: 0 };
-  if (!start || Number.isNaN(Date.parse(start))) return { ...run, started: false };
+  const members = (await allMembers()).filter((member) => member.email?.trim() && member.group?.some((code) => GROUPS.has(code)));
+  const run: WelcomeRun = { dryRun, members: members.length, due: 0, sent: 0, failed: 0 };
+  if (!members.length) return run;
 
-  // Look back a day past the start so a late payment on an older order is still found.
-  const since = new Date(Math.max(Date.parse(start), now.getTime() - 14 * 86400_000) - 86400_000).toISOString();
-  const orders = await recentOrders(since);
-  run.checked = orders.length;
+  const done = new Set((await rest<{ member_code: string }[]>('gen5_welcome_mails?select=member_code')).map((row) => row.member_code));
+  for (const member of members) {
+    if (done.has(member.memberCode)) continue;
+    run.due += 1;
+    if (dryRun) continue;
 
-  for (const order of orders) {
-    const paid = paidAt(order);
-    const email = order.ordererEmail?.trim();
-    if (!paid || !email || Date.parse(paid) < Date.parse(start)) continue;
-
-    if (dryRun) {
-      const done = await rest<{ order_no: number }[]>(`gen5_welcome_mails?order_no=eq.${order.orderNo}&select=order_no`);
-      if (!done.length) run.due += 1;
-      continue;
-    }
-
-    // Claim the order first; a second run (or a repeated delivery) gets nothing back and skips it.
-    const claimed = await rest<{ order_no: number }[]>('gen5_welcome_mails?on_conflict=order_no', {
+    // Claim first; a second run that overlaps gets nothing back and skips this member.
+    const claimed = await rest<{ member_code: string }[]>('gen5_welcome_mails?on_conflict=member_code', {
       method: 'POST',
       prefer: 'resolution=ignore-duplicates,return=representation',
-      body: { order_no: order.orderNo, paid_at: paid },
+      body: { member_code: member.memberCode },
     });
     if (!claimed?.length) continue;
-    run.due += 1;
 
-    if (await sendMail(email, WELCOME_SUBJECT, WELCOME_TEXT, WELCOME_HTML)) {
-      await rest(`gen5_welcome_mails?order_no=eq.${order.orderNo}`, { method: 'PATCH', body: { status: 'sent', sent_at: new Date().toISOString() } });
+    if (await sendMail(member.email!.trim(), WELCOME_SUBJECT, WELCOME_TEXT, WELCOME_HTML)) {
+      await rest(`gen5_welcome_mails?member_code=eq.${encodeURIComponent(member.memberCode)}`, { method: 'PATCH', body: { status: 'sent', sent_at: new Date().toISOString() } });
       run.sent += 1;
     } else {
       // Not sent: free the claim so the next run tries again.
-      await rest(`gen5_welcome_mails?order_no=eq.${order.orderNo}&status=eq.sending`, { method: 'DELETE' });
+      await rest(`gen5_welcome_mails?member_code=eq.${encodeURIComponent(member.memberCode)}&status=eq.sending`, { method: 'DELETE' });
       run.failed += 1;
     }
   }
