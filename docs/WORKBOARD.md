@@ -8,6 +8,7 @@
 
 | 에이전트 | 할 일 | 파일·폴더 | 가지 | 시작 |
 | --- | --- | --- | --- | --- |
+| Claude | 5기 결제자 자동 안내 메일(10분마다) | `web/lib/welcome-mail.ts`, `web/lib/mail.ts`, `web/lib/imweb.ts`, `web/app/api/jobs/`, `web/vercel.json`, `supabase/schema.sql` | main | 2026-12-15 |
 
 ## 다음에 할 일 (사용자가 정한 것만)
 
