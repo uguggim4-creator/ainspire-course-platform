@@ -9,7 +9,6 @@
 
 | 에이전트 | 할 일 | 파일·폴더 | 가지 | 시작 |
 | --- | --- | --- | --- | --- |
-| claude | 4회 레퍼런스 표 Shot.cafe→FilmGrab | web/content/guides/gen/4회_플랫폼_사용법.md, web/lib/basic-guides.ts | main | 12-15 |
 
 ## 다음에 할 일 (사용자가 정한 것만)
 
