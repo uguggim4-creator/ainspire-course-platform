@@ -25,6 +25,17 @@ export function ZoomImage({ src, alt }: { src: string; alt: string }) {
     return { x: (x - rect.left - rect.width / 2) / unit, y: (y - rect.top - rect.height / 2) / unit };
   }
 
+  /** The slide (and the page) is zoomed, so 100vw in CSS is smaller than the screen here: size the dialog from what it measures. */
+  function fit() {
+    const box = dialog.current;
+    if (!box) return;
+    box.style.width = '';
+    box.style.height = '';
+    const unit = box.getBoundingClientRect().width / box.offsetWidth || 1;
+    box.style.width = `${window.innerWidth / unit}px`;
+    box.style.height = `${window.innerHeight / unit}px`;
+  }
+
   function draw(scale: number, x: number, y: number) {
     const box = dialog.current;
     const img = image.current;
@@ -53,7 +64,7 @@ export function ZoomImage({ src, alt }: { src: string; alt: string }) {
       const step = event.deltaMode === 1 ? event.deltaY * 33 : event.deltaY;
       zoomAt(fromMiddle(event.clientX, event.clientY), Math.exp(-Math.max(-200, Math.min(200, step)) * (event.ctrlKey ? 0.01 : 0.002)));
     };
-    const onResize = () => { if (box.open) draw(view.current.scale, view.current.x, view.current.y); };
+    const onResize = () => { if (box.open) { fit(); draw(view.current.scale, view.current.x, view.current.y); } };
     box.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('resize', onResize);
     return () => { box.removeEventListener('wheel', onWheel); window.removeEventListener('resize', onResize); };
@@ -65,6 +76,7 @@ export function ZoomImage({ src, alt }: { src: string; alt: string }) {
     if (!box || !img) return;
     fingers.current.clear();
     box.showModal();
+    fit();
     // A wide picture is too small across a phone, so it starts larger, from the middle.
     draw(window.matchMedia('(max-width: 640px)').matches && img.naturalWidth > img.naturalHeight ? 2.3 : 1, 0, 0);
   }
