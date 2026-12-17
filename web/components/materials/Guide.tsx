@@ -227,6 +227,7 @@ export function GuideView({ guide, where, lessonId, files = BOOK_IMAGES_PATH }: 
     <Deck>
       <Slide
         center
+        look={visual && 'gen'}
         layout={visual ? 'full' : undefined}
         photos={visual && <SlidePhoto src={`${files}/${visual.cover}`} alt="" zoom={false} />}
         label={where}
@@ -241,6 +242,7 @@ export function GuideView({ guide, where, lessonId, files = BOOK_IMAGES_PATH }: 
         ...(run.opening ? [
           <Slide
             key={`${run.opening.head.id}-open`}
+            look="gen"
             layout="cover"
             label={run.opening.no}
             title={<Styled text={run.opening.head.text} />}
@@ -257,6 +259,7 @@ export function GuideView({ guide, where, lessonId, files = BOOK_IMAGES_PATH }: 
           return (
             <Slide
               key={`${run.head.id}-${p}`}
+              look={visual && 'gen'}
               layout={visual ? (side ? 'side' : 'plain') : undefined}
               label={`${run.label}${p || (run.opening && run.head.id === run.opening.head.id) ? ' · 이어서' : ''}`}
               title={<Styled text={run.head.text} />}

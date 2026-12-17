@@ -1134,3 +1134,40 @@
 }
 /* 휴대폰: 여는 장의 그림은 다음 장에 다시 나오므로 숨긴다. */
 @media (max-width: 899px) { .slide[data-layout='cover']:has(.coverNo) .photoCol { display: none; } }
+
+/* ── 1주차 교안 속 내용 (사용자 지시 2026-12-17 "속 내용도 다듬기") ── */
+/* 표: 둥근 틀, 보라 머리줄, 첫 칸 굵게, 줄무늬 */
+.slide[data-look='gen'] .tableWrap { border: 1px solid var(--line); border-radius: 14px; overflow-x: auto; box-shadow: 0 10px 28px -20px rgba(26, 21, 48, .35); }
+.slide[data-look='gen'] .table th { background: #f3effe; color: #4a1fc7; font-weight: 800; border-bottom: 0; padding: 12px 16px; }
+.slide[data-look='gen'] .table td { padding: 11px 16px; border-bottom: 1px solid #efeaf7; }
+.slide[data-look='gen'] .table tbody tr:nth-child(even) td { background: #faf8fe; }
+.slide[data-look='gen'] .table tbody tr:last-child td { border-bottom: 0; }
+.slide[data-look='gen'] .table td:first-child { font-weight: 800; color: var(--ink); white-space: nowrap; }
+/* 표 아래 ※ 줄 */
+.slide[data-look='gen'] .tableNote { margin-top: 10px; padding-left: 12px; border-left: 3px solid #d9cdfb; font-size: .82em; color: var(--muted); }
+/* Prompt: 어두운 카드와 이름표, 한글 번역은 밝은 카드 */
+.slide[data-look='gen'] .code { border: 0; border-radius: 14px; background: #1a1530; box-shadow: 0 14px 30px -18px rgba(26, 21, 48, .6); }
+.slide[data-look='gen'] .code figcaption { display: inline-block; margin: 12px 0 0 16px; padding: 3px 10px; border: 0; border-radius: 999px; background: #6020ff; color: #fff; font-size: .72em; letter-spacing: .02em; }
+.slide[data-look='gen'][data-layout] .code pre { background: transparent; color: #f1ecff; }
+.slide[data-look='gen'] .code[data-label='한글 번역'] { background: #f5f1ff; box-shadow: none; }
+.slide[data-look='gen'] .code[data-label='한글 번역'] figcaption { background: #e6dcff; color: #4a1fc7; }
+.slide[data-look='gen'][data-layout] .code[data-label='한글 번역'] pre { color: var(--ink); }
+/* ### 단계 제목: 앞에 보라 막대 */
+.slide[data-look='gen'] .stepHead { display: flex; align-items: center; gap: 10px; font-size: 1.14em; font-weight: 800; }
+.slide[data-look='gen'] .stepHead::before { content: ''; flex: none; width: 5px; height: 1.1em; border-radius: 3px; background: #6020ff; }
+/* 번호 단계: 진한 보라 원 */
+.slide[data-look='gen'] .steps li::before { background: #6020ff; color: #fff; box-shadow: 0 4px 10px -4px rgba(96, 32, 255, .6); }
+/* 그림 줄: 둥근 모서리, 그림자, 이름표 */
+.slide[data-look='gen'] .slides img, .slide[data-look='gen'] .slides video { border-radius: 12px; box-shadow: 0 12px 26px -16px rgba(26, 21, 48, .55); }
+.slide[data-look='gen'] .slides small { display: table; margin: 8px auto 0; padding: 3px 12px; border-radius: 999px; background: #f3effe; color: #4a1fc7; font-weight: 700; font-size: .78em; }
+.slide[data-look='gen'] .figure > img, .slide[data-look='gen'] .figure .zoom img { border-radius: 12px; box-shadow: 0 14px 30px -18px rgba(26, 21, 48, .55); }
+/* 도움말·주의 상자 */
+.slide[data-look='gen'] .call { border-radius: 12px; }
+.slide[data-look='gen'] .code figcaption { align-self: flex-start; }
+/* 여는 장 그림: 흰 그라데이션 대신 그림 자체를 왼쪽으로 부드럽게 지운다 */
+@media (min-width: 900px) {
+  .slide[data-look='gen'][data-layout='cover'] .photoFrame { background: transparent; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 38%); mask-image: linear-gradient(90deg, transparent 0%, #000 38%); }
+  .slide[data-look='gen'][data-layout='cover'] .photoFrame::after { background: none; }
+  .slide[data-look='gen'][data-layout='cover'] .photoCol { width: 56cqw; }
+  .slide[data-look='gen'][data-photo][data-layout='cover'] .slideInner { padding-right: calc(50cqw + 24px); }
+}
