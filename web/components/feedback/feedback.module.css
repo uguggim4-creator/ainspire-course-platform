@@ -61,40 +61,41 @@
 .postLinks a { color: var(--muted); font-size: 13.5px; }
 .section { display: grid; gap: 12px; padding-top: 26px; }
 .section h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 18px; font-weight: 800; }
-.count { padding: 0 7px; border-radius: 5px; background: var(--raise-2); color: var(--muted); font-size: 13px; font-weight: 700; line-height: 1.7; }
+.count { padding: 0 7px; border-radius: 5px; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--soft-ink); font-size: 13px; font-weight: 700; line-height: 1.7; }
 
 /* 요청 하나 = 카드 하나. 위는 질문, 아래는 달린 피드백, 맨 아래 "피드백 달기". */
 .askList { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.ask { display: grid; gap: 0; padding: 16px 18px; border-radius: 12px; background: var(--raise-2); }
+/* 보라 기운 없는 옅은 회색 판(사용자 지시 2026-12-17 색이 눈 아프고 글이 안 읽힌다). */
+.ask { display: grid; gap: 0; padding: 18px 20px; border-radius: 12px; border: 1px solid var(--line); background: color-mix(in srgb, var(--ink) 3.5%, transparent); }
 .askHead { display: flex; gap: 10px; align-items: baseline; }
-.askHead p { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.55; white-space: pre-wrap; }
-.chip { flex: none; padding: 1px 7px; border: 0; border-radius: 5px; background: var(--accent-bg); color: var(--accent-ink); font: inherit; font-size: 13px; font-weight: 700; line-height: 1.6; font-variant-numeric: tabular-nums; cursor: pointer; }
-.chip:hover { background: var(--accent); color: #fff; }
+.askHead p { margin: 0; color: var(--ink); font-size: 16.5px; font-weight: 700; line-height: 1.55; white-space: pre-wrap; }
+.chip { flex: none; padding: 2px 8px; border: 0; border-radius: 5px; background: var(--accent); color: var(--on-accent); font: inherit; font-size: 13.5px; font-weight: 800; line-height: 1.6; font-variant-numeric: tabular-nums; cursor: pointer; }
+.chip:hover { filter: brightness(1.1); }
 .askHead + *, .comments + * { margin-top: 14px; }
 .comments { list-style: none; margin: 0; padding: 14px 0 0; display: grid; gap: 14px; border-top: 1px solid var(--line); }
 .askHead + .comments { margin-top: 14px; }
 .ask > .comments:first-child { border-top: 0; padding-top: 0; }
 .comment { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; }
-.avatar { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); color: var(--soft-ink); font-size: 13px; font-weight: 700; flex: none; }
+.avatar { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 10%, transparent); border: 0; color: var(--ink); font-size: 13px; font-weight: 700; flex: none; }
 .postMeta .avatar { width: 26px; height: 26px; font-size: 12px; }
-.comment[data-staff] .avatar { background: var(--accent); border-color: var(--accent); color: #fff; }
+.comment[data-staff] .avatar { background: var(--accent); color: var(--on-accent); }
 .commentBody { display: grid; gap: 3px; min-width: 0; }
-.commentBody p { margin: 0; font-size: 15px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+.commentBody p { margin: 0; color: var(--ink); font-size: 15.5px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
 .commentHead { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .commentHead strong { font-size: 14px; }
-.commentHead .meta { font-size: 12.5px; }
+.commentHead .meta { color: var(--muted); font-size: 13px; }
 .commentHead .link { font-size: 12.5px; }
 .staff { padding: 0 6px; border-radius: 4px; background: var(--accent); color: #fff; font-size: 11.5px; font-weight: 700; line-height: 1.6; }
-.reply { justify-self: start; padding: 0; border: 0; background: none; color: var(--accent-ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.reply { justify-self: start; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .reply:hover { text-decoration: underline; }
 
 /* 댓글 쓰기: 한 줄짜리 입력 막대. 시점·글·달기 버튼이 한 테두리 안에 있다. */
-.commentForm { display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); flex-wrap: wrap; }
+.commentForm { display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); flex-wrap: wrap; }
 .commentForm:focus-within { border-color: var(--accent); }
 .commentForm textarea { flex: 1 1 200px; min-width: 0; padding: 7px 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 14.5px; line-height: 1.5; resize: none; field-sizing: content; max-height: 160px; outline: none; }
 .commentForm > .error { flex-basis: 100%; padding: 0 0 6px; }
 .timePick { display: flex; align-items: center; gap: 2px; padding-right: 8px; border-right: 1px solid var(--line); }
-.timePick .time { width: 62px; padding: 4px 6px; border: 0; border-radius: 5px; background: var(--accent-bg); color: var(--accent-ink); font: inherit; font-size: 12.5px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; outline: none; }
+.timePick .time { width: 62px; padding: 4px 6px; border: 0; border-radius: 5px; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; outline: none; }
 .timePick .time::placeholder { color: var(--muted); font-weight: 500; }
 .textBtn { padding: 4px 6px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
 .textBtn:hover { color: var(--ink); }
