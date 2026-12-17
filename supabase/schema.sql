@@ -136,3 +136,42 @@ create table if not exists public.gen5_welcome_mails (
 alter table public.gen5_welcome_mails enable row level security;
 revoke all on public.gen5_welcome_mails from anon, authenticated;
 grant select, insert, update, delete on public.gen5_welcome_mails to service_role;
+
+-- 피드백 탭(사용자 지시 2026-12-17). 수강생이 유튜브·Vimeo 링크와 봐 줬으면 하는 시점(asks)을 올리고,
+-- 수강생·강사가 시점별로 댓글을 단다. 영상 파일은 두지 않는다. 지우기는 hidden=true로 숨긴다.
+-- author_name은 아임웹 회원 이름 그대로(사용자 지시 2026-12-17 "실명 굳이 가리지 말자").
+create table if not exists public.gen5_feedback_posts (
+  id bigint generated always as identity primary key,
+  user_id text not null,
+  author_name text not null,
+  provider text not null check (provider in ('youtube', 'vimeo')),
+  video_id text not null,
+  video_hash text,
+  thumb text,
+  title text not null,
+  note text,
+  asks jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now(),
+  hidden boolean not null default false
+);
+create index if not exists gen5_feedback_posts_user on public.gen5_feedback_posts (user_id, created_at);
+
+create table if not exists public.gen5_feedback_comments (
+  id bigint generated always as identity primary key,
+  post_id bigint not null references public.gen5_feedback_posts (id),
+  user_id text not null,
+  author_name text not null,
+  is_staff boolean not null default false,
+  seconds integer,
+  body text not null,
+  created_at timestamptz not null default now(),
+  hidden boolean not null default false
+);
+create index if not exists gen5_feedback_comments_post on public.gen5_feedback_comments (post_id);
+create index if not exists gen5_feedback_comments_user on public.gen5_feedback_comments (user_id, created_at);
+
+alter table public.gen5_feedback_posts enable row level security;
+alter table public.gen5_feedback_comments enable row level security;
+revoke all on public.gen5_feedback_posts, public.gen5_feedback_comments from anon, authenticated;
+grant select, insert, update on public.gen5_feedback_posts, public.gen5_feedback_comments to service_role;
+grant usage, select on sequence public.gen5_feedback_posts_id_seq, public.gen5_feedback_comments_id_seq to service_role;

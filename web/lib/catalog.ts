@@ -158,6 +158,8 @@ export const classPath = (lessonId: string) => `${CLASSROOM_PATH}/${lessonId}`;
 export const LIBRARY_PATH = '/my/library';
 /** 4기 CineGuide v2를 그대로 옮긴 화면, 강의 자료 아래 별도 메뉴 (사용자 지시 2026-12-11). */
 export const CINEGUIDE_PATH = '/my/cineguide';
+/** 피드백 탭: 수강생이 영상 링크를 올리고 시점별 피드백을 받는 곳, CineGuide 아래 메뉴(사용자 지시 2026-12-17). */
+export const FEEDBACK_PATH = '/my/feedback';
 export const libraryPartPath = (slug: string) => `${LIBRARY_PATH}/${slug}`;
 /** "←" on a chapter page: one step back, to that part's chapter cards (사용자 지시 2026-12-11). */
 export const partBack = (partId: string) => {
