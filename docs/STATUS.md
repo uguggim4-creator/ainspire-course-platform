@@ -24,6 +24,8 @@
 - 교재 이미지 생성은 Higgsfield CLI(`seedream_v5_pro`)로 했다. 비용이 드니 사용자 승인 후에만 한다.
 
 ## 최근 작업
+
+- 2026-12-17 Claude: 1주차 교안(gen 2~4회) 양식 통일. Reference 용어, MCP 사진 이름(Claude 탭·Claude Code 탭), Magnific·빠나나 이미지 만들기를 Higgsfield처럼 번호 단계로. build-basic-guides 확인, 화면 확인은 안 함.
 - 12-15 claude: 4회 레퍼런스 표 Shot.cafe → FilmGrab(film-grab.com) 교체. 배포 안 함.
 
 - 2026-12-15 Claude: 데스크톱 기본 배율을 브라우저 75% 모양으로(사용자 지시). `globals.css` --z = 0.75 × 예전 값, 경계 × 0.75(1024px 이상만, 휴대폰·태블릿은 그대로). 홈·강의 자료 카드 줄이 패널 오른쪽 끝까지 차도록 `.dash` max-width 1120px 뺌. 확인: 로컬 1920·1280 홈, 1920 강의 자료·교안 슬라이드·CineGuide. 강의실 화면과 휴대폰은 따로 보지 않음. 운영 배포함(`hc2x3x5zk`).
