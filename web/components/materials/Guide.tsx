@@ -152,7 +152,7 @@ function pieces(blocks: Block[], render: (block: Block, at: number) => ReactNode
       return;
     }
     const w = visual && block.t === 'slides' ? 7 : weight(block); // 1주차: 첨부 그림은 2×2로 크게 놓는다
-    out.push({ weight: w, alone: block.t === 'code' && w > 30, node: { el: render(block, at), shot: block.t === 'shot' ? block : undefined, kind: block.t }, fresh: ['h3', 'shot', 'video', 'code'].includes(block.t) });
+    out.push({ weight: w, alone: block.t === 'code' && w > 30, node: { el: render(block, at), shot: block.t === 'shot' ? block : undefined, kind: block.t }, fresh: ['h3', 'shot', 'video'].includes(block.t) || (block.t === 'code' && !(visual && w <= 5)) }); // 1주차: 짧은 지시 카드는 앞 글과 같은 장에
   });
   return out;
 }
