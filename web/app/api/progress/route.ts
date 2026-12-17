@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { partStatuses } from '@/lib/access';
+import { videoLessonIds } from '@/lib/catalog';
 import { saveProgress } from '@/lib/progress';
 import { getSession } from '@/lib/session';
 
@@ -20,7 +21,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'bad_request' }, { status: 400 });
   }
 
-  const open = (await partStatuses(session.userId)).some((status) => status.open && status.part.lessonIds.includes(lessonId));
+  const open = (await partStatuses(session.userId)).some((status) => status.open && videoLessonIds(status.part).includes(lessonId));
   if (!open) return NextResponse.json({ error: 'forbidden' }, { status: 403 });
 
   try {

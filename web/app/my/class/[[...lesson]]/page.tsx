@@ -3,7 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { Classroom } from '@/components/classroom/Classroom';
 import { partStatuses } from '@/lib/access';
 import { bookChapterPath, loadChapter } from '@/lib/book';
-import { course, SITE_LINKS, weekLabel, weekPath, weeks } from '@/lib/catalog';
+import { course, SITE_LINKS, videoLessonIds, weekLabel, weekPath, weeks } from '@/lib/catalog';
 import { getLessonContent } from '@/lib/lesson-content';
 import { lessonProgress, resumeAt } from '@/lib/progress';
 import { getSession } from '@/lib/session';
@@ -26,7 +26,7 @@ export default async function ClassroomPage({ params }: Props) {
     id: part.id, name: part.name, open,
     // The list goes to the browser: titles only. A video link leaves the server only as this lesson's embed below.
     // A week before its opening day lists no lessons, so the list shows it as 공개 예정.
-    lessons: (upcoming ? [] : part.lessonIds).map((id) => course.lessons.find((lesson) => lesson.id === id)!).filter(Boolean)
+    lessons: (upcoming ? [] : videoLessonIds(part)).map((id) => course.lessons.find((lesson) => lesson.id === id)!).filter(Boolean)
       .map(({ id, title, question }) => ({ id, title, question })),
   }));
   const videoOf = (id: string) => course.lessons.find((lesson) => lesson.id === id)?.video;

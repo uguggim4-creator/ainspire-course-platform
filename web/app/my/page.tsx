@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { partStatuses } from '@/lib/access';import { classPath, course, isPreparing, SITE_LINKS, weekLabel, weekPath, weeks } from '@/lib/catalog';
+import { partStatuses } from '@/lib/access';import { classPath, course, isPreparing, SITE_LINKS, videoLessonIds, weekLabel, weekPath, weeks } from '@/lib/catalog';
 import { latestNotices } from '@/lib/notices';
 import { allProgress, latestResumable, partWatched } from '@/lib/progress';
 import { clock } from '@/lib/video';
@@ -21,13 +21,13 @@ export default async function DashboardPage() {
   const open = statuses.filter((status) => status.open && !isPreparing(status.part));
   // Paid but no week open yet (before 12.18): not a buyer prompt (사용자 지시 2026-12-15).
   const enrolled = statuses.some((status) => status.granted);
-  const [recent, watched] = await Promise.all([latestResumable(session.userId, open.flatMap((status) => status.part.lessonIds)), allProgress(session.userId)]);
-  const percentOf = (part: (typeof statuses)[number]['part']) => partWatched(part.lessonIds.map((id) => course.lessons.find((lesson) => lesson.id === id)).filter((lesson): lesson is NonNullable<typeof lesson> => Boolean(lesson)), watched);
+  const [recent, watched] = await Promise.all([latestResumable(session.userId, open.flatMap((status) => videoLessonIds(status.part))), allProgress(session.userId)]);
+  const percentOf = (part: (typeof statuses)[number]['part']) => partWatched(videoLessonIds(part).map((id) => course.lessons.find((lesson) => lesson.id === id)).filter((lesson): lesson is NonNullable<typeof lesson> => Boolean(lesson)), watched);
   // Latest end over the open parts; one part without an end means no limit.
   const ends = open.map((status) => status.endsAt);
   const lastEnd = ends.includes(null) ? null : ends.reduce<string | null>((latest, end) => (!latest || (end && end > latest) ? end : latest), null);
   const recentLesson = recent && course.lessons.find((lesson) => lesson.id === recent.lesson_id);
-  const recentPart = recent && open.find((status) => status.part.lessonIds.includes(recent.lesson_id))?.part;
+  const recentPart = recent && open.find((status) => videoLessonIds(status.part).includes(recent.lesson_id))?.part;
 
   return (
     <div className={styles.dash}>
@@ -55,8 +55,8 @@ export default async function DashboardPage() {
             // 1~10주차 (사용자 지시 2026-12-07). 편이 없는 주차는 공개 예정, 영상 없이 교재만 있는 주차는 강의 자료로 들어간다.
             const inside = statuses.filter(({ part }) => week.partIds.includes(part.id));
             const isOpen = inside.some((status) => status.open);
-            const lessonIds = inside.filter((status) => status.open).flatMap(({ part }) => part.lessonIds);
-            const videos = inside.flatMap(({ part }) => part.lessonIds).length;
+            const lessonIds = inside.filter((status) => status.open).flatMap(({ part }) => videoLessonIds(part));
+            const videos = inside.flatMap(({ part }) => videoLessonIds(part)).length;
             const soon = !inside.length || inside.every((status) => status.upcoming); // 공개일 전 (catalog opensAt)
             const shut = soon || !isOpen;
             const watchedParts = inside.filter((status) => status.open && !isPreparing(status.part)).map(({ part }) => percentOf(part)).filter((value): value is number => value !== null);

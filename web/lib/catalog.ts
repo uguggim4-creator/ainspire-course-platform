@@ -67,6 +67,8 @@ export const course: Course = {
     { id: 'g2', title: '2장 이미지 모델 비교', question: '구도 · 캐릭터 시트 · 제품샷 · 2D · 3D 캐릭터' },
     { id: 'g3', title: '3장 영상 모델 비교', question: 'Kling · MAGI-2 · Happy Wan · Seedance · 금액' },
     { id: 'g4', title: '4장 플랫폼 사용법과 레퍼런스', question: 'Higgsfield · Magnific · 빠나나 AI · MCP · CLI' },
+    // 1주차 영상은 한 편(사용자 지시 2026-12-17 "1주차를 한 강으로 합치기"). 강의실에는 이것만, 교안은 g1~g4 그대로.
+    { id: 'gv', title: '1주차 영상', question: '플랫폼별 금액 · 이미지 모델 · 영상 모델 · 플랫폼 사용법', video: 'https://vimeo.com/1256052570' },
   ],
 };
 
@@ -79,12 +81,15 @@ export const course: Course = {
  * Parts are grouped into weeks (`weeks`, user decision 2026-12-07).
  * A part with no lessons yet is shown as 준비 중: name and lock only.
  */
-export type Part = { id: string; name: string; imwebGroups: string[]; lessonIds: string[]; /** Short address word: /my/library/<slug>. */ slug?: string };
+export type Part = { id: string; name: string; imwebGroups: string[]; lessonIds: string[]; /** Short address word: /my/library/<slug>. */ slug?: string;
+  /** Classroom videos when they differ from the 강의 자료 chapters (lessonIds), e.g. one video for a whole week. */ videoIds?: string[] };
+/** The part's lessons as the classroom lists them (videos). 강의 자료 uses lessonIds. */
+export const videoLessonIds = (part: Part) => part.videoIds ?? part.lessonIds;
 
 export const parts: Part[] = [
   // 5기는 주차로 연다(사용자 지시 2026-12-07). 이름에서 "N강"을 빼고 주차(weeks)가 번호를 맡는다. 순서는 주차 순서.
   // 1주차 초보자 가이드. id gen5-part4는 옛 번호 그대로(수강 근거가 id에 매달림).
-  { id: 'gen5-part4', name: 'AI 생성 기본', slug: 'gen', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['g1', 'g2', 'g3', 'g4'] },
+  { id: 'gen5-part4', name: 'AI 생성 기본', slug: 'gen', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['g1', 'g2', 'g3', 'g4'], videoIds: ['gv'] },
   // 2주차 영상제작 기초 이론. 아임웹 그룹 "5기 강의 수강생" (2026-10-29 생성).
   { id: course.courseId, name: '기획편', slug: 'planning', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'] },
   // 2주차의 두 번째 편(사용자 지시 2026-12-11, 전에는 3주차). 옛 1강 7~14장.
