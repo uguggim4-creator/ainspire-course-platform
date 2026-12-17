@@ -24,6 +24,7 @@
 - 교재 이미지 생성은 Higgsfield CLI(`seedream_v5_pro`)로 했다. 비용이 드니 사용자 승인 후에만 한다.
 
 ## 최근 작업
+- 2026-12-17 Claude: 1주차 1회 「이미지 · 영상 생성 금액」 끝에 「한 달 예시」 표 추가(Higgsfield Plus 1,200 Credit 기준, 보충 B 화면과 같은 숫자). 로컬 화면 확인함.
 - 2026-12-17 Claude: 1주차 2~4회 문장 나누기·끝맺음 정리·내용 줄이기(용어는 그대로 둠). 1회에 넣었던 막대 그래프는 사용자 요청으로 다시 뺌.
 
 - 2026-12-17 Claude: 1주차 교안(gen 2~4회) 양식 통일. Reference 용어, MCP 사진 이름(Claude 탭·Claude Code 탭), Magnific·빠나나 이미지 만들기를 Higgsfield처럼 번호 단계로. build-basic-guides 확인, 화면 확인은 안 함.
