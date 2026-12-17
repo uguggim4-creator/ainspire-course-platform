@@ -1209,11 +1209,7 @@
 .deck[data-ready] .stage { animation: deckIn .45s ease both; }
 @keyframes deckIn { from { opacity: 0; } to { opacity: 1; } }
 @media (max-width: 899px) { .deckLoading { aspect-ratio: auto; height: 260px; } }
-/* 장이 바뀔 때 짧게 서서히 */
-@media (min-width: 900px) {
-  .deck[data-ready] .slide[data-active='true'] { animation: slideIn .22s ease both; }
-}
-@keyframes slideIn { from { opacity: 0; } to { opacity: 1; } }
+/* 장이 바뀔 때는 효과 없이 바로 바꾼다(사용자 지시 2026-12-17, 깜빡임이 불편함). */
 /* 그림이 오기 전에는 연한 상자로 자리를 잡아 둔다 */
 .slide img:not([data-loaded]) { background: #f1edf9; }
 .slide .slides img:not([data-loaded]), .slide .attached img:not([data-loaded]) { aspect-ratio: 16 / 9; width: 100%; }
