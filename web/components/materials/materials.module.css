@@ -1182,6 +1182,8 @@
 @media (min-width: 900px) {
   .slide[data-look='gen'][data-layout='plain'] .slideInner { min-height: 100%; display: flex; flex-direction: column; }
   .slide[data-look='gen'][data-layout='plain'] .slideBody { flex: 1; justify-content: center; }
+  /* 글만 있는 장은 제목 바로 아래부터. 가운데에 두면 제목과 글 사이가 비어 보였다(2026-12-17). */
+  .slide[data-look='gen'][data-layout='plain'] .slideBody:not(:has(.figure, .tableWrap, .code, .slides)) { justify-content: flex-start; padding-top: 8px; }
 }
 .slide[data-look='gen'] .figure figcaption { text-align: center; }
 
