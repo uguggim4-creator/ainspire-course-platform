@@ -9,6 +9,7 @@
 
 | 에이전트 | 할 일 | 파일·폴더 | 가지 | 시작 |
 | --- | --- | --- | --- | --- |
+| Claude | 피드백 탭(영상 링크·시점별 피드백 요청·댓글) | web/app/my/feedback, web/components/feedback, web/lib/feedback.ts, app/my/layout.tsx, supabase/schema.sql | main | 2026-12-17 |
 
 ## 다음에 할 일 (사용자가 정한 것만)
 
