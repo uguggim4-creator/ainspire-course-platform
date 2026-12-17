@@ -9,6 +9,7 @@
 
 | 에이전트 | 할 일 | 파일·폴더 | 가지 | 시작 |
 | --- | --- | --- | --- | --- |
+| Claude | 1주차 1회 금액 그래프·문장 줄이기 | web/content/guides/gen/1회, components/materials/BasicDiagrams.tsx | main | 2026-12-17 |
 
 ## 다음에 할 일 (사용자가 정한 것만)
 
