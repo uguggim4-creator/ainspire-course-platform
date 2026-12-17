@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import styles from './materials.module.css';
+import { BrandSymbol, BrandWord } from '@/components/frame/BrandLogo';
 
 /**
  * 4기 교안 모양의 슬라이드 넘기기 (사용자 지시 2026-12-02: 1강 교재와 2~4강 교안 모두, 앞으로도).
@@ -150,9 +151,7 @@ export function Deck({ children }: { children: ReactNode }) {
       <div className={styles.stage} data-stage>{children}</div>
       {!ready && (
         <div className={styles.deckLoading} role="status" aria-label="교안을 불러오는 중">
-          {/* eslint-disable-next-line @next/next/no-img-element -- small brand mark */}
-          <img src="/brand-mark.png" alt="" width={44} height={44} />
-          <strong>AInspire</strong>
+          <span className={styles.deckLoadingLogo}><BrandSymbol size={40} /><BrandWord height={26} /></span>
           <span className={styles.deckLoadingBar}><span style={{ transform: `scaleX(${total ? Math.max(0.08, loaded / total) : 0.08})` }} /></span>
         </div>
       )}

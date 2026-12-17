@@ -1195,8 +1195,14 @@
 
 /* 처음 열 때 로딩 화면: 첫 장 그림을 받는 동안 보이고, 다 받으면 교안이 서서히 나타난다(2026-12-17). */
 .deckLoading { position: absolute; inset: 0 0 auto; aspect-ratio: 16 / 9; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #fff; border-radius: 18px; color: #1a1530; font-family: Paperlogy, var(--font-sans, sans-serif); }
-.deckLoading img { width: 44px; height: 44px; }
-.deckLoading strong { font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
+.deckLoadingLogo { display: flex; align-items: center; gap: 10px; animation: logoIn .6s ease both; }
+/* 흰 바탕이라 테마와 상관없이 짙은 글자와 로고 보라 점을 쓴다. i 위 점만 천천히 깜빡인다. */
+.deckLoadingLogo svg { color: #1a1530 !important; width: 110px !important; height: 26px !important; max-width: none !important; flex: none; }
+.deckLoadingLogo img { width: 40px !important; height: 40px !important; }
+.deckLoadingLogo svg g:last-child { fill: #6900e3 !important; animation: dotPulse 1.4s ease-in-out .4s infinite; }
+@keyframes logoIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes dotPulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .deckLoadingLogo, .deckLoadingLogo svg g:last-child { animation: none; } }
 .deckLoadingBar { width: min(220px, 40%); height: 3px; border-radius: 3px; background: #ece6fb; overflow: hidden; }
 .deckLoadingBar > span { display: block; height: 100%; background: #6020ff; transform-origin: left; transition: transform .25s ease; }
 .deck:not([data-ready]) .stage { opacity: 0; }
