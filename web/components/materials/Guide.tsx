@@ -192,6 +192,15 @@ function splitLong(blocks: Block[]): Block[] {
   });
 }
 
+/** A ### title left alone at the foot of a slide moves to the next slide, with what it heads. */
+function keepHeads(pages: Seg[][]): Seg[][] {
+  for (let n = 0; n < pages.length - 1; n++) {
+    const page = pages[n];
+    if (page.length > 1 && page[page.length - 1].kind === 'h3') pages[n + 1].unshift(page.pop()!);
+  }
+  return pages;
+}
+
 /** A picture as a slide photo: the background of a cover, or the column beside the text. */
 function SlidePhoto({ src, alt, caption, zoom = true }: { src: string; alt: string; caption?: string; zoom?: boolean }) {
   return (
@@ -251,7 +260,7 @@ export function GuideView({ guide, where, lessonId, files = BOOK_IMAGES_PATH }: 
         {!visual && sections[0].blocks.map(render)}
       </Slide>
       {runs.flatMap((run) => [
-        ...packSlides(pieces(run.blocks, render, Boolean(visual)), SLIDE_LINES, visual ? 3 : 0).map((page, p) => {
+        ...keepHeads(packSlides(pieces(run.blocks, render, Boolean(visual)), SLIDE_LINES, visual ? 3 : 0)).map((page, p) => {
           const shots = page.filter((seg) => seg.shot);
           // Beside the text only when there is text to stand beside (a lone ※ note stays under the picture).
           const side = visual && shots.length === 1 && page.some((seg) => !seg.shot && seg.kind !== 'note') ? shots[0].shot! : undefined;
