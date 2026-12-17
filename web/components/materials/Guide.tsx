@@ -132,25 +132,27 @@ function weight(block: Block): number {
 
 type Shot = Extract<Block, { t: 'shot' }>;
 /** One slide piece: what it draws, and the screenshot itself when it is one (1주차 puts it beside the text). */
-type Seg = { el: ReactNode; shot?: Shot };
+type Seg = { el: ReactNode; shot?: Shot; kind: Block['t'] };
 
 /** Blocks as slide pieces. */
-function pieces(blocks: Block[], render: (block: Block, at: number) => ReactNode): Piece<Seg>[] {
+function pieces(blocks: Block[], render: (block: Block, at: number) => ReactNode, visual = false): Piece<Seg>[] {
   const out: Piece<Seg>[] = [];
   blocks.forEach((block, at) => {
     // A picture row fills a slide of its own, so the pictures show large.
     if (block.t === 'slides' && !block.small) {
-      out.push({ weight: SLIDE_LINES, node: { el: render(block, at) }, fresh: true, alone: true });
+      out.push({ weight: SLIDE_LINES, node: { el: render(block, at), kind: block.t }, fresh: true, alone: true });
       return;
     }
     // A translation right after its Prompt stays on the Prompt's slide, unless both are long (여러 샷 영상 Prompt).
     const last = out[out.length - 1];
-    if (block.t === 'code' && blocks[at - 1]?.t === 'code' && last && last.weight + weight(block) < 60) {
-      last.node = { el: [last.node.el, render(block, at)] };
+    // 1주차: 긴 Prompt의 조각과 한글 번역은 글자가 줄지 않도록 따로 장을 잡는다.
+    if (!visual && block.t === 'code' && blocks[at - 1]?.t === 'code' && last && last.weight + weight(block) < 60) {
+      last.node = { ...last.node, el: [last.node.el, render(block, at)] };
       last.weight += weight(block);
       return;
     }
-    out.push({ weight: weight(block), alone: block.t === 'code' && weight(block) > 30, node: { el: render(block, at), shot: block.t === 'shot' ? block : undefined }, fresh: ['h3', 'shot', 'video', 'code'].includes(block.t) });
+    const w = visual && block.t === 'slides' ? 7 : weight(block); // 1주차: 첨부 그림은 2×2로 크게 놓는다
+    out.push({ weight: w, alone: block.t === 'code' && w > 30, node: { el: render(block, at), shot: block.t === 'shot' ? block : undefined, kind: block.t }, fresh: ['h3', 'shot', 'video', 'code'].includes(block.t) });
   });
   return out;
 }
@@ -167,6 +169,29 @@ const VISUAL: Record<string, { cover: string }> = {
   g4: { cover: 'basic/g2-c6-gpt.webp' },
 };
 
+/**
+ * 1주차: a Prompt longer than a slide is cut at its blank lines into parts that each fit,
+ * so the text keeps its size instead of being zoomed down (3회 영상 Prompt).
+ */
+function splitLong(blocks: Block[]): Block[] {
+  const budget = 11;
+  return blocks.flatMap((block): Block[] => {
+    if (block.t !== 'code' || weight(block) <= budget + 1.5) return [block];
+    const paras = block.text.split(/\n\s*\n/);
+    const parts: string[][] = [[]];
+    let used = 0;
+    for (const para of paras) {
+      const w = para.split('\n').reduce((sum, line) => sum + lines(line || ' ', 80), 1);
+      if (used + w > budget && parts[parts.length - 1].length) { parts.push([]); used = 0; }
+      parts[parts.length - 1].push(para);
+      used += w;
+    }
+    if (parts.length < 2) return [block];
+    const name = block.label || 'Prompt';
+    return parts.map((part, n) => ({ ...block, text: part.join('\n\n'), label: `${name} ${n + 1}/${parts.length}` }));
+  });
+}
+
 /** A picture as a slide photo: the background of a cover, or the column beside the text. */
 function SlidePhoto({ src, alt, caption, zoom = true }: { src: string; alt: string; caption?: string; zoom?: boolean }) {
   return (
@@ -180,17 +205,6 @@ function SlidePhoto({ src, alt, caption, zoom = true }: { src: string; alt: stri
   );
 }
 
-/** The first still picture of a section, for its opening slide. */
-function firstPicture(blocks: Block[]): string | undefined {
-  for (const block of blocks) {
-    if (block.t === 'shot') return block.src;
-    if (block.t === 'slides' && !block.small) {
-      const still = block.items.find((item) => !item.src.endsWith('.mp4'));
-      if (still) return still.src;
-    }
-  }
-  return undefined;
-}
 
 /** 2·3·4강 교안: one 회's guide as 4기-style slides — a title slide, then each ## section cut to fit. */
 export function GuideView({ guide, where, lessonId, files = BOOK_IMAGES_PATH }: { guide: Guide; where: string; lessonId: string; files?: string }) {
@@ -202,21 +216,18 @@ export function GuideView({ guide, where, lessonId, files = BOOK_IMAGES_PATH }: 
     if (block.t === 'h2') sections.push({ head: block, blocks: [] });
     else sections[sections.length - 1].blocks.push(block);
   }
-  type Run = { label: string; head: { text: string; id: string }; anchor: string | undefined; blocks: Block[]; opening?: { no: string; head: { text: string; id: string }; lead?: string; picture: string } };
+  type Run = { label: string; head: { text: string; id: string }; anchor: string | undefined; blocks: Block[] };
   // One slide run per ## section, or per ### in a group of picture comparisons.
   const grouped = sections.some((section) => isTopicGroup(section.blocks));
   const runs = sections.slice(1).flatMap((section, n): Run[] => {
     const head = section.head!;
     const no = String(n + 1).padStart(2, '0');
-    const picture = visual && firstPicture(section.blocks);
-    // 1주차: a section with a picture opens with its number, its first sentence and that picture.
-    const takeLead = picture && section.blocks[0]?.t === 'p' && lines(section.blocks[0].text) <= 4 ? section.blocks[0].text : undefined;
-    const opening = picture ? { no, head, lead: takeLead, picture } : undefined;
-    const blocks = takeLead ? section.blocks.slice(1) : section.blocks;
-    if (!isTopicGroup(blocks)) return [{ label: grouped ? stripStyle(guide.title) : no, head, anchor: undefined, blocks, opening }];
+    // 1주차: 긴 Prompt는 나눈다. 절 여는 장은 두지 않는다(사용자 지시 2026-12-17 "여는 장 페이지도 빼도 될 것 같아").
+    const blocks = visual ? splitLong(section.blocks) : section.blocks;
+    if (!isTopicGroup(blocks)) return [{ label: grouped ? stripStyle(guide.title) : no, head, anchor: undefined, blocks }];
     const topics: Run[] = [];
     for (const block of blocks) {
-      if (block.t === 'h3') topics.push({ label: stripStyle(head.text), head: block, anchor: topics.length || opening ? undefined : head.id, blocks: [], opening: topics.length ? undefined : opening });
+      if (block.t === 'h3') topics.push({ label: stripStyle(head.text), head: block, anchor: topics.length ? undefined : head.id, blocks: [] });
       else if (topics.length) topics[topics.length - 1].blocks.push(block);
     }
     return topics;
@@ -236,34 +247,22 @@ export function GuideView({ guide, where, lessonId, files = BOOK_IMAGES_PATH }: 
       >
         {lead?.t === 'p' && <p className={styles.slideLead}>{inline(lead.text)}</p>}
         {heads.length > 0 && <div className={styles.chips}>{heads.map((head) => <a key={head.id} href={`#${head.id}`} className={styles.chipLink}><Styled text={head.text} /></a>)}</div>}
-        {sections[0].blocks.map(render)}
+        {/* 1주차 표지에는 제목·첫 문장·절 목록만 둔다(사용자 지시 2026-12-17 "표를 빼도"). */}
+        {!visual && sections[0].blocks.map(render)}
       </Slide>
       {runs.flatMap((run) => [
-        ...(run.opening ? [
-          <Slide
-            key={`${run.opening.head.id}-open`}
-            look="gen"
-            layout="cover"
-            label={run.opening.no}
-            title={<Styled text={run.opening.head.text} />}
-            titleId={run.opening.head.id}
-            photos={<SlidePhoto src={`${files}/${run.opening.picture}`} alt="" zoom={false} />}
-          >
-            <span className={styles.coverNo} aria-hidden="true">{run.opening.no}</span>
-            {run.opening.lead && <p className={styles.sectionLead}>{inline(run.opening.lead)}</p>}
-          </Slide>,
-        ] : []),
-        ...packSlides(pieces(run.blocks, render)).map((page, p) => {
+        ...packSlides(pieces(run.blocks, render, Boolean(visual)), SLIDE_LINES, visual ? 3 : 0).map((page, p) => {
           const shots = page.filter((seg) => seg.shot);
-          const side = visual && shots.length === 1 && page.length > 1 ? shots[0].shot! : undefined;
+          // Beside the text only when there is text to stand beside (a lone ※ note stays under the picture).
+          const side = visual && shots.length === 1 && page.some((seg) => !seg.shot && seg.kind !== 'note') ? shots[0].shot! : undefined;
           return (
             <Slide
               key={`${run.head.id}-${p}`}
               look={visual && 'gen'}
               layout={visual ? (side ? 'side' : 'plain') : undefined}
-              label={`${run.label}${p || (run.opening && run.head.id === run.opening.head.id) ? ' · 이어서' : ''}`}
+              label={`${run.label}${p ? ' · 이어서' : ''}`}
               title={<Styled text={run.head.text} />}
-              titleId={p || (run.opening && run.head.id === run.opening.head.id) ? undefined : run.head.id}
+              titleId={p ? undefined : run.head.id}
               photos={side && <SlidePhoto src={`${files}/${side.src}`} alt={stripStyle(side.caption)} caption={side.caption} />}
             >
               {p === 0 && run.anchor && <span id={run.anchor} />}

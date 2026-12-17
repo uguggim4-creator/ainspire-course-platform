@@ -9,24 +9,28 @@ export type Piece<T> = { weight: number; node: T; fresh?: boolean; alone?: boole
 
 export const SLIDE_LINES = 15;
 
-export function packSlides<T>(pieces: Piece<T>[], budget = SLIDE_LINES): T[][] {
+/** `tail`: a last page this light (in lines) joins the page before it instead of standing almost empty. */
+export function packSlides<T>(pieces: Piece<T>[], budget = SLIDE_LINES, tail = 0): T[][] {
   const pages: T[][] = [];
   let page: T[] = [];
   let used = 0;
+  let sealed = false; // the last finished page holds an `alone` piece: nothing joins it
   for (const piece of pieces) {
     // A short lead-in (a line or two) stays with the big piece after it; the Deck zooms the slide to fit.
     const full = used + piece.weight > budget && used > budget / 4;
     const fresh = piece.alone || (piece.fresh && used > budget / 2);
     if (page.length && (full || fresh)) {
       pages.push(page);
+      sealed = false;
       page = [];
       used = 0;
     }
     page.push(piece.node);
     used += piece.weight;
-    if (piece.alone) { pages.push(page); page = []; used = 0; }
+    if (piece.alone) { pages.push(page); page = []; used = 0; sealed = true; }
   }
-  if (page.length) pages.push(page);
+  if (page.length && pages.length && used <= tail && !sealed) pages[pages.length - 1].push(...page);
+  else if (page.length) pages.push(page);
   return pages;
 }
 
