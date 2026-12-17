@@ -51,11 +51,15 @@ export function VimeoPlayer({ src, title, lessonId, resumeAt }: Props) {
     };
     const onHide = () => { if (document.visibilityState === 'hidden') save(true); };
     const onPageHide = () => save(true);
+    // The load event can pass before React attaches onLoad, so show the frame once the player is ready or after 2.5 s.
+    const reveal = () => { if (frame.current) frame.current.dataset.loaded = ''; };
+    const fallback = setTimeout(reveal, 2500);
 
     loadSdk().then(async () => {
       if (cancelled || !frame.current || !window.Vimeo) return;
       player = new window.Vimeo.Player(frame.current);
       await player.ready();
+      reveal();
       if (resumeAt) await Promise.race([player.setCurrentTime(resumeAt), new Promise((resolve) => setTimeout(resolve, 3000))]);
       if (cancelled) return;
       player.on('timeupdate', (timing) => {
@@ -71,6 +75,7 @@ export function VimeoPlayer({ src, title, lessonId, resumeAt }: Props) {
     window.addEventListener('pagehide', onPageHide);
     return () => {
       cancelled = true;
+      clearTimeout(fallback);
       save(true);
       document.removeEventListener('visibilitychange', onHide);
       window.removeEventListener('pagehide', onPageHide);
@@ -80,6 +85,7 @@ export function VimeoPlayer({ src, title, lessonId, resumeAt }: Props) {
 
   return (
     <iframe ref={frame} src={src} title={title} allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
-      referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
+      referrerPolicy="strict-origin-when-cross-origin" allowFullScreen
+      onLoad={(event) => { event.currentTarget.dataset.loaded = ''; }} />
   );
 }
