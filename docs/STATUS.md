@@ -24,6 +24,7 @@
 - 교재 이미지 생성은 Higgsfield CLI(`seedream_v5_pro`)로 했다. 비용이 드니 사용자 승인 후에만 한다.
 
 ## 최근 작업
+- 2026-12-17 Claude: 1주차 교안에 그림 11장 넣음(사용자 지시 "전부 넣기"). 1회: AI Agent 요금제 뒤에 Claude·Codex·Antigravity 화면 나란히(g1-claude·codex·antigravity), 이미지·영상 생성 금액에 Magnific 화면(g1-magnific). 1회 그림은 아래 자막·작업 표시줄을 잘라 냄. 4회 레퍼런스: 사이트별 화면 7장(g4-ref-*), 표에 Midjourney 줄 추가. 그림은 버킷 book/images/basic/에 올림. 확인: build-basic-guides, 로컬 g1·g4 슬라이드에서 그림 11장 모두 뜸. 배포·push 안 함.
 - 2026-12-17 Claude: 1주차 1회 「이미지 · 영상 생성 금액」 끝에 「한 달 예시」 표 추가(Higgsfield Plus 1,200 Credit 기준, 보충 B 화면과 같은 숫자). 로컬 화면 확인함.
 - 2026-12-17 Claude: 1주차 2~4회 문장 나누기·끝맺음 정리·내용 줄이기(용어는 그대로 둠). 1회에 넣었던 막대 그래프는 사용자 요청으로 다시 뺌.
 
