@@ -22,13 +22,13 @@ function Remove({ kind, id, postId }: { kind: 'post' | 'comment'; id: number; po
   );
 }
 
-function CommentItem({ comment, me }: { comment: Comment; me: Me }) {
+function CommentItem({ comment, me, inAsk }: { comment: Comment; me: Me; inAsk?: boolean }) {
   return (
     <li className={styles.comment} data-staff={comment.is_staff ? '' : undefined}>
       <div className={styles.commentHead}>
         <strong>{comment.author_name}</strong>
         {comment.is_staff && <span className={styles.staff}>강사</span>}
-        {comment.seconds !== null && <TimeChip seconds={comment.seconds} />}
+        {comment.seconds !== null && !inAsk && <TimeChip seconds={comment.seconds} />}
         <span className={styles.meta}>{when(comment.created_at)}</span>
         {(me.staff || comment.user_id === me.userId) && <Remove kind="comment" id={comment.id} postId={comment.post_id} />}
       </div>
@@ -53,11 +53,11 @@ function CommentForm({ postId, fixed, placeholder }: { postId: number; fixed?: n
       {fixed !== undefined ? <input type="hidden" name="seconds" value={formatTime(fixed)} /> : (
         <span className={styles.timePick}>
           <input name="seconds" value={time} onChange={(e) => setTime(e.target.value)} placeholder="시점" aria-label="시점 (선택)" className={styles.time} />
-          <button type="button" className={styles.ghost} onClick={async () => { const now = await player.current(); if (now !== null) setTime(formatTime(now)); }}>지금</button>
+          <button type="button" className={styles.textBtn} onClick={async () => { const now = await player.current(); if (now !== null) setTime(formatTime(now)); }}>지금</button>
         </span>
       )}
-      <textarea name="body" value={body} onChange={(e) => setBody(e.target.value)} rows={2} placeholder={placeholder} maxLength={500} required />
-      <button type="submit" className={styles.primary} disabled={pending || !body.trim()}>{pending ? '다는 중' : '달기'}</button>
+      <textarea name="body" value={body} onChange={(e) => setBody(e.target.value)} rows={1} placeholder={placeholder} maxLength={500} required />
+      <button type="submit" className={styles.send} disabled={pending || !body.trim()}>{pending ? '다는 중' : '달기'}</button>
       {state?.error && <p className={styles.error} role="alert">{state.error}</p>}
     </form>
   );
@@ -87,7 +87,7 @@ export function FeedbackDetail({ post, comments, me }: { post: Post; comments: C
               <li key={`${ask.t}-${ask.q}`} className={styles.ask}>
                 <div className={styles.askHead}><TimeChip seconds={ask.t} /><span>{ask.q}</span></div>
                 <ul className={styles.comments}>
-                  {comments.filter((comment) => comment.seconds === ask.t).map((comment) => <CommentItem key={comment.id} comment={comment} me={me} />)}
+                  {comments.filter((comment) => comment.seconds === ask.t).map((comment) => <CommentItem key={comment.id} comment={comment} me={me} inAsk />)}
                 </ul>
                 <CommentForm postId={post.id} fixed={ask.t} placeholder={`${formatTime(ask.t)}에 대한 피드백`} />
               </li>
@@ -107,7 +107,7 @@ export function FeedbackDetail({ post, comments, me }: { post: Post; comments: C
         <h2>전체 의견</h2>
         {post.note && <p className={styles.note}>{post.note}</p>}
         <ul className={styles.comments}>{general.map((comment) => <CommentItem key={comment.id} comment={comment} me={me} />)}</ul>
-        <CommentForm postId={post.id} placeholder="전체 의견 · 시점을 넣으면 그 시점 댓글로 달립니다" />
+        <CommentForm postId={post.id} placeholder="전체 의견" />
       </section>
     </FeedbackPlayer>
   );
