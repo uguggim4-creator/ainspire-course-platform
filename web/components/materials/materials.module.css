@@ -1116,3 +1116,21 @@
   .bar i { position: absolute; left: var(--at); bottom: calc(100% + 14px); margin: 0; transform: translateX(-50%); }
   .bar i::after { content: ''; position: absolute; left: 50%; top: 100%; width: 2px; height: 15px; margin-left: -1px; background: var(--accent); }
 }
+
+/* 1주차 교안 여는 장(사용자 지시 2026-12-17): 절 번호를 글 뒤에 크게 깐다. */
+.coverNo { display: none; }
+@media (min-width: 900px) {
+  .slide[data-layout='cover'] .coverNo {
+    display: block; position: absolute; z-index: -1; left: clamp(18px, 3cqw, 48px); top: 50%; transform: translateY(-58%);
+    font: 900 clamp(120px, 20cqw, 320px)/1 'Paperlogy', var(--font-site), sans-serif; letter-spacing: -.04em;
+    color: transparent; -webkit-text-stroke: 2px color-mix(in srgb, var(--accent) 22%, transparent); pointer-events: none;
+  }
+  .slide[data-layout='cover']:has(.coverNo) .slideInner { position: relative; isolation: isolate; }
+}
+/* 1주차 교안: 화면 그림이 주인공이라 글 옆 그림 칸을 넓게 둔다. */
+@media (min-width: 900px) {
+  .slide[data-layout='side'] .sideWrap:has([data-guide-shot]) { grid-template-columns: minmax(0, 1fr) 56cqw; align-items: center; }
+  .slide[data-layout='side'] [data-guide-shot] .photoFrame { box-shadow: 0 18px 40px -18px rgba(26, 21, 48, .45); }
+}
+/* 휴대폰: 여는 장의 그림은 다음 장에 다시 나오므로 숨긴다. */
+@media (max-width: 899px) { .slide[data-layout='cover']:has(.coverNo) .photoCol { display: none; } }

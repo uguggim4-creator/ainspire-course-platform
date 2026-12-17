@@ -130,29 +130,71 @@ function weight(block: Block): number {
   }
 }
 
+type Shot = Extract<Block, { t: 'shot' }>;
+/** One slide piece: what it draws, and the screenshot itself when it is one (1주차 puts it beside the text). */
+type Seg = { el: ReactNode; shot?: Shot };
+
 /** Blocks as slide pieces. */
-function pieces(blocks: Block[], render: (block: Block, at: number) => ReactNode): Piece<ReactNode>[] {
-  const out: Piece<ReactNode>[] = [];
+function pieces(blocks: Block[], render: (block: Block, at: number) => ReactNode): Piece<Seg>[] {
+  const out: Piece<Seg>[] = [];
   blocks.forEach((block, at) => {
     // A picture row fills a slide of its own, so the pictures show large.
     if (block.t === 'slides' && !block.small) {
-      out.push({ weight: SLIDE_LINES, node: render(block, at), fresh: true, alone: true });
+      out.push({ weight: SLIDE_LINES, node: { el: render(block, at) }, fresh: true, alone: true });
       return;
     }
     // A translation right after its Prompt stays on the Prompt's slide, unless both are long (여러 샷 영상 Prompt).
     const last = out[out.length - 1];
     if (block.t === 'code' && blocks[at - 1]?.t === 'code' && last && last.weight + weight(block) < 60) {
-      last.node = [last.node, render(block, at)];
+      last.node = { el: [last.node.el, render(block, at)] };
       last.weight += weight(block);
       return;
     }
-    out.push({ weight: weight(block), alone: block.t === 'code' && weight(block) > 30, node: render(block, at), fresh: ['h3', 'shot', 'video', 'code'].includes(block.t) });
+    out.push({ weight: weight(block), alone: block.t === 'code' && weight(block) > 30, node: { el: render(block, at), shot: block.t === 'shot' ? block : undefined }, fresh: ['h3', 'shot', 'video', 'code'].includes(block.t) });
   });
   return out;
 }
 
+/**
+ * 1주차 교안 배치 (사용자 지시 2026-12-17 "3주차·4주차보다 더 시각적으로"). 표지는 그림을 전체 배경으로 깔고,
+ * 그림이 있는 ## 절은 큰 번호와 그림을 둔 여는 장으로 시작하고, 화면 그림은 글 오른쪽에 크게 놓는다.
+ * 표지 그림은 그 주차 교안에 이미 들어 있는 그림 중에서 골랐다.
+ */
+const VISUAL: Record<string, { cover: string }> = {
+  g1: { cover: 'basic/g3-bg7-gpt.webp' },
+  g2: { cover: 'basic/g2-c4-gpt.webp' },
+  g3: { cover: 'basic/g3-s3-gpt.webp' },
+  g4: { cover: 'basic/g2-c6-gpt.webp' },
+};
+
+/** A picture as a slide photo: the background of a cover, or the column beside the text. */
+function SlidePhoto({ src, alt, caption, zoom = true }: { src: string; alt: string; caption?: string; zoom?: boolean }) {
+  return (
+    <figure className={styles.photo} data-guide-shot={zoom ? '' : undefined}>
+      <div className={styles.photoFrame}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- served by the access-checked image route */}
+        {zoom ? <ZoomImage src={src} alt={alt} /> : <img src={src} alt={alt} loading="lazy" />}
+      </div>
+      {caption && <figcaption><Styled text={caption} /></figcaption>}
+    </figure>
+  );
+}
+
+/** The first still picture of a section, for its opening slide. */
+function firstPicture(blocks: Block[]): string | undefined {
+  for (const block of blocks) {
+    if (block.t === 'shot') return block.src;
+    if (block.t === 'slides' && !block.small) {
+      const still = block.items.find((item) => !item.src.endsWith('.mp4'));
+      if (still) return still.src;
+    }
+  }
+  return undefined;
+}
+
 /** 2·3·4강 교안: one 회's guide as 4기-style slides — a title slide, then each ## section cut to fit. */
 export function GuideView({ guide, where, lessonId, files = BOOK_IMAGES_PATH }: { guide: Guide; where: string; lessonId: string; files?: string }) {
+  const visual = VISUAL[lessonId];
   const [lead, ...rest] = guide.blocks;
   const body = lead?.t === 'p' ? rest : guide.blocks;
   const sections: { head?: { text: string; id: string }; blocks: Block[] }[] = [{ blocks: [] }];
@@ -160,15 +202,22 @@ export function GuideView({ guide, where, lessonId, files = BOOK_IMAGES_PATH }: 
     if (block.t === 'h2') sections.push({ head: block, blocks: [] });
     else sections[sections.length - 1].blocks.push(block);
   }
+  type Run = { label: string; head: { text: string; id: string }; anchor: string | undefined; blocks: Block[]; opening?: { no: string; head: { text: string; id: string }; lead?: string; picture: string } };
   // One slide run per ## section, or per ### in a group of picture comparisons.
   const grouped = sections.some((section) => isTopicGroup(section.blocks));
-  const runs = sections.slice(1).flatMap((section, n) => {
+  const runs = sections.slice(1).flatMap((section, n): Run[] => {
     const head = section.head!;
-    if (!isTopicGroup(section.blocks)) return [{ label: grouped ? stripStyle(guide.title) : String(n + 1).padStart(2, '0'), head, anchor: undefined as string | undefined, blocks: section.blocks }];
-    const topics: { label: string; head: { text: string; id: string }; anchor: string | undefined; blocks: Block[] }[] = [];
-    for (const block of section.blocks) {
-      if (block.t === 'h3') topics.push({ label: stripStyle(head.text), head: block, anchor: topics.length ? undefined : head.id, blocks: [] });
-      else topics[topics.length - 1].blocks.push(block);
+    const no = String(n + 1).padStart(2, '0');
+    const picture = visual && firstPicture(section.blocks);
+    // 1주차: a section with a picture opens with its number, its first sentence and that picture.
+    const takeLead = picture && section.blocks[0]?.t === 'p' && lines(section.blocks[0].text) <= 4 ? section.blocks[0].text : undefined;
+    const opening = picture ? { no, head, lead: takeLead, picture } : undefined;
+    const blocks = takeLead ? section.blocks.slice(1) : section.blocks;
+    if (!isTopicGroup(blocks)) return [{ label: grouped ? stripStyle(guide.title) : no, head, anchor: undefined, blocks, opening }];
+    const topics: Run[] = [];
+    for (const block of blocks) {
+      if (block.t === 'h3') topics.push({ label: stripStyle(head.text), head: block, anchor: topics.length || opening ? undefined : head.id, blocks: [], opening: topics.length ? undefined : opening });
+      else if (topics.length) topics[topics.length - 1].blocks.push(block);
     }
     return topics;
   });
@@ -176,22 +225,50 @@ export function GuideView({ guide, where, lessonId, files = BOOK_IMAGES_PATH }: 
   const render = (block: Block, at: number) => <GuideBlock key={at} block={block} storageKey={`gen5:check:${lessonId}:guide`} files={files} />;
   return (
     <Deck>
-      <Slide center label={where} title={<Styled text={guide.title} />} titleId="guide">
+      <Slide
+        center
+        layout={visual ? 'full' : undefined}
+        photos={visual && <SlidePhoto src={`${files}/${visual.cover}`} alt="" zoom={false} />}
+        label={where}
+        title={<Styled text={guide.title} />}
+        titleId="guide"
+      >
         {lead?.t === 'p' && <p className={styles.slideLead}>{inline(lead.text)}</p>}
         {heads.length > 0 && <div className={styles.chips}>{heads.map((head) => <a key={head.id} href={`#${head.id}`} className={styles.chipLink}><Styled text={head.text} /></a>)}</div>}
         {sections[0].blocks.map(render)}
       </Slide>
-      {runs.flatMap((run) => packSlides(pieces(run.blocks, render)).map((page, p) => (
-        <Slide
-          key={`${run.head.id}-${p}`}
-          label={`${run.label}${p ? ' · 이어서' : ''}`}
-          title={<Styled text={run.head.text} />}
-          titleId={p ? undefined : run.head.id}
-        >
-          {p === 0 && run.anchor && <span id={run.anchor} />}
-          {page}
-        </Slide>
-      )))}
+      {runs.flatMap((run) => [
+        ...(run.opening ? [
+          <Slide
+            key={`${run.opening.head.id}-open`}
+            layout="cover"
+            label={run.opening.no}
+            title={<Styled text={run.opening.head.text} />}
+            titleId={run.opening.head.id}
+            photos={<SlidePhoto src={`${files}/${run.opening.picture}`} alt="" zoom={false} />}
+          >
+            <span className={styles.coverNo} aria-hidden="true">{run.opening.no}</span>
+            {run.opening.lead && <p className={styles.sectionLead}>{inline(run.opening.lead)}</p>}
+          </Slide>,
+        ] : []),
+        ...packSlides(pieces(run.blocks, render)).map((page, p) => {
+          const shots = page.filter((seg) => seg.shot);
+          const side = visual && shots.length === 1 && page.length > 1 ? shots[0].shot! : undefined;
+          return (
+            <Slide
+              key={`${run.head.id}-${p}`}
+              layout={visual ? (side ? 'side' : 'plain') : undefined}
+              label={`${run.label}${p || (run.opening && run.head.id === run.opening.head.id) ? ' · 이어서' : ''}`}
+              title={<Styled text={run.head.text} />}
+              titleId={p || (run.opening && run.head.id === run.opening.head.id) ? undefined : run.head.id}
+              photos={side && <SlidePhoto src={`${files}/${side.src}`} alt={stripStyle(side.caption)} caption={side.caption} />}
+            >
+              {p === 0 && run.anchor && <span id={run.anchor} />}
+              {page.filter((seg) => !side || seg.shot !== side).map((seg) => seg.el)}
+            </Slide>
+          );
+        }),
+      ])}
     </Deck>
   );
 }
