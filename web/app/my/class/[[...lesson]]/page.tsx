@@ -81,6 +81,7 @@ export default async function ClassroomPage({ params }: Props) {
       content={getLessonContent(course.courseId, current.id)}
       book={book}
       videoEmbed={videoEmbed}
+      links={course.lessons.find((lesson) => lesson.id === current.id)?.links ?? []}
       tab="lecture"
       imwebHref={SITE_LINKS.imweb}
       resumeAt={resume}

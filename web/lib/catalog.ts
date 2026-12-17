@@ -12,6 +12,8 @@ export type Lesson = {
   question?: string;
   /** Vimeo share link as given by the operator; see lib/video.ts. */
   video?: string;
+  /** 강의실 영상 아래 본문 링크(라벨 : 주소). */
+  links?: { label: string; href: string }[];
 };
 
 export type Course = {
@@ -68,7 +70,8 @@ export const course: Course = {
     { id: 'g3', title: '3장 영상 모델 비교', question: 'Kling · MAGI-2 · Happy Wan · Seedance · 금액' },
     { id: 'g4', title: '4장 플랫폼 사용법과 레퍼런스', question: 'Higgsfield · Magnific · 빠나나 AI · MCP · CLI' },
     // 0주차 OT(사용자 지시 2026-12-17 "강의실에 0주차 OT도 추가"). 영상만 있고 강의 자료는 없다.
-    { id: 'ot', title: '0주차 OT', question: '강의 소개 · 수강 방법', video: 'https://vimeo.com/1256061543' },
+    { id: 'ot', title: '0주차 OT', question: '강의 소개 · 수강 방법', video: 'https://vimeo.com/1256061543',
+      links: [{ label: '유튜브 라이브 풀버전', href: 'https://www.youtube.com/watch?v=CcikC5QBtGA&t=3s' }] },
     // 1주차 영상은 한 편(사용자 지시 2026-12-17 "1주차를 한 강으로 합치기"). 강의실에는 이것만, 교안은 g1~g4 그대로.
     { id: 'gv', title: '1주차 영상', question: '플랫폼별 금액 · 이미지 모델 · 영상 모델 · 플랫폼 사용법', video: 'https://vimeo.com/1256052570' },
   ],

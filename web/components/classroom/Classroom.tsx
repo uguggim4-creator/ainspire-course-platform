@@ -27,6 +27,8 @@ type Props = {
   book?: { href: string; sections: string[] } | null;
   /** Vimeo player URL for this lesson, or null while no video is attached. */
   videoEmbed: string | null;
+  /** 영상 아래 본문 링크 (catalog Lesson.links). */
+  links?: { label: string; href: string }[];
   tab: Tab;
   imwebHref: string;
   /** 이어서 보기: seconds to start from, or null to start at the beginning. */
@@ -44,7 +46,7 @@ const num = (lesson: Lesson, position: number) => {
 };
 
 /** 2안 classroom: lesson card, video with this lesson's materials beside it, prev/next across open parts, lesson list by part. */
-export function Classroom({ cohort, parts, weeks, currentId, videoEmbed, imwebHref, resumeAt, upcoming }: Props) {
+export function Classroom({ cohort, parts, weeks, currentId, videoEmbed, links = [], imwebHref, resumeAt, upcoming }: Props) {
   const href = (id: string) => classPath(id);
   const sequence = parts.filter((part) => part.open).flatMap((part) => part.lessons.map((lesson, position) => ({ part, lesson, position })));
   const at = sequence.findIndex((entry) => entry.lesson.id === currentId);
@@ -89,8 +91,15 @@ export function Classroom({ cohort, parts, weeks, currentId, videoEmbed, imwebHr
 
           {/* Title only under the video; the 교안 link box was dropped (사용자 지시 2026-12-15 "아래 교안을 빼고"). */}
           <header className={styles.lessonHead}>
-            <span className={styles.eyebrow}>{weekWord && `${weekWord} · `}{current.part.name} · {label(current.lesson)}</span>
+            <span className={styles.eyebrow}>{[weekWord, current.part.name, label(current.lesson)].filter(Boolean).join(' · ')}</span>
             <h1>{short(current.lesson.title)}</h1>
+            {links.length > 0 && (
+              <ul className={styles.lessonLinks}>
+                {links.map((link) => (
+                  <li key={link.href}>{link.label} : <a href={link.href} target="_blank" rel="noopener noreferrer">{link.href.replace(/^https?:\/\/(www\.)?/, '')}</a></li>
+                ))}
+              </ul>
+            )}
           </header>
         </div>
 
