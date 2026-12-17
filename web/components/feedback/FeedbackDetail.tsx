@@ -22,23 +22,28 @@ function Remove({ kind, id, postId }: { kind: 'post' | 'comment'; id: number; po
   );
 }
 
+/** 댓글 한 개: 이름 머리글자 동그라미, 이름·강사·시각 줄, 본문. */
 function CommentItem({ comment, me, inAsk }: { comment: Comment; me: Me; inAsk?: boolean }) {
   return (
     <li className={styles.comment} data-staff={comment.is_staff ? '' : undefined}>
-      <div className={styles.commentHead}>
-        <strong>{comment.author_name}</strong>
-        {comment.is_staff && <span className={styles.staff}>강사</span>}
-        {comment.seconds !== null && !inAsk && <TimeChip seconds={comment.seconds} />}
-        <span className={styles.meta}>{when(comment.created_at)}</span>
-        {(me.staff || comment.user_id === me.userId) && <Remove kind="comment" id={comment.id} postId={comment.post_id} />}
+      <span className={styles.avatar} aria-hidden="true">{comment.author_name.trim().slice(0, 1)}</span>
+      <div className={styles.commentBody}>
+        <div className={styles.commentHead}>
+          <strong>{comment.author_name}</strong>
+          {comment.is_staff && <span className={styles.staff}>강사</span>}
+          {comment.seconds !== null && !inAsk && <TimeChip seconds={comment.seconds} />}
+          <span className={styles.meta}>{when(comment.created_at)}</span>
+          {(me.staff || comment.user_id === me.userId) && <Remove kind="comment" id={comment.id} postId={comment.post_id} />}
+        </div>
+        <p>{comment.body}</p>
       </div>
-      <p>{comment.body}</p>
     </li>
   );
 }
 
 /** 댓글 쓰기. fixed가 있으면 그 시점의 댓글, 없으면 "지금 시점" 버튼으로 시점을 붙일 수 있다. */
-function CommentForm({ postId, fixed, placeholder }: { postId: number; fixed?: number; placeholder: string }) {
+function CommentForm({ postId, fixed, placeholder, folded }: { postId: number; fixed?: number; placeholder: string; folded?: boolean }) {
+  const [open, setOpen] = useState(!folded);
   const [time, setTime] = useState('');
   const [body, setBody] = useState('');
   const [state, action, pending] = useActionState(async (prev: FormState, form: FormData) => {
@@ -47,6 +52,7 @@ function CommentForm({ postId, fixed, placeholder }: { postId: number; fixed?: n
     return result;
   }, undefined);
   const player = usePlayer();
+  if (!open) return <button type="button" className={styles.reply} onClick={() => setOpen(true)}>피드백 달기</button>;
   return (
     <form action={action} className={styles.commentForm}>
       <input type="hidden" name="post_id" value={postId} />
@@ -56,7 +62,7 @@ function CommentForm({ postId, fixed, placeholder }: { postId: number; fixed?: n
           <button type="button" className={styles.textBtn} onClick={async () => { const now = await player.current(); if (now !== null) setTime(formatTime(now)); }}>지금</button>
         </span>
       )}
-      <textarea name="body" value={body} onChange={(e) => setBody(e.target.value)} rows={1} placeholder={placeholder} maxLength={500} required />
+      <textarea name="body" value={body} onChange={(e) => setBody(e.target.value)} rows={1} placeholder={placeholder} maxLength={500} required autoFocus={folded} />
       <button type="submit" className={styles.send} disabled={pending || !body.trim()}>{pending ? '다는 중' : '달기'}</button>
       {state?.error && <p className={styles.error} role="alert">{state.error}</p>}
     </form>
@@ -73,41 +79,49 @@ export function FeedbackDetail({ post, comments, me }: { post: Post; comments: C
     <FeedbackPlayer video={video} title={post.title}>
       <header className={styles.postHead}>
         <h1>{post.title}</h1>
-        <div className={styles.meta}>
-          {post.author_name} · {when(post.created_at)} · <a href={watchUrl(video)} target="_blank" rel="noopener noreferrer">{post.provider === 'youtube' ? '유튜브' : 'Vimeo'}에서 보기</a>
+        <div className={styles.postMeta}>
+          <span className={styles.avatar} aria-hidden="true">{post.author_name.trim().slice(0, 1)}</span>
+          <strong>{post.author_name}</strong>
+          <span>{when(post.created_at)}</span>
+          <span className={styles.postLinks}>
+            <a href={watchUrl(video)} target="_blank" rel="noopener noreferrer">{post.provider === 'youtube' ? '유튜브' : 'Vimeo'}에서 보기</a>
+            {(me.staff || post.user_id === me.userId) && <Remove kind="post" id={post.id} postId={post.id} />}
+          </span>
         </div>
-        {(me.staff || post.user_id === me.userId) && <Remove kind="post" id={post.id} postId={post.id} />}
       </header>
 
       {post.asks.length > 0 && (
         <section className={styles.section}>
-          <h2>봐 줬으면 하는 시점</h2>
+          <h2>피드백 요청 <span className={styles.count}>{post.asks.length}</span></h2>
           <ol className={styles.askList}>
-            {post.asks.map((ask) => (
-              <li key={`${ask.t}-${ask.q}`} className={styles.ask}>
-                <div className={styles.askHead}><TimeChip seconds={ask.t} /><span>{ask.q}</span></div>
-                <ul className={styles.comments}>
-                  {comments.filter((comment) => comment.seconds === ask.t).map((comment) => <CommentItem key={comment.id} comment={comment} me={me} inAsk />)}
-                </ul>
-                <CommentForm postId={post.id} fixed={ask.t} placeholder={`${formatTime(ask.t)}에 대한 피드백`} />
-              </li>
-            ))}
+            {post.asks.map((ask) => {
+              const replies = comments.filter((comment) => comment.seconds === ask.t);
+              return (
+                <li key={`${ask.t}-${ask.q}`} className={styles.ask}>
+                  <div className={styles.askHead}><TimeChip seconds={ask.t} /><p>{ask.q}</p></div>
+                  {replies.length > 0 && <ul className={styles.comments}>{replies.map((comment) => <CommentItem key={comment.id} comment={comment} me={me} inAsk />)}</ul>}
+                  <CommentForm postId={post.id} fixed={ask.t} placeholder={`${formatTime(ask.t)}에 대한 피드백`} folded />
+                </li>
+              );
+            })}
           </ol>
         </section>
       )}
 
       {loose.length > 0 && (
         <section className={styles.section}>
-          <h2>그 밖의 시점</h2>
-          <ul className={styles.comments}>{loose.map((comment) => <CommentItem key={comment.id} comment={comment} me={me} />)}</ul>
+          <h2>그 밖의 시점 <span className={styles.count}>{loose.length}</span></h2>
+          <div className={styles.ask}><ul className={styles.comments}>{loose.map((comment) => <CommentItem key={comment.id} comment={comment} me={me} />)}</ul></div>
         </section>
       )}
 
       <section className={styles.section}>
-        <h2>전체 의견</h2>
-        {post.note && <p className={styles.note}>{post.note}</p>}
-        <ul className={styles.comments}>{general.map((comment) => <CommentItem key={comment.id} comment={comment} me={me} />)}</ul>
-        <CommentForm postId={post.id} placeholder="전체 의견" />
+        <h2>전체 의견 <span className={styles.count}>{general.length}</span></h2>
+        <div className={styles.ask}>
+          {post.note && <div className={styles.askHead}><p>{post.note}</p></div>}
+          {general.length > 0 && <ul className={styles.comments}>{general.map((comment) => <CommentItem key={comment.id} comment={comment} me={me} />)}</ul>}
+          <CommentForm postId={post.id} placeholder="전체 의견 · 시점을 넣으면 그 시점 의견으로 달립니다" />
+        </div>
       </section>
     </FeedbackPlayer>
   );
