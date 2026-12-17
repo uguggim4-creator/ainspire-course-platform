@@ -14,7 +14,7 @@ export default async function NewFeedbackPage() {
   if (!session) redirect('/login');
   if (!(await partStatuses(session.userId)).some((status) => status.read)) redirect('/my');
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${styles.narrow}`}>
       <header className={styles.head}>
         <div>
           <Link href={FEEDBACK_PATH} className={styles.back}>← 피드백</Link>

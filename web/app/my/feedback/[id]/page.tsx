@@ -18,7 +18,7 @@ export default async function FeedbackPostPage({ params }: { params: Promise<{ i
   const found = await getPost(Number(id));
   if (!found) notFound();
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${styles.narrow}`}>
       <Link href={FEEDBACK_PATH} className={styles.back}>← 피드백</Link>
       <FeedbackDetail post={found.post} comments={found.comments} me={{ userId: session.userId, staff: session.userId.startsWith('allow:') }} />
     </div>

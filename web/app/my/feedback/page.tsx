@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: '피드백' };
 
 const FILTERS = [
   { key: 'all', label: '전체' },
-  { key: 'wait', label: '피드백 기다리는 중' },
+  { key: 'wait', label: '기다리는 중' },
   { key: 'done', label: '피드백 받음' },
   { key: 'mine', label: '내 글' },
 ] as const;
@@ -25,17 +25,18 @@ export default async function FeedbackPage({ searchParams }: { searchParams: Pro
     console.error(JSON.stringify({ scope: 'feedback', event: 'list_failed', error: String(error) }));
     return null;
   });
-  const posts = (all ?? []).filter((post) => f === 'wait' ? !post.staffReplied : f === 'done' ? post.staffReplied : f === 'mine' ? post.user_id === session.userId : true);
+  const pick = (key: string) => (all ?? []).filter((post) => key === 'wait' ? !post.staffReplied : key === 'done' ? post.staffReplied : key === 'mine' ? post.user_id === session.userId : true);
+  const posts = pick(f);
 
   return (
     <div className={styles.page}>
       <header className={styles.head}>
         <h1>피드백</h1>
-        <Link href={`${FEEDBACK_PATH}/new`} className={styles.primary}>피드백 요청하기</Link>
+        <Link href={`${FEEDBACK_PATH}/new`} className={styles.primary}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>피드백 요청</Link>
       </header>
       <nav className={styles.filters} aria-label="보기">
         {FILTERS.map((item) => (
-          <Link key={item.key} href={item.key === 'all' ? FEEDBACK_PATH : `${FEEDBACK_PATH}?f=${item.key}`} aria-current={f === item.key ? 'page' : undefined}>{item.label}</Link>
+          <Link key={item.key} href={item.key === 'all' ? FEEDBACK_PATH : `${FEEDBACK_PATH}?f=${item.key}`} aria-current={f === item.key ? 'page' : undefined}>{item.label}<span>{pick(item.key).length}</span></Link>
         ))}
       </nav>
       {all === null && <p className={styles.empty}>목록을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.</p>}
