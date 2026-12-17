@@ -25,7 +25,10 @@ function inline(line: string): ReactNode {
 
 const CALL_LABEL = { ok: '이렇게 보이면 성공', warn: '주의', tip: '도움말' } as const;
 
-function GuideBlock({ block, storageKey, files }: { block: Block; storageKey: string; files: string }) {
+/** Where a guide file is fetched from: a signed Storage address when the page has one, else the access-checked route. */
+type Src = (path: string) => string;
+
+function GuideBlock({ block, storageKey, src }: { block: Block; storageKey: string; src: Src }) {
   switch (block.t) {
     case 'h2': return <h2 id={block.id} className={styles.subhead}><Styled text={block.text} /></h2>;
     case 'h3': return <h3 id={block.id} className={styles.stepHead}><Styled text={block.text} /></h3>;
@@ -69,7 +72,7 @@ function GuideBlock({ block, storageKey, files }: { block: Block; storageKey: st
     case 'shot':
       return (
         <figure className={styles.figure}>
-          <ZoomImage src={`${files}/${block.src}`} alt={stripStyle(block.caption)} />
+          <ZoomImage src={src(block.src)} alt={stripStyle(block.caption)} />
           <figcaption><Styled text={block.caption} /></figcaption>
         </figure>
       );
@@ -80,8 +83,8 @@ function GuideBlock({ block, storageKey, files }: { block: Block; storageKey: st
             {block.items.map((item) => (
               <div key={item.src}>
                 {item.src.endsWith('.mp4')
-                  ? <video src={`${files}/${item.src}#t=0.5`} controls playsInline preload="none" aria-label={item.label} />
-                  : <ZoomImage src={`${files}/${item.src}`} alt={item.label} />}
+                  ? <video src={`${src(item.src)}#t=0.5`} controls playsInline preload="none" aria-label={item.label} />
+                  : <ZoomImage src={src(item.src)} alt={item.label} />}
                 <small>{item.label}</small>
               </div>
             ))}
@@ -100,8 +103,8 @@ function GuideBlock({ block, storageKey, files }: { block: Block; storageKey: st
       return (
         <figure className={styles.figure}>
           {block.sound
-            ? <video src={`${files}/${block.src}#t=0.5`} controls playsInline preload="none" aria-label={stripStyle(block.caption)} />
-            : <video src={`${files}/${block.src}`} autoPlay muted loop playsInline controls preload="metadata" aria-label={stripStyle(block.caption)} />}
+            ? <video src={`${src(block.src)}#t=0.5`} controls playsInline preload="none" aria-label={stripStyle(block.caption)} />
+            : <video src={src(block.src)} autoPlay muted loop playsInline controls preload="metadata" aria-label={stripStyle(block.caption)} />}
           <figcaption><Styled text={block.caption} /></figcaption>
         </figure>
       );
@@ -110,7 +113,7 @@ function GuideBlock({ block, storageKey, files }: { block: Block; storageKey: st
 
 /** Blocks alone, for the local editor's preview of one section (app/edit). */
 export function GuideBlocks({ blocks, lessonId, files }: { blocks: Block[]; lessonId: string; files: string }) {
-  return blocks.map((block, at) => <GuideBlock key={at} block={block} storageKey={`gen5:check:${lessonId}:guide`} files={files} />);
+  return blocks.map((block, at) => <GuideBlock key={at} block={block} storageKey={`gen5:check:${lessonId}:guide`} src={(path) => `${files}/${path}`} />);
 }
 
 /** Rough height of a block in text lines, for cutting a guide into slides. */
@@ -202,12 +205,12 @@ function keepHeads(pages: Seg[][]): Seg[][] {
 }
 
 /** A picture as a slide photo: the background of a cover, or the column beside the text. */
-function SlidePhoto({ src, alt, caption, zoom = true }: { src: string; alt: string; caption?: string; zoom?: boolean }) {
+function SlidePhoto({ src, alt, caption, zoom = true, first = false }: { src: string; alt: string; caption?: string; zoom?: boolean; /** 첫 장 배경: 가장 먼저 받는다. */ first?: boolean }) {
   return (
     <figure className={styles.photo} data-guide-shot={zoom ? '' : undefined}>
       <div className={styles.photoFrame}>
         {/* eslint-disable-next-line @next/next/no-img-element -- served by the access-checked image route */}
-        {zoom ? <ZoomImage src={src} alt={alt} /> : <img src={src} alt={alt} loading="lazy" />}
+        {zoom ? <ZoomImage src={src} alt={alt} /> : <img src={src} alt={alt} loading={first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : undefined} />}
       </div>
       {caption && <figcaption><Styled text={caption} /></figcaption>}
     </figure>
@@ -216,7 +219,15 @@ function SlidePhoto({ src, alt, caption, zoom = true }: { src: string; alt: stri
 
 
 /** 2·3·4강 교안: one 회's guide as 4기-style slides — a title slide, then each ## section cut to fit. */
-export function GuideView({ guide, where, lessonId, files = BOOK_IMAGES_PATH }: { guide: Guide; where: string; lessonId: string; files?: string }) {
+/** Storage paths of every file a guide shows, for signing in one call (signMedia). prefix: the Storage folder behind /my/book-images. */
+export function guideMedia(guide: Guide, lessonId: string, prefix = 'book/images'): string[] {
+  const paths = guide.blocks.flatMap((block) => (block.t === 'shot' || block.t === 'video' ? [block.src] : block.t === 'slides' ? block.items.map((item) => item.src) : []));
+  const cover = VISUAL[lessonId]?.cover;
+  return [...(cover ? [cover] : []), ...paths].map((path) => `${prefix}/${path}`);
+}
+
+export function GuideView({ guide, where, lessonId, files = BOOK_IMAGES_PATH, media }: { guide: Guide; where: string; lessonId: string; files?: string; /** Storage path → signed address (signMedia), under book/images. */ media?: Record<string, string> }) {
+  const src: Src = (path) => media?.[`book/images/${path}`] ?? `${files}/${path}`;
   const visual = VISUAL[lessonId];
   const [lead, ...rest] = guide.blocks;
   const body = lead?.t === 'p' ? rest : guide.blocks;
@@ -242,14 +253,14 @@ export function GuideView({ guide, where, lessonId, files = BOOK_IMAGES_PATH }: 
     return topics;
   });
   const heads = sections.flatMap((section) => (section.head ? [section.head] : []));
-  const render = (block: Block, at: number) => <GuideBlock key={at} block={block} storageKey={`gen5:check:${lessonId}:guide`} files={files} />;
+  const render = (block: Block, at: number) => <GuideBlock key={at} block={block} storageKey={`gen5:check:${lessonId}:guide`} src={src} />;
   return (
     <Deck>
       <Slide
         center
         look={visual && 'gen'}
         layout={visual ? 'full' : undefined}
-        photos={visual && <SlidePhoto src={`${files}/${visual.cover}`} alt="" zoom={false} />}
+        photos={visual && <SlidePhoto src={src(visual.cover)} alt="" zoom={false} first />}
         label={where}
         title={<Styled text={guide.title} />}
         titleId="guide"
@@ -272,7 +283,7 @@ export function GuideView({ guide, where, lessonId, files = BOOK_IMAGES_PATH }: 
               label={`${run.label}${p ? ' · 이어서' : ''}`}
               title={<Styled text={run.head.text} />}
               titleId={p ? undefined : run.head.id}
-              photos={side && <SlidePhoto src={`${files}/${side.src}`} alt={stripStyle(side.caption)} caption={side.caption} />}
+              photos={side && <SlidePhoto src={src(side.src)} alt={stripStyle(side.caption)} caption={side.caption} />}
             >
               {p === 0 && run.anchor && <span id={run.anchor} />}
               {page.filter((seg) => !side || seg.shot !== side).map((seg) => seg.el)}

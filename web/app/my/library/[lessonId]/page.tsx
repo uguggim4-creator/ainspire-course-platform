@@ -3,13 +3,14 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { ChapterIndex, WeekChapterIndex } from '@/components/library/ChapterIndex';
 import { Checks } from '@/components/materials/Checks';
-import { GuideView } from '@/components/materials/Guide';
+import { GuideView, guideMedia } from '@/components/materials/Guide';
 import { ReadingLayout, type OutlineItem } from '@/components/materials/ReadingLayout';
 import { partStatuses } from '@/lib/access';
 import { course, lessonLabel, lessonName, LIBRARY_PATH, materialPath, MERGED_LESSONS, partBack, partBySlug, weekBySlug, weekLabel, weekPath } from '@/lib/catalog';
 import { getLessonContent, isPractice, type Material } from '@/lib/lesson-content';
 import { buildGuideOutline, buildLessonDocGroups, loadPlanningDocGroups } from '@/lib/reading-toc';
 import { getSession } from '@/lib/session';
+import { signMedia } from '@/lib/signed-media';
 import styles from '@/components/materials/materials.module.css';
 
 type Props = { params: Promise<{ lessonId: string }> };
@@ -67,6 +68,9 @@ export default async function MaterialPage({ params }: Props) {
     ? await loadPlanningDocGroups({ lessonId })
     : buildLessonDocGroups(siblings, lessonId, materialPath, guide ? '교안' : '자료');
 
+  // 권한은 위에서 한 번 확인했다. 그림·영상은 서명 주소로 Storage에서 바로 받는다(2026-12-17).
+  const media = guide ? await signMedia(guideMedia(guide, lessonId)) : undefined;
+
   const outline: OutlineItem[] = guide
     ? buildGuideOutline(guide)
     : materials.map((material, idx) => ({
@@ -86,7 +90,7 @@ export default async function MaterialPage({ params }: Props) {
       outline={outline}
       slides={Boolean(guide)}
     >
-      {guide && <GuideView guide={guide} where={where} lessonId={lessonId} />}
+      {guide && <GuideView guide={guide} where={where} lessonId={lessonId} media={media} />}
       {materials.map((material, index) => (
         <MaterialSection key={material.id} material={material} where={where} first={index === 0} lessonId={lessonId} />
       ))}
