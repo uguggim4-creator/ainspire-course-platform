@@ -14,7 +14,17 @@ export function Deck({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0);
   const [count, setCount] = useState(0);
+  // 처음 열 때: 첫 장과 다음 두 장의 그림을 받는 동안 로딩 화면을 보이고, 다 받으면 서서히 보인다(사용자 지시 2026-12-17).
+  const [loaded, setLoaded] = useState(0);
+  const [total, setTotal] = useState(0);
+  const [ready, setReady] = useState(false);
   const now = useRef(0);
+
+  /** Fetches the pictures of the given slides in the background (they are not drawn yet). */
+  const preload = (list: (HTMLElement | undefined)[]) => list.flatMap((slide) => [...(slide?.querySelectorAll<HTMLImageElement>('img') ?? [])])
+    .map((img) => img.getAttribute('src')).filter((src): src is string => Boolean(src))
+    .filter((src, i, all) => all.indexOf(src) === i)
+    .map((src) => { const img = new Image(); img.decoding = 'async'; img.src = src; return img.decode().catch(() => undefined); });
 
   const slides = () => [...(root.current?.querySelectorAll<HTMLElement>(':scope > [data-stage] > [data-slide]') ?? [])];
 
@@ -60,6 +70,8 @@ export function Deck({ children }: { children: ReactNode }) {
       }
     });
     requestAnimationFrame(() => { fit(all[next]); markOutline(all[next]); });
+    // 다음 두 장의 그림은 지금 장을 보는 동안 미리 받는다(모든 장을 한꺼번에 받지는 않는다).
+    preload([all[next + 1], all[next + 2]]);
   }, [fit, markOutline]);
 
   const openHash = useCallback(() => {
@@ -79,6 +91,15 @@ export function Deck({ children }: { children: ReactNode }) {
   useEffect(() => {
     setCount(slides().length);
     if (!openHash()) show(0);
+    {
+      const all = slides();
+      const jobs = preload([all[now.current], all[now.current + 1], all[now.current + 2]]);
+      setTotal(jobs.length);
+      jobs.forEach((job) => job.then(() => setLoaded((n) => n + 1)));
+      // 너무 오래 걸리면 기다리지 않고 보여 준다.
+      const wait = setTimeout(() => setReady(true), 2500);
+      Promise.all(jobs).then(() => { clearTimeout(wait); setReady(true); });
+    }
     const onKey = (event: KeyboardEvent) => {
       const el = event.target as HTMLElement | null;
       if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
@@ -103,6 +124,7 @@ export function Deck({ children }: { children: ReactNode }) {
     const onLoad = (event: Event) => {
       const img = event.target as HTMLImageElement;
       if (img.tagName !== 'IMG') return;
+      img.dataset.loaded = '';
       // 모델 비교 그림이 세로(3:4, 9:16)면 한 줄에 네 장을 놓는다(2026-12-02, 2×2는 너무 작았다).
       const grid = img.closest<HTMLElement>('[data-slides-grid]');
       if (grid && img.naturalHeight > img.naturalWidth * 1.1) grid.dataset.portrait = 'true';
@@ -111,7 +133,7 @@ export function Deck({ children }: { children: ReactNode }) {
     root.current?.addEventListener('load', onLoad, true);
     root.current?.addEventListener('loadedmetadata', onResize, true);
     // 캐시로 먼저 불러온 그림은 load가 이미 지나갔으니 한 번 살핀다.
-    root.current?.querySelectorAll<HTMLImageElement>('[data-slides-grid] img').forEach((img) => { if (img.complete && img.naturalWidth) onLoad({ target: img } as unknown as Event); });
+    root.current?.querySelectorAll<HTMLImageElement>('img').forEach((img) => { if (img.complete && img.naturalWidth) onLoad({ target: img } as unknown as Event); });
     const node = root.current;
     return () => {
       window.removeEventListener('keydown', onKey);
@@ -124,8 +146,16 @@ export function Deck({ children }: { children: ReactNode }) {
   }, [fit, openHash, show]);
 
   return (
-    <div ref={root} className={styles.deck} data-deck>
+    <div ref={root} className={styles.deck} data-deck data-ready={ready ? '' : undefined}>
       <div className={styles.stage} data-stage>{children}</div>
+      {!ready && (
+        <div className={styles.deckLoading} role="status" aria-label="교안을 불러오는 중">
+          {/* eslint-disable-next-line @next/next/no-img-element -- small brand mark */}
+          <img src="/brand-mark.png" alt="" width={44} height={44} />
+          <strong>AInspire</strong>
+          <span className={styles.deckLoadingBar}><span style={{ transform: `scaleX(${total ? Math.max(0.08, loaded / total) : 0.08})` }} /></span>
+        </div>
+      )}
       <div className={styles.deckBar}>
         <button type="button" className={styles.deckBtn} onClick={() => show(at - 1)} disabled={at === 0} aria-label="이전 슬라이드">‹</button>
         <span className={styles.deckCount}>{count ? `${at + 1} / ${count} · ${Math.round(((at + 1) / count) * 100)}%` : ''}</span>

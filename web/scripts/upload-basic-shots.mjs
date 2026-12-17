@@ -19,7 +19,7 @@ const TYPES = { webp: 'image/webp', mp4: 'video/mp4' };
 for (const name of readdirSync(folder).filter((file) => TYPES[file.split('.').pop()])) {
   const response = await fetch(`${base}/storage/v1/object/gen5-materials/book/images/${sub}/${name}`, {
     method: 'POST',
-    headers: { apikey: key, Authorization: `Bearer ${key}`, 'content-type': TYPES[name.split('.').pop()], 'x-upsert': 'true' },
+    headers: { apikey: key, Authorization: `Bearer ${key}`, 'content-type': TYPES[name.split('.').pop()], 'x-upsert': 'true', 'cache-control': 'max-age=86400' },
     body: readFileSync(join(folder, name)),
   });
   console.log(response.ok ? 'ok ' : `FAIL ${response.status}`, name);

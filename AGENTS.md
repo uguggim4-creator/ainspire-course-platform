@@ -111,6 +111,8 @@ node scripts/check-book.mjs     # 교재 원고 검사 (id 보존, 글자 수)
 - 교안·교재의 그림·영상은 서명 주소로 Storage CDN에서 바로 받는다. 교안 페이지는 `guideMedia` + `signMedia`(`web/lib/signed-media.ts`)로 한 번에 서명해 `GuideView`의 `media`로 넘긴다. 새 교안도 `GuideView`를 쓰면 저절로 된다.
 - `/my/book-images/...` 주소는 권한을 확인한 뒤 서명 주소로 넘겨 준다(302, `lib/storage-file.ts` `redirect`). 권한 확인 결과는 5분 기억한다. 이 주소를 서버가 파일을 직접 전달하는 방식으로 되돌리지 않는다. 그림 한 장에 0.7~0.8초 걸렸다.
 - 슬라이드는 지금 장과 앞뒤 한 장만 그린다(`Deck.tsx` `data-near`, CSS `display:none`). 안 보이는 장을 모두 그리게 바꾸지 않는다. `<img>`에는 `loading="lazy"`를 둔다(첫 장 배경만 `eager`).
+- 브라우저 저장: 서명 주소로 받은 그림은 주소가 끝나는 시각(Expires)까지 브라우저에 남는다. 저장소 파일의 cache-control 설정은 서명 주소 응답에 실리지 않는다(2026-12-17 확인). 그래서 `SIGN_SECONDS`(24시간)와 같은 주소를 다시 쓰는 시간(12시간)을 줄이지 않는다. 그림을 올리는 스크립트는 `cache-control: max-age=86400`을 붙인다(`web/scripts/upload-basic-shots.mjs`).
+- 교안을 처음 열면 로딩 화면(로고와 진행 막대)이 첫 장과 다음 두 장의 그림을 받는 동안 보이고, 다 받거나 2.5초가 지나면 서서히 나타난다(`Deck.tsx`). 장을 넘기면 다음 두 장의 그림을 미리 받는다. 오기 전의 그림 자리는 연한 상자로 잡는다.
 - 새 그림은 webp로, 한 장 500KB 안팎으로 올린다. 큰 영상은 Vimeo에 둔다.
 - 교안을 크게 고친 뒤에는 처음 들어가는 사람처럼(캐시 없이) 첫 화면에서 받는 양을 잰다. 2회 첫 화면 기준 0.5MB 안팎이다.
 

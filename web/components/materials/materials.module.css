@@ -1192,3 +1192,23 @@
   .slide[data-active='false']:not([data-near]) { display: none; }
   .slide:not([data-active]):not(:first-child) { display: none; }
 }
+
+/* 처음 열 때 로딩 화면: 첫 장 그림을 받는 동안 보이고, 다 받으면 교안이 서서히 나타난다(2026-12-17). */
+.deckLoading { position: absolute; inset: 0 0 auto; aspect-ratio: 16 / 9; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #fff; border-radius: 18px; color: #1a1530; font-family: Paperlogy, var(--font-sans, sans-serif); }
+.deckLoading img { width: 44px; height: 44px; }
+.deckLoading strong { font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
+.deckLoadingBar { width: min(220px, 40%); height: 3px; border-radius: 3px; background: #ece6fb; overflow: hidden; }
+.deckLoadingBar > span { display: block; height: 100%; background: #6020ff; transform-origin: left; transition: transform .25s ease; }
+.deck:not([data-ready]) .stage { opacity: 0; }
+.deck[data-ready] .stage { animation: deckIn .45s ease both; }
+@keyframes deckIn { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 899px) { .deckLoading { aspect-ratio: auto; height: 260px; } }
+/* 장이 바뀔 때 짧게 서서히 */
+@media (min-width: 900px) {
+  .deck[data-ready] .slide[data-active='true'] { animation: slideIn .22s ease both; }
+}
+@keyframes slideIn { from { opacity: 0; } to { opacity: 1; } }
+/* 그림이 오기 전에는 연한 상자로 자리를 잡아 둔다 */
+.slide img:not([data-loaded]) { background: #f1edf9; }
+.slide .slides img:not([data-loaded]), .slide .attached img:not([data-loaded]) { aspect-ratio: 16 / 9; width: 100%; }
+.slide .figure .zoom img:not([data-loaded]) { aspect-ratio: 16 / 9; width: min(100%, 60cqh) !important; }
