@@ -24,7 +24,7 @@
 
 .grid { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px 18px; }
 .card { display: grid; gap: 4px; color: var(--ink); text-decoration: none; }
-.card strong { margin-top: 6px; font-size: 16px; line-height: 1.4; }
+.card strong { margin-top: 8px; font-size: 16px; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card:hover strong { color: var(--accent-ink); }
 .thumb { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: var(--raise-2); border: 1px solid var(--line); }
 .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }

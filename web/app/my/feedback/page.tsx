@@ -51,8 +51,7 @@ export default async function FeedbackPage({ searchParams }: { searchParams: Pro
                 <span className={styles.badge} data-done={post.staffReplied ? '' : undefined}>{post.staffReplied ? '피드백 받음' : '기다리는 중'}</span>
               </span>
               <strong>{post.title}</strong>
-              <span className={styles.meta}>{post.author_name} · {new Date(post.created_at).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric' })}</span>
-              <span className={styles.meta}>시점 {post.asks.length}개 · 댓글 {post.comments}개</span>
+              <span className={styles.meta}>{post.author_name}{post.comments ? ` · 피드백 ${post.comments}` : ''}</span>
             </Link>
           </li>
         ))}
