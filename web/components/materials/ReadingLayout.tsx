@@ -105,6 +105,13 @@ export function ReadingLayout({ back, partTitle, groups, outline, resumeLabel, s
           <details className={styles.deckMenu} data-doc-menu>
             <summary>목차</summary>
             <div className={styles.deckMenuBody}>
+              {/* 이 교안의 챕터로 바로 넘어가기 (사용자 지시 2026-12-17 "교안 안에서 챕터별로 이동") */}
+              {outline.length > 0 && (
+                <nav aria-label="이 교안 챕터" data-outline>
+                  <p className={styles.deckMenuHead}>이 교안</p>
+                  <OutlineLinks items={outline} />
+                </nav>
+              )}
               <div>
                 <p className={styles.deckMenuHead}>{partTitle}</p>
                 {groups.map((group, index) => (
