@@ -49,7 +49,7 @@ export function NewFeedbackForm() {
       <label className={styles.field}>
         <span>영상 링크</span>
         <input name="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://youtu.be/..." required inputMode="url" />
-        <small className={styles.hint}>유튜브 · Vimeo · 유튜브는 일부 공개로 올린 링크</small>
+        <small className={styles.hint}>유튜브나 Vimeo 링크로 올려주세요!</small>
         {url && !video && <small className={styles.error}>유튜브나 Vimeo 링크가 아닙니다.</small>}
       </label>
       {video ? <FeedbackPlayer video={video} title="미리 보기">{asks}</FeedbackPlayer> : asks}
