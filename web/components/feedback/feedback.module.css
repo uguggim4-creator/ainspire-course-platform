@@ -1,6 +1,7 @@
 /* 피드백 탭(2026-12-17). 사이트 색 변수만 쓴다(다크·화이트 모두). */
-.page { width: 100%; padding: 24px; display: grid; gap: 18px; align-content: start; }
-.narrow { max-width: 1000px; margin: 0 auto; }
+/* 목록·상세·올리기 모두 같은 폭(1040px)으로 가운데에 둔다. 제목·탭·버튼·카드가 한 상자 안에서 줄을 맞춘다. */
+.page { width: 100%; max-width: 1088px; margin: 0 auto; padding: 32px 24px; display: grid; gap: 18px; align-content: start; }
+.narrow { max-width: 1048px; }
 @media (max-width: 640px) { .page { padding: 16px; } }
 .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .head h1, .postHead h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; }
@@ -22,11 +23,13 @@
 .filters a span { color: var(--muted); font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .empty { margin: 24px 0; color: var(--muted); }
 
-.grid { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px 18px; }
-.card { display: grid; gap: 4px; color: var(--ink); text-decoration: none; }
-.card strong { margin-top: 8px; font-size: 16px; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grid { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 20px; }
+.card { display: grid; gap: 4px; padding-bottom: 14px; border-radius: 12px; overflow: hidden; background: var(--raise-2); color: var(--ink); text-decoration: none; transition: background .15s; }
+.card:hover { background: var(--hover); outline: 1px solid var(--line); }
+.card > strong, .card > .meta { padding: 0 14px; }
+.card strong { margin-top: 10px; font-size: 16px; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card:hover strong { color: var(--accent-ink); }
-.thumb { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: var(--raise-2); border: 1px solid var(--line); }
+.thumb { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--surface); }
 .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .badge { position: absolute; left: 8px; top: 8px; padding: 2px 7px; border-radius: 5px; background: rgba(12, 9, 19, .78); color: #fff; font-size: 12px; font-weight: 700; }
 .badge[data-done] { background: var(--accent); }
@@ -97,3 +100,6 @@
 .textBtn:hover { color: var(--ink); }
 .send { flex: none; padding: 7px 14px; border: 0; border-radius: 7px; background: var(--accent); color: #fff; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
 .send:disabled { background: var(--raise-2); color: var(--muted); cursor: default; }
+
+@media (max-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .grid { grid-template-columns: minmax(0, 1fr); } }
