@@ -24,6 +24,7 @@
 - 교재 이미지 생성은 Higgsfield CLI(`seedream_v5_pro`)로 했다. 비용이 드니 사용자 승인 후에만 한다.
 
 ## 최근 작업
+- 2026-12-17 Claude: 1주차 그림 9장을 공식 사이트 새 캡처로 교체(사용자 지시 "9장 모두 교체"). g1-claude·codex·antigravity·magnific은 요금제 화면, g4-ref-filmgrab·filmgrab-page·eyecannndy·pinterest·cosmos. 같은 id로 버킷 덮어씀, 그림 설명 맞춤. ShotDeck(보안 검사)·Midjourney(로그인 필요)는 예전 그림 유지. 로컬 g1에서 새 그림 확인, g4는 9장 모두 200·1920폭 응답만 확인. 그림 응답이 private max-age=86400이라 이미 본 브라우저는 하루 동안 예전 그림이 보일 수 있음. 확인할 것: ChatGPT 요금 화면은 Plus ₩29,000·Pro ₩159,000인데 1회 표는 2만 7천 원·13만 3천 원. 배포·push 안 함.
 - 2026-12-17 Claude: 1주차 교안에 그림 11장 넣음(사용자 지시 "전부 넣기"). 1회: AI Agent 요금제 뒤에 Claude·Codex·Antigravity 화면 나란히(g1-claude·codex·antigravity), 이미지·영상 생성 금액에 Magnific 화면(g1-magnific). 1회 그림은 아래 자막·작업 표시줄을 잘라 냄. 4회 레퍼런스: 사이트별 화면 7장(g4-ref-*), 표에 Midjourney 줄 추가. 그림은 버킷 book/images/basic/에 올림. 확인: build-basic-guides, 로컬 g1·g4 슬라이드에서 그림 11장 모두 뜸. 배포·push 안 함.
 - 2026-12-17 Claude: 1주차 1회 「이미지 · 영상 생성 금액」 끝에 「한 달 예시」 표 추가(Higgsfield Plus 1,200 Credit 기준, 보충 B 화면과 같은 숫자). 로컬 화면 확인함.
 - 2026-12-17 Claude: 1주차 2~4회 문장 나누기·끝맺음 정리·내용 줄이기(용어는 그대로 둠). 1회에 넣었던 막대 그래프는 사용자 요청으로 다시 뺌.
