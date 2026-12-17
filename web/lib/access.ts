@@ -41,7 +41,7 @@ export type PartStatus = { part: Part; open: boolean; read: boolean; granted: bo
 export const partStatuses = cache(async (userId: string): Promise<PartStatus[]> => {
   const now = new Date();
   const grants = await grantsOf(userId);
-  // Operator-allowlist phones (members.ts allowedPhoneId) see every week before it opens.
+  // Operator-allowlist phones (members.ts allowedId) see every week before it opens.
   const operator = userId.startsWith('allow:');
   return parts.map((part) => {
     const upcoming = !operator && weekUpcoming(weekOfPart(part.id), now);

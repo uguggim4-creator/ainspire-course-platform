@@ -253,10 +253,14 @@ async function accessStart(memberCode: string, part: Part): Promise<AccessStart>
  * SHA-256 hex of each normalized phone, comma separated, so no number is
  * stored in code or config. Every part opens with no end date.
  */
-function allowedPhoneId(phone: string): string | null {
-  const hashes = (process.env.ACCESS_ALLOW_PHONE_HASHES ?? '').split(',').map((value) => value.trim().toLowerCase()).filter(Boolean);
+// ACCESS_ALLOW_EMAIL_HASHES: the same for normalized (lower-case) emails (사용자 지시 2026-12-17).
+const allowHashes = () => ['ACCESS_ALLOW_PHONE_HASHES', 'ACCESS_ALLOW_EMAIL_HASHES']
+  .flatMap((name) => (process.env[name] ?? '').split(',')).map((value) => value.trim().toLowerCase()).filter(Boolean);
+
+function allowedId(value: string): string | null {
+  const hashes = allowHashes();
   if (!hashes.length) return null;
-  const hash = createHash('sha256').update(phone).digest('hex');
+  const hash = createHash('sha256').update(value).digest('hex');
   return hashes.includes(hash) ? `allow:${hash.slice(0, 16)}` : null;
 }
 
@@ -279,18 +283,19 @@ async function pickMember(members: ImwebMember[]): Promise<Member | null> {
 
 const liveDirectory: MemberDirectory = {
   async findByPhone(phone) {
-    const allowed = allowedPhoneId(phone);
+    const allowed = allowedId(phone);
     if (allowed) return { userId: allowed, displayName: '운영자' };
     return pickMember(await findMembersByPhone(phone));
   },
   async findByEmail(email) {
+    const allowed = allowedId(email);
+    if (allowed) return { userId: allowed, displayName: '운영자', email };
     return pickMember(await findMembersByEmail(email));
   },
   async grantsFor(userId) {
     if (userId.startsWith('allow:')) {
       // Re-checked on every page: removing the hash from the config locks the session out.
-      const hashes = (process.env.ACCESS_ALLOW_PHONE_HASHES ?? '').split(',').map((value) => value.trim().toLowerCase());
-      return hashes.some((hash) => hash && `allow:${hash.slice(0, 16)}` === userId) ? allowedGrants(userId) : [];
+      return allowHashes().some((hash) => hash && `allow:${hash.slice(0, 16)}` === userId) ? allowedGrants(userId) : [];
     }
     if (!userId.startsWith('imweb:')) return [];
     const memberCode = userId.slice('imweb:'.length);
