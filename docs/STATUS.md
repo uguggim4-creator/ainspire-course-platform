@@ -24,7 +24,7 @@
 - 교재 이미지 생성은 Higgsfield CLI(`seedream_v5_pro`)로 했다. 비용이 드니 사용자 승인 후에만 한다.
 
 ## 최근 작업
-- 2026-12-17 Claude: 1주차 1회에 막대 그래프 4개(도식 g1-agent·g1-credit·g1-once·g1-music)를 넣고 본문 문장을 짧게 줄임.
+- 2026-12-17 Claude: 1주차 1~4회 본문을 50~60대 수강생에 맞게 쉽고 짧게 고침(남주·여주 같은 줄임말, 촬영 용어 풀어 씀). 1회에 넣었던 막대 그래프는 사용자 요청으로 다시 뺌.
 
 - 2026-12-17 Claude: 1주차 교안(gen 2~4회) 양식 통일. Reference 용어, MCP 사진 이름(Claude 탭·Claude Code 탭), Magnific·빠나나 이미지 만들기를 Higgsfield처럼 번호 단계로. build-basic-guides 확인, 화면 확인은 안 함.
 - 12-15 claude: 4회 레퍼런스 표 Shot.cafe → FilmGrab(film-grab.com) 교체. 배포 안 함.

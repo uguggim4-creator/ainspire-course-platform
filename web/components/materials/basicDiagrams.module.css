@@ -178,13 +178,3 @@
 .root .bandTag { position: absolute; left: 6.6em; transform: translateY(-50%); font-size: .7em; font-weight: 700; color: #fff; white-space: nowrap; }
 
 @media print { .root .name, .root .mark { color: #000; } }
-
-/* g1 bars */
-.root .bars { display: grid; gap: 4px; min-width: 0; }
-.root .barRow { display: grid; grid-template-columns: 6.2em minmax(0, 1fr) 5.6em; gap: 8px; align-items: center; font-size: .85em; }
-.root .barRow > span { color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.root .barRow > b { text-align: right; white-space: nowrap; color: var(--ink); }
-.root .barLane { display: block; height: .75em; border-radius: 3px; background: color-mix(in srgb, currentColor 12%, transparent); overflow: hidden; }
-.root .barFill { display: block; height: 100%; border-radius: 3px; background: color-mix(in srgb, var(--accent) 60%, transparent); }
-.root .barTop > span, .root .barTop > b { color: var(--accent); font-weight: 700; }
-.root .barTop .barFill { background: var(--accent); }

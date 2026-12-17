@@ -42,10 +42,6 @@ export function BasicDiagram({ id }: { id: string }) {
     case 'b9-meter': return <B9Meter />;
     case 'bx-range': return <BxRange />;
     case 'bx-files': return <BxFiles />;
-    case 'g1-agent': return <G1Agent />;
-    case 'g1-credit': return <G1Credit />;
-    case 'g1-once': return <G1Once />;
-    case 'g1-music': return <G1Music />;
     default: return null;
   }
 }
@@ -777,69 +773,6 @@ function BxFiles() {
         [2, 'gen5_15s_v1.mp4', 'file', '영상 · H.264', true],
         [1, 'gen5_15s.prproj', 'file', '프로젝트', true],
       ]} />
-    </Box>
-  );
-}
-
-/* ---------- g1 (1주차 1회 플랫폼별 금액) ---------- */
-
-type Bar = [string, number, string];
-
-/** Horizontal bars: name, value, label. `top` marks the cheapest. */
-function Bars({ title, rows, max, top }: { title?: ReactNode; rows: Bar[]; max: number; top?: string }) {
-  return (
-    <div className={s.bars}>
-      {title ? <p className={s.head}>{title}</p> : null}
-      {rows.map(([name, value, label]) => (
-        <div key={name} className={cx(s.barRow, name === top && s.barTop)}>
-          <span>{name}</span>
-          <i className={s.barLane}><i className={s.barFill} style={{ width: `${Math.max(1, (value / max) * 100)}%` }} /></i>
-          <b>{label}</b>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function G1Agent() {
-  return (
-    <Box note="막대는 30만 원 기준입니다. Claude는 저가 단계가 없습니다.">
-      <Bars title="저가" max={300000} rows={[['ChatGPT', 11000, '1만 1천 원'], ['Google AI', 7500, '7,500원']]} />
-      <Bars title="기본" max={300000} rows={[['Claude', 29000, '2만 9천 원'], ['ChatGPT', 27000, '2만 7천 원'], ['Google AI', 29000, '2만 9천 원']]} />
-      <Bars title="많이 쓸 때" max={300000} rows={[['Claude', 146000, '14만 6천 원'], ['ChatGPT', 133000, '13만 3천 원'], ['Google AI', 119000, '11만 9천 원']]} />
-      <Bars title="가장 많이 쓸 때" max={300000} rows={[['Claude', 292000, '29만 2천 원'], ['ChatGPT', 265000, '26만 5천 원'], ['Google AI', 300000, '30만 원']]} />
-    </Box>
-  );
-}
-
-const SERVICES = ['Higgsfield', 'Magnific', '빠나나 AI', 'Dreamina', 'Artlist', 'TopView', 'Tapnow'];
-const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
-const bars = (values: number[]): Bar[] => values.map((v, i) => [SERVICES[i], v, won(v)]);
-
-function G1Credit() {
-  return (
-    <Box>
-      <Bars title="Credit 1개 금액" max={318} rows={bars([93, 1.3, 130, 12.6, 1.6, 318, 13])} />
-    </Box>
-  );
-}
-
-function G1Once() {
-  return (
-    <Box>
-      <div className={s.pair}>
-        <Bars title="Seedream 5.5 · 2K 1장" max={140} top="Magnific" rows={bars([140, 53, 130, 114, 120, 95, 66])} />
-        <Bars title="Seedance 2.5 · 720p 5초" max={4157} top="Dreamina" rows={bars([3266, 2917, 4157, 2336, 4016, 2387, 2652])} />
-      </div>
-    </Box>
-  );
-}
-
-function G1Music() {
-  return (
-    <Box>
-      <Bars title="기본" max={40000} rows={[['Suno', 13000, '1만 3천 원'], ['ElevenLabs', 8000, '8천 원'], ['Midjourney', 13000, '1만 3천 원']]} />
-      <Bars title="다음 단계" max={40000} rows={[['Suno', 40000, '4만 원'], ['ElevenLabs', 29000, '2만 9천 원'], ['Midjourney', 40000, '4만 원']]} />
     </Box>
   );
 }
