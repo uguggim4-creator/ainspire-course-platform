@@ -66,7 +66,7 @@ export async function LibraryIndex({ week }: { week?: Week }) {
     return [];
   });
 
-  const weekCards: LibraryPart[] = weeks.map((item) => {
+  const weekCards: LibraryPart[] = weeks.filter((item) => !item.classOnly).map((item) => {
     const inside = item.partIds.flatMap((id) => parts.filter((part) => part.id === id));
     const label = weekLabel(item);
     if (!inside.length || inside.every((part) => upcomingIds.has(part.id))) {

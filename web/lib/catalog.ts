@@ -67,6 +67,8 @@ export const course: Course = {
     { id: 'g2', title: '2장 이미지 모델 비교', question: '구도 · 캐릭터 시트 · 제품샷 · 2D · 3D 캐릭터' },
     { id: 'g3', title: '3장 영상 모델 비교', question: 'Kling · MAGI-2 · Happy Wan · Seedance · 금액' },
     { id: 'g4', title: '4장 플랫폼 사용법과 레퍼런스', question: 'Higgsfield · Magnific · 빠나나 AI · MCP · CLI' },
+    // 0주차 OT(사용자 지시 2026-12-17 "강의실에 0주차 OT도 추가"). 영상만 있고 강의 자료는 없다.
+    { id: 'ot', title: '0주차 OT', question: '강의 소개 · 수강 방법', video: 'https://vimeo.com/1256061543' },
     // 1주차 영상은 한 편(사용자 지시 2026-12-17 "1주차를 한 강으로 합치기"). 강의실에는 이것만, 교안은 g1~g4 그대로.
     { id: 'gv', title: '1주차 영상', question: '플랫폼별 금액 · 이미지 모델 · 영상 모델 · 플랫폼 사용법', video: 'https://vimeo.com/1256052570' },
   ],
@@ -89,6 +91,7 @@ export const videoLessonIds = (part: Part) => part.videoIds ?? part.lessonIds;
 export const parts: Part[] = [
   // 5기는 주차로 연다(사용자 지시 2026-12-07). 이름에서 "N강"을 빼고 주차(weeks)가 번호를 맡는다. 순서는 주차 순서.
   // 1주차 초보자 가이드. id gen5-part4는 옛 번호 그대로(수강 근거가 id에 매달림).
+  { id: 'gen5-ot', name: 'OT', imwebGroups: ['g20261029d88221d84b922'], lessonIds: [], videoIds: ['ot'] },
   { id: 'gen5-part4', name: 'AI 생성 기본', slug: 'gen', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['g1', 'g2', 'g3', 'g4'], videoIds: ['gv'] },
   // 2주차 영상제작 기초 이론. 아임웹 그룹 "5기 강의 수강생" (2026-10-29 생성).
   { id: course.courseId, name: '기획편', slug: 'planning', imwebGroups: ['g20261029d88221d84b922'], lessonIds: ['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10'] },
@@ -113,8 +116,10 @@ export const parts: Part[] = [
  * `opensAt` means open now. Operator-allowlist phones see every week early.
  */
 /** materialsEarly: the week's 강의 자료 open to buyers before opensAt (videos still wait). */
-export type Week = { n: number; title: string; date: string; partIds: string[]; opensAt?: string; materialsEarly?: boolean };
+/** classOnly: 강의실에만 나오는 주차(영상만, 강의 자료 없음). */
+export type Week = { n: number; title: string; date: string; partIds: string[]; opensAt?: string; materialsEarly?: boolean; classOnly?: boolean };
 export const weeks: Week[] = [
+  { n: 0, title: 'OT', date: '12.17', partIds: ['gen5-ot'], classOnly: true },
   { n: 1, title: '초보자 가이드', date: '12.18', partIds: ['gen5-part4'], opensAt: '2026-12-18T00:00:00+09:00', materialsEarly: true }, // 강의 자료는 먼저 공개(사용자 지시 2026-12-15) // 1주차도 공개일까지 공개 예정(사용자 지시 2026-12-15)
   { n: 2, title: '영상제작 기초 이론', date: '12.25', partIds: [course.courseId, DIRECTING_PART_ID], opensAt: '2026-12-25T00:00:00+09:00' },
   { n: 3, title: '영상제작 심화 이론', date: '01.01', partIds: [ADVANCED_PART_ID], opensAt: '2027-01-01T00:00:00+09:00' },
@@ -138,7 +143,7 @@ export const weekOfPart = (partId: string) => weeks.find((week) => week.partIds.
 export const BASIC_IDS = parts.find((part) => part.id === 'gen5-basic')?.lessonIds ?? [];
 export const basicPath = (lessonId: string) => `/basic/${lessonId}`;
 
-export const isPreparing = (part: Part) => part.lessonIds.length === 0;
+export const isPreparing = (part: Part) => videoLessonIds(part).length === 0;
 
 /**
  * Viewing period in days from the Imweb payment date; null = no end (평생 시청).
