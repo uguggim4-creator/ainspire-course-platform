@@ -122,8 +122,8 @@ export function ZoomImage({ src, alt }: { src: string; alt: string }) {
         onPointerUp={release}
         onPointerCancel={release}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element -- same file, shown full screen */}
-        <img ref={image} src={src} alt={alt} draggable={false} />
+        {/* eslint-disable-next-line @next/next/no-img-element -- same file, shown full screen. lazy: a closed dialog must not fetch every picture at page load (2026-12-17) */}
+        <img ref={image} src={src} alt={alt} draggable={false} loading="lazy" />
         <span className={styles.zoomHint}><span className={styles.byMouse}>스크롤 : 확대</span><span className={styles.byTouch}>두 손가락 : 확대</span> · 끌기 : 이동 · 누르기 : 닫기</span>
       </dialog>
     </>

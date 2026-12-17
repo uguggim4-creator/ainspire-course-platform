@@ -45,7 +45,11 @@ export function Deck({ children }: { children: ReactNode }) {
     const all = slides();
     if (!all.length) return;
     const next = Math.max(0, Math.min(all.length - 1, index));
-    all.forEach((slide, n) => { slide.dataset.active = n === next ? 'true' : 'false'; });
+    all.forEach((slide, n) => {
+      slide.dataset.active = n === next ? 'true' : 'false';
+      // 앞뒤 한 장만 미리 그려 둔다. 나머지 장은 그리지 않아 그림을 한꺼번에 받지 않는다(2026-12-17).
+      if (Math.abs(n - next) === 1) slide.dataset.near = ''; else delete slide.dataset.near;
+    });
     now.current = next;
     setAt(next);
     // Clips with sound load only for this slide and the next, and stop when the slide is left (2026-12-11).

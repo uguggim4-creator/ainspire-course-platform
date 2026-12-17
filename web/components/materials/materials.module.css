@@ -1184,3 +1184,9 @@
   .slide[data-look='gen'][data-layout='plain'] .slideBody { flex: 1; justify-content: center; }
 }
 .slide[data-look='gen'] .figure figcaption { text-align: center; }
+
+/* PC: 지금 장과 앞뒤 한 장 밖의 장은 그리지 않는다. 안 보이는 장의 그림까지 한꺼번에 받아 화면이 느려졌다(2026-12-17). */
+@media (min-width: 900px) {
+  .slide[data-active='false']:not([data-near]) { display: none; }
+  .slide:not([data-active]):not(:first-child) { display: none; }
+}
