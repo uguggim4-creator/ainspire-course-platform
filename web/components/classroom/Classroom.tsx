@@ -51,7 +51,6 @@ export function Classroom({ cohort, parts, weeks, currentId, videoEmbed, links =
   const sequence = parts.filter((part) => part.open).flatMap((part) => part.lessons.map((lesson, position) => ({ part, lesson, position })));
   const at = sequence.findIndex((entry) => entry.lesson.id === currentId);
   const current = at >= 0 ? sequence[at] : null;
-  const weekWord = current ? weeks.find((week) => week.partIds.includes(current.part.id))?.name.split(' ')[0] : undefined;
   const prev = sequence[at - 1];
   const next = sequence[at + 1];
 
@@ -91,8 +90,8 @@ export function Classroom({ cohort, parts, weeks, currentId, videoEmbed, links =
 
           {/* Title only under the video; the 교안 link box was dropped (사용자 지시 2026-12-15 "아래 교안을 빼고"). */}
           <header className={styles.lessonHead}>
-            <span className={styles.eyebrow}>{[weekWord, current.part.name, label(current.lesson)].filter(Boolean).join(' · ')}</span>
-            <h1>{short(current.lesson.title)}</h1>
+            {/* 제목만 둔다(사용자 지시 2026-12-17 "두 번 나오는 거 이상한데, 그냥 제목만"). */}
+            <h1>{current.lesson.title}</h1>
             {links.length > 0 && (
               <ul className={styles.lessonLinks}>
                 {links.map((link) => (
