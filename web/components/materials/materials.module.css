@@ -1214,3 +1214,9 @@
 .slide img:not([data-loaded]) { background: #f1edf9; }
 .slide .slides img:not([data-loaded]), .slide .attached img:not([data-loaded]) { aspect-ratio: 16 / 9; width: 100%; }
 .slide .figure .zoom img:not([data-loaded]) { aspect-ratio: 16 / 9; width: min(100%, 60cqh) !important; }
+
+/* 긴 Prompt는 나누지 않고 두 단으로 놓아 한 장에서 통째로 본다(사용자 지시 2026-12-17). */
+@media (min-width: 900px) {
+  .slide .code[data-long] pre { display: block !important; overflow: visible; column-count: 2; column-gap: 32px; column-rule: 1px solid var(--line); font-size: .92em; line-height: 1.6; }
+  .slide .code[data-long] pre code { display: block; }
+}

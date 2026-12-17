@@ -94,7 +94,7 @@ function GuideBlock({ block, storageKey, src }: { block: Block; storageKey: stri
       );
     case 'code':
       return (
-        <figure className={styles.code} data-label={block.label || undefined}>
+        <figure className={styles.code} data-label={block.label || undefined} data-long={block.text.split('\n').length > 14 ? '' : undefined}>
           {block.label && <figcaption>{block.label}</figcaption>}
           <pre><code>{block.text}</code></pre>
         </figure>
@@ -172,29 +172,6 @@ const VISUAL: Record<string, { cover: string }> = {
   g4: { cover: 'basic/g2-c6-gpt.webp' },
 };
 
-/**
- * 1주차: a Prompt longer than a slide is cut at its blank lines into parts that each fit,
- * so the text keeps its size instead of being zoomed down (3회 영상 Prompt).
- */
-function splitLong(blocks: Block[]): Block[] {
-  const budget = 11;
-  return blocks.flatMap((block): Block[] => {
-    if (block.t !== 'code' || weight(block) <= budget + 1.5) return [block];
-    const paras = block.text.split(/\n\s*\n/);
-    const parts: string[][] = [[]];
-    let used = 0;
-    for (const para of paras) {
-      const w = para.split('\n').reduce((sum, line) => sum + lines(line || ' ', 80), 1);
-      if (used + w > budget && parts[parts.length - 1].length) { parts.push([]); used = 0; }
-      parts[parts.length - 1].push(para);
-      used += w;
-    }
-    if (parts.length < 2) return [block];
-    const name = block.label || 'Prompt';
-    return parts.map((part, n) => ({ ...block, text: part.join('\n\n'), label: `${name} ${n + 1}/${parts.length}` }));
-  });
-}
-
 /** A ### title left alone at the foot of a slide moves to the next slide, with what it heads. */
 function keepHeads(pages: Seg[][]): Seg[][] {
   for (let n = 0; n < pages.length - 1; n++) {
@@ -242,8 +219,9 @@ export function GuideView({ guide, where, lessonId, files = BOOK_IMAGES_PATH, me
   const runs = sections.slice(1).flatMap((section, n): Run[] => {
     const head = section.head!;
     const no = String(n + 1).padStart(2, '0');
-    // 1주차: 긴 Prompt는 나눈다. 절 여는 장은 두지 않는다(사용자 지시 2026-12-17 "여는 장 페이지도 빼도 될 것 같아").
-    const blocks = visual ? splitLong(section.blocks) : section.blocks;
+    // Prompt는 나누지 않고 한 장에 통째로 둔다(사용자 지시 2026-12-17 "프롬프트는 한번에 봐야지"). 긴 것은 두 단으로 놓는다.
+    // 절 여는 장은 두지 않는다(사용자 지시 2026-12-17 "여는 장 페이지도 빼도 될 것 같아").
+    const blocks = section.blocks;
     if (!isTopicGroup(blocks)) return [{ label: grouped ? stripStyle(guide.title) : no, head, anchor: undefined, blocks }];
     const topics: Run[] = [];
     for (const block of blocks) {
