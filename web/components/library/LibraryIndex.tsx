@@ -18,7 +18,7 @@ import styles from '@/components/dashboard/dashboard.module.css';
 const GUIDE_CARDS: Record<string, Pick<LibraryPart, 'tone' | 'points'>> = {
   'gen5-basic': { tone: 'teal', points: ['컷 · 화면 → 움직임 · 색 · 소리', '다듬기 → AI · Export'] },
   'gen5-part3': { tone: 'amber', points: ['Claude Code · Codex · 지시문', 'FFmpeg · FilmCraft · CapCut · Premiere MCP'] },
-  'gen5-part4': { tone: 'violet', points: ['플랫폼별 금액 · 이미지 모델 비교', '영상 모델 비교 · 플랫폼 사용법 · 연결'] },
+  'gen5-part4': { tone: 'violet', points: ['플랫폼별 금액 · 이미지 모델 비교', '영상 모델 비교 · 플랫폼 사용법과 레퍼런스'] },
 };
 
 /** `week`: show that week's parts as cards (/my/library/wN) instead of the week cards. */

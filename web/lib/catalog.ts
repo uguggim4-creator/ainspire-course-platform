@@ -66,7 +66,7 @@ export const course: Course = {
     // 옛 2~5장(구도, 캐릭터 시트, 제품샷, 2D·3D)을 한 장으로 묶음(사용자 지시 2026-12-11).
     { id: 'g2', title: '2장 이미지 모델 비교', question: '구도 · 캐릭터 시트 · 제품샷 · 2D · 3D 캐릭터' },
     { id: 'g3', title: '3장 영상 모델 비교', question: 'Kling · MAGI-2 · Happy Wan · Seedance · 금액' },
-    { id: 'g4', title: '4장 플랫폼 사용법 · 연결', question: 'Higgsfield · Magnific · 빠나나 AI · MCP · CLI' },
+    { id: 'g4', title: '4장 플랫폼 사용법과 레퍼런스', question: 'Higgsfield · Magnific · 빠나나 AI · MCP · CLI' },
   ],
 };
 
