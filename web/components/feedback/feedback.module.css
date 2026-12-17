@@ -67,10 +67,11 @@
 .askList { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 /* 보라 기운 없는 옅은 회색 판(사용자 지시 2026-12-17 색이 눈 아프고 글이 안 읽힌다). */
 .ask { display: grid; gap: 0; padding: 18px 20px; border-radius: 12px; border: 1px solid var(--line); background: color-mix(in srgb, var(--ink) 3.5%, transparent); }
-.askHead { display: flex; gap: 10px; align-items: baseline; }
+.askHead { display: flex; gap: 8px; align-items: center; }
 .askHead p { margin: 0; color: var(--ink); font-size: 16.5px; font-weight: 700; line-height: 1.55; white-space: pre-wrap; }
-.chip { flex: none; padding: 2px 8px; border: 0; border-radius: 5px; background: var(--accent); color: var(--on-accent); font: inherit; font-size: 13.5px; font-weight: 800; line-height: 1.6; font-variant-numeric: tabular-nums; cursor: pointer; }
-.chip:hover { filter: brightness(1.1); }
+/* 시점 라벨: 진한 보라 덩어리 대신 옅은 보라 바탕에 보라 글자. */
+.chip { flex: none; padding: 1px 7px; border: 0; border-radius: 5px; background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent-ink); font: inherit; font-size: 13.5px; font-weight: 700; line-height: 1.6; font-variant-numeric: tabular-nums; cursor: pointer; }
+.chip:hover { background: var(--accent); color: var(--on-accent); }
 .askHead + *, .comments + * { margin-top: 14px; }
 .comments { list-style: none; margin: 0; padding: 14px 0 0; display: grid; gap: 14px; border-top: 1px solid var(--line); }
 .askHead + .comments { margin-top: 14px; }
@@ -104,3 +105,13 @@
 
 @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* 화이트 모드: 회색 바탕 위에 흰 카드. 다크용 반투명 판은 회색 얼룩처럼 보여서 쓰지 않는다. */
+:global(:root[data-theme='light']) .ask { background: var(--surface); border-color: var(--line); box-shadow: 0 1px 2px #0000000a; }
+:global(:root[data-theme='light']) .askHead + .comments,
+:global(:root[data-theme='light']) .comments { border-top-color: #eceef2; }
+:global(:root[data-theme='light']) .commentForm { background: var(--bg-2); }
+:global(:root[data-theme='light']) .commentForm:focus-within { background: var(--surface); }
+:global(:root[data-theme='light']) .card { background: var(--surface); box-shadow: 0 1px 2px #0000000a; }
+:global(:root[data-theme='light']) .chip { background: var(--accent-bg); color: var(--accent-ink); }
+:global(:root[data-theme='light']) .chip:hover { background: var(--accent); color: #fff; }
